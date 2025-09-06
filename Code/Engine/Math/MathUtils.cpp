@@ -103,6 +103,7 @@ void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 	float rotatedY = position.x * sinTheta + position.y * cosTheta;
 	position.x = rotatedX;
 	position.y = rotatedY;
+
 	// Translate in XY plane
 	position.x += translationXY.x;
 	position.y += translationXY.y;
