@@ -8,7 +8,7 @@ struct Vertex
 {
 
 public:
-	Vec3	m_pos;
+	Vec3	m_position;
 	Rgba8	m_color;
 	Vec2	m_uvTexCoords;
 
