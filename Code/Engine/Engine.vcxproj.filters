@@ -28,10 +28,13 @@
     <ClCompile Include="Renderer\Camera.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\MathUnitTests\Code\Game\MathUtils.cpp">
+    <ClCompile Include="Renderer\Renderer.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\MathUtils.cpp">
       <Filter>Math</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\MathUnitTests\Code\Game\RandomNumberGenerator.cpp">
+    <ClCompile Include="Math\RandomNumberGenerator.cpp">
       <Filter>Math</Filter>
     </ClCompile>
   </ItemGroup>
@@ -51,10 +54,13 @@
     <ClInclude Include="Renderer\Camera.hpp">
       <Filter>Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\MathUnitTests\Code\Game\MathUtils.hpp">
+    <ClInclude Include="Renderer\Renderer.hpp">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\MathUtils.hpp">
       <Filter>Math</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\MathUnitTests\Code\Game\RandomNumberGenerator.hpp">
+    <ClInclude Include="Math\RandomNumberGenerator.hpp">
       <Filter>Math</Filter>
     </ClInclude>
   </ItemGroup>
