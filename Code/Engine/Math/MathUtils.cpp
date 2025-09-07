@@ -79,6 +79,7 @@ void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegre
 	// Scale
 	position.x *= uniformScale;
 	position.y *= uniformScale;
+	
 	// Rotate
 	float cosTheta = CosDegrees(rotationDegrees);
 	float sinTheta = SinDegrees(rotationDegrees);
@@ -86,6 +87,7 @@ void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegre
 	float rotatedY = position.x * sinTheta + position.y * cosTheta;
 	position.x = rotatedX;
 	position.y = rotatedY;
+	
 	// Translate
 	position.x += translation.x;
 	position.y += translation.y;
