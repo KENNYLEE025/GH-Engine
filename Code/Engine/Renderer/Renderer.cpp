@@ -53,6 +53,8 @@ void Renderer::CreateRenderingContext()
 	pixelFormatDescriptor.cAccumBits = 0;
 	pixelFormatDescriptor.cStencilBits = 8;
 
+	HWND windowHandle = GetActiveWindow();
+	HDC displayDeviceContext = GetDC(windowHandle);
 
 	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
 	glEnable(GL_BLEND);
