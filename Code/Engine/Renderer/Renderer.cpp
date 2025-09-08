@@ -1,16 +1,20 @@
+// THIS IS DONE; DO NOT MODIFY
 
 #pragma comment(lib, "opengl32.lib")
 #include "Renderer.hpp"
- // Add this include at the top of the file if not already present	
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
-#include "Engine/Core/Vertex.hpp"
-
 HGLRC g_openGLRenderingContext = nullptr;
+#include "Engine/Core/Vertex.hpp"
+#include "Engine/Renderer/Camera.hpp"
+
+Renderer* m_renderer = nullptr;
+
 
 Renderer::Renderer()
 {
-
+	
 }
 
 Renderer::~Renderer()
@@ -20,8 +24,7 @@ Renderer::~Renderer()
 
 void Renderer::Startup()
 {
-	CreateRenderingContext(); // Will now be a Renderer function
-
+	CreateRenderingContext();
 }
 
 void Renderer::Shutdown()
@@ -56,6 +59,11 @@ void Renderer::CreateRenderingContext()
 	HWND windowHandle = GetActiveWindow();
 	HDC displayDeviceContext = GetDC(windowHandle);
 
+	int pixelFormatCode = ChoosePixelFormat(displayDeviceContext, &pixelFormatDescriptor);
+	SetPixelFormat(displayDeviceContext, pixelFormatCode, &pixelFormatDescriptor);
+	g_openGLRenderingContext = wglCreateContext(displayDeviceContext);
+	wglMakeCurrent(displayDeviceContext, g_openGLRenderingContext);
+
 	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -63,15 +71,14 @@ void Renderer::CreateRenderingContext()
 
 void Renderer::ClearScreen(Rgba8 const& clearColor)
 {
-
-	//glClearColor();
-	//glClear()
+	glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
+	glClear(GL_COLOR_BUFFER_BIT);
 }
 
 void Renderer::BeginCamera(Camera const& camera)
 {
-	//glLoadIdentity();
-	//glOrtho();
+	glLoadIdentity();
+	glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
 }
 
 void Renderer::EndCamera(Camera const& camera)

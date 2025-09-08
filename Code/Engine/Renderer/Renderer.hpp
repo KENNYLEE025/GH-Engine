@@ -20,4 +20,7 @@ public:
 	void BeginCamera(Camera const& camera);
 	void EndCamera(Camera const& camera);
 	void DrawVertexArray(int numVertexes, Vertex const* vertexes);
+
+public:
+	Renderer* m_renderer = nullptr;
 };

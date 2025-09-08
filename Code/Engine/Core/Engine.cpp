@@ -1,31 +1,29 @@
 #include "Engine.hpp"
+#include "../Renderer/Renderer.hpp"
 
 Engine* g_engine = nullptr;
-
-Renderer* m_renderer;
 
 
 // #SD1ToDo: UNCOMMENT AFTER EACH SUBSYSTEM IS FUNCTIONAL
 Engine::Engine()
 {
-	//m_renderer = new Renderer();
-	//m_renderer->Startup();
+	m_renderer = new Renderer();
+	m_renderer->Startup();
 }
 
 Engine::~Engine()
 {
+	delete m_renderer;
+	m_renderer = nullptr;
 	
-	//if (m_renderer != nullptr)
-	//{
-	//	delete m_renderer;
-	//	m_renderer = nullptr;
-	//}
 }
 
 void Engine::BeginFrame()
+{	
+	m_renderer->BeginFrame();	
+}
+
+void Engine::EndFrame()
 {
-	/*
-	if (m_renderer != nullptr)
-		m_renderer->BeginFrame();
-	*/
+	m_renderer->EndFrame();
 }
