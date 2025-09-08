@@ -75,39 +75,25 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	return distanceSquared <= (radiusSum * radiusSum);
 }
 
-void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegrees, Vec2 const& translation) {
-	// Scale
-	position.x *= uniformScale;
-	position.y *= uniformScale;
-	
-	// Rotate
-	float cosTheta = CosDegrees(rotationDegrees);
-	float sinTheta = SinDegrees(rotationDegrees);
-	float rotatedX = position.x * cosTheta - position.y * sinTheta;
-	float rotatedY = position.x * sinTheta + position.y * cosTheta;
-	position.x = rotatedX;
-	position.y = rotatedY;
-	
-	// Translate
-	position.x += translation.x;
-	position.y += translation.y;
+void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegrees, Vec2 const& translation)
+{
+	float rotationRadians = (PI / 180.f) * rotationDegrees;
+	float dist = sqrtf(position.x * position.x + position.y * position.y);
+	float thetaRadians = atan2f(position.y, position.x);
+	dist *= uniformScale;
+	thetaRadians += rotationRadians;
+	position.x = translation.x + dist * cosf(thetaRadians);
+	position.y = translation.y + dist * sinf(thetaRadians);
 }
 
-void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDegreesAboutZ, Vec2 const& translationXY) {
-	// Scale
-	position.x *= uniformScale;
-	position.y *= uniformScale;
-	
-	// Rotate about Z
-	float cosTheta = CosDegrees(rotationDegreesAboutZ);
-	float sinTheta = SinDegrees(rotationDegreesAboutZ);
-	float rotatedX = position.x * cosTheta - position.y * sinTheta;
-	float rotatedY = position.x * sinTheta + position.y * cosTheta;
-	position.x = rotatedX;
-	position.y = rotatedY;
-
-	// Translate in XY plane
-	position.x += translationXY.x;
-	position.y += translationXY.y;
+void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDegreesAboutZ, Vec2 const& translationXY) 
+{
+	float rotationRadians = ConvertDegreesToRadians(rotationDegreesAboutZ);
+	float distXY = sqrtf(position.x * position.x + position.y * position.y);
+	float thetaRadians = atan2f(position.y, position.x);
+	distXY *= uniformScale;
+	thetaRadians += rotationRadians;
+	position.x = translationXY.x + distXY * cosf(thetaRadians);
+	position.y = translationXY.y + distXY * sinf(thetaRadians);
 }
 
