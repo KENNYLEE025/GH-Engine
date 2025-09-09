@@ -75,11 +75,6 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void Renderer::Update()
-{
-	
-}
-
 void Renderer::BeginCamera(Camera const& camera)
 {
 	glLoadIdentity();

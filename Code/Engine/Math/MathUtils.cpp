@@ -3,7 +3,7 @@
 #include "Vec2.hpp"
 #include "Vec3.hpp"
 
-#define PI 3.14159265358979323846f
+constexpr float PI = 3.14159265358979323846f;
 
 float ConvertDegreesToRadians(float degrees) 
 {
