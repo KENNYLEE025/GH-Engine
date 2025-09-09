@@ -7,7 +7,7 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	for (int vertIndex = 0; vertIndex < numVerts; ++vertIndex)
 	{
 		Vec3& pos = verts[vertIndex].m_position;
-		TransformPositionXY3D(pos, rotationDegreesAboutZ, scaleXY, translationXY);
+		TransformPositionXY3D(pos, scaleXY, rotationDegreesAboutZ, translationXY);
 	}
 	
 }

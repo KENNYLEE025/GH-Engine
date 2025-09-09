@@ -1,5 +1,5 @@
 #include "RandomNumberGenerator.hpp"
-#include <cmath>
+#include <cstdlib>
 
 int RandomNumberGenerator::RollRandomIntLessThan(int maxExclusive)
 {
