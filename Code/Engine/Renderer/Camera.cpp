@@ -2,7 +2,7 @@
 
 Camera::Camera()
 	: m_orthoBottomLeft(0.f, 0.f)
-	, m_orthoTopRight(1.f, 1.f)
+	, m_orthoTopRight(200.f, 100.f)
 {
 }
 

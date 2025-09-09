@@ -4,7 +4,6 @@
 Engine* g_engine = nullptr;
 
 
-// #SD1ToDo: UNCOMMENT AFTER EACH SUBSYSTEM IS FUNCTIONAL
 Engine::Engine()
 {
 	m_renderer = new Renderer();
