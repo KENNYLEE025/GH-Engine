@@ -3,7 +3,6 @@
 
 Engine* g_engine = nullptr;
 
-
 Engine::Engine()
 {
 	m_renderer = new Renderer();
