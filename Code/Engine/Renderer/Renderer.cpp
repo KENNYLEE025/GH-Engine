@@ -83,7 +83,7 @@ void Renderer::BeginCamera(Camera const& camera)
 
 void Renderer::EndCamera(Camera const& camera)
 {
-
+	delete& camera;
 }
 
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
