@@ -1,9 +1,8 @@
 #include "Engine/Math/Vec2.hpp"
 
 #include <cmath>
-//#include "Engine/Math/MathUtils.hpp"
-//#include "Engine/Core/EngineCommon.hpp"
 
+constexpr float PI = 3.14159265358979323846f;
 
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )
@@ -126,41 +125,41 @@ bool Vec2::operator!=( Vec2 const& compare ) const
 // MP1-A02
 float Vec2::GetLength() const
 {
-	return sqrtf((x * x) + (y * y));	// Length = sqrt(x^2 + y^2)
+	return sqrtf((x * x) + (y * y));	
 }
 
 float Vec2::GetLengthSquared() const
 {
-	return (x * x) + (y * y);			// Length^2 = x^2 + y^2
+	return (x * x) + (y * y);			
 }
 
 float Vec2::GetOrientationDegrees() const
 {
 	// Work with PI
-	return atan2f(y, x) * (180.f / 3.14159265f);	// atan2f returns radians, convert to degrees (180/PI)
+	return atan2f(y, x) * (180.f / PI);
 }
 
 float Vec2::GetOrientationRadians() const
 {
-	return atan2f(y, x);							// atan2f returns radians
+	return atan2f(y, x);							
 }
 
 Vec2 const Vec2::GetRotated90Degrees() const
 {
-	return Vec2(-y, x);								// 90deg: (x, y) -> (-y, x)
+	return Vec2(-y, x);								
 }
 
 Vec2 const Vec2::GetRotatedMinus90Degrees() const
 {
-	return Vec2(y, -x);								// -90deg: (x, y) -> (y, -x)
+	return Vec2(y, -x);								
 }
 
 Vec2 const Vec2::GetRotatedByDegrees(float deltaDegrees) const
 {
-	float length = GetLength();									// 
+	float length = GetLength();									
 	float currentAngle = GetOrientationDegrees();
 	float newAngle = currentAngle + deltaDegrees;
-	return Vec2::Vec2_MakeFromPolarDegrees(newAngle, length);	// 
+	return MakeFromPolarDegrees(newAngle, length);	
 }
 
 Vec2 const Vec2::GetRotatedByRadians(float deltaRadians) const
@@ -168,7 +167,7 @@ Vec2 const Vec2::GetRotatedByRadians(float deltaRadians) const
 	float length = GetLength();
 	float currentAngle = GetOrientationRadians();
 	float newAngle = currentAngle + deltaRadians;
-	return Vec2::Vec2_MakeFromPolarRadians(newAngle, length);
+	return Vec2::MakeFromPolarRadians(newAngle, length);
 }
 
 Vec2 const Vec2::GetNormalized() const
@@ -192,24 +191,24 @@ Vec2 const Vec2::GetClamped(float maxLength) const
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)
 {
 	float length = GetLength();
-	x = length * cosf(newOrientationDegrees * (3.14159265f / 180.f));		// x = length * cos(pi/180)
-	y = length * sinf(newOrientationDegrees * (3.14159265f / 180.f));		// y = length * sin(pi/180)
+	x = length * cosf(newOrientationDegrees * (PI / 180.f));
+	y = length * sinf(newOrientationDegrees * (PI / 180.f));
 }
 
 void Vec2::SetOrientationRadians(float newOrientationRadians)
 {
 	float length = GetLength();
-	x = length * cosf(newOrientationRadians);	// x = length * cos(angle in radians)
-	y = length * sinf(newOrientationRadians);	// y = length * sin(angle in radians)
+	x = length * cosf(newOrientationRadians);	
+	y = length * sinf(newOrientationRadians);	
 }
 
-void Vec2::SetPolarDegrees(float orientationDegrees, float length /*= 1.f*/)
+void Vec2::SetPolarDegrees(float orientationDegrees, float length)
 {
-	x = length * cosf(orientationDegrees * (3.14159265f / 180.f));
-	y = length * sinf(orientationDegrees * (3.14159265f / 180.f));
+	x = length * cosf(orientationDegrees * (PI / 180.f));
+	y = length * sinf(orientationDegrees * (PI / 180.f));
 }
 
-void Vec2::SetPolarRadians(float orientationRadians, float length /*= 1.f*/)
+void Vec2::SetPolarRadians(float orientationRadians, float length)
 {
 	x = length * cosf(orientationRadians);
 	y = length * sinf(orientationRadians);
@@ -218,15 +217,15 @@ void Vec2::SetPolarRadians(float orientationRadians, float length /*= 1.f*/)
 void Vec2::Rotate90Degrees()
 {
 	float oldX = x;
-	x = -y;			// Swap and negate
-	y = oldX;		// Swap
+	x = -y;			
+	y = oldX;		
 }
 
 void Vec2::RotateMinus90Degrees()
 {
 	float oldX = x;	
-	x = y;			// Swap
-	y = -oldX;		// Swap and negate
+	x = y;			
+	y = -oldX;		
 }
 
 void Vec2::RotateByDegrees(float deltaDegrees)
@@ -234,8 +233,8 @@ void Vec2::RotateByDegrees(float deltaDegrees)
 	float length = GetLength();
 	float currentAngle = GetOrientationDegrees();
 	float newAngle = currentAngle + deltaDegrees;
-	x = length * cosf(newAngle * (3.14159265f / 180.f));
-	y = length * sinf(newAngle * (3.14159265f / 180.f));
+	x = length * cosf(newAngle * (PI / 180.f));
+	y = length * sinf(newAngle * (PI / 180.f));
 }
 
 void Vec2::RotateByRadians(float deltaRadians)
@@ -289,13 +288,13 @@ float Vec2::NormalizeAndGetPreviousLength()
 	return length;
 }
 
-Vec2 const Vec2::Vec2_MakeFromPolarRadians(float angleRadians, float length /*= 1.f*/)
+Vec2 const Vec2::MakeFromPolarRadians(float angleRadians, float length)
 {
 	return Vec2(length * cosf(angleRadians), length * sinf(angleRadians));
 }
 
-Vec2 const Vec2::Vec2_MakeFromPolarDegrees(float angleDegrees, float length /*= 1.f*/)
+Vec2 const Vec2::MakeFromPolarDegrees(float angleDegrees, float length)
 {
-	return Vec2(length * cosf(angleDegrees * (3.14159265f / 180.f)), length * sinf(angleDegrees * (3.14159265f / 180.f)));
+	return Vec2(length * cosf(angleDegrees * (PI / 180.f)), length * sinf(angleDegrees * (PI / 180.f)));
 }
 

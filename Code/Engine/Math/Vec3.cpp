@@ -1,7 +1,8 @@
 #include "Engine/Math/Vec3.hpp"
+
 #include <cmath>
-//#include "Engine/Math/MathUtils.hpp"
-//#include "Engine/Core/EngineCommon.hpp"
+
+constexpr float PI = 3.14159265358979323846f;
 
 Vec3::Vec3( Vec3 const& copy )
 	: x(copy.x)
@@ -103,33 +104,33 @@ bool Vec3::operator!=( Vec3 const& compare ) const
 
 float Vec3::GetLength() const
 {
-	return sqrtf((x * x) + (y * y) + (z * z));	// Length = sqrt(x^2 + y^2 + z^2)
+	return sqrtf((x * x) + (y * y) + (z * z));	
 }
 
 float Vec3::GetLengthXY() const
 {
-	return sqrtf((x * x) + (y * y));	// Length = sqrt(x^2 + y^2)
+	return sqrtf((x * x) + (y * y));	
 }
 
 float Vec3::GetLengthSquared() const
 {
-	return (x * x) + (y * y) + (z * z);			// Length^2 = x^2 + y^2 + z^2
+	return (x * x) + (y * y) + (z * z);			
 }
 
 float Vec3::GetLengthXYSquared() const
 {
-	return (x * x) + (y * y);			// Length^2 = x^2 + y^2
+	return (x * x) + (y * y);			
 }
 
 float Vec3::GetOrientationAboutZDegrees() const
 {
-	// Work with PI
-	return atan2f(y, x) * (180.f / 3.14159265f);	// atan2f returns radians, convert to degrees (180/PI)
+	
+	return atan2f(y, x) * (180.f / PI);
 }
 
 float Vec3::GetOrientationAboutZRadians() const
 {
-	return atan2f(y, x);							// atan2f returns radians
+	return atan2f(y, x);							
 }
 
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
@@ -137,7 +138,7 @@ Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 	float length = GetLengthXY();
 	float currentAngle = GetOrientationAboutZDegrees();
 	float newAngle = currentAngle + rotationDegreesAboutZ;
-	return Vec3(length * cosf(newAngle * (3.14159265f / 180.f)), length * sinf(newAngle * (3.14159265f / 180.f)), z);
+	return Vec3(length * cosf(newAngle * (PI / 180.f)), length * sinf(newAngle * (PI / 180.f)), z);
 }
 
 Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
