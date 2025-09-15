@@ -29,4 +29,3 @@ float RandomNumberGenerator::RollRandomFloatInRange(float minInclusive, float ma
 {
 	return RollRandomFloatZeroToOne() * (maxInclusive - minInclusive) + minInclusive;
 }
-

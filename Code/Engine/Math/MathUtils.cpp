@@ -96,6 +96,3 @@ void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 	position.x = translationXY.x + distXY * cosf(thetaRadians);
 	position.y = translationXY.y + distXY * sinf(thetaRadians);
 }
-
-
-

@@ -14,5 +14,4 @@ public:
 private:
 	unsigned int	m_seed = 0;
 	int				m_position = 0;
-
 };
