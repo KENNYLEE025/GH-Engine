@@ -16,8 +16,8 @@ public:
 	explicit Vec2( float initialX, float initialY );		// explicit constructor (from x, y)
 
 	// Static methods (creation functions)
-	static Vec2 const	Vec2_MakeFromPolarRadians(float angleRadians, float length = 1.f);	// angle in radians
-	static Vec2 const	Vec2_MakeFromPolarDegrees(float angleDegrees, float length = 1.f);	// angle in degrees
+	static Vec2 const	MakeFromPolarRadians(float angleRadians, float length = 1.f);	// angle in radians
+	static Vec2 const	MakeFromPolarDegrees(float angleDegrees, float length = 1.f);	// angle in degrees
 
 	// Accessors (const methods)
 	float		GetLength() const;									// returns length of this vector
