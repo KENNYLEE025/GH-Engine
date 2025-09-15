@@ -81,9 +81,9 @@ void Renderer::BeginCamera(Camera const& camera)
 	glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
 }
 
-void Renderer::EndCamera(Camera const& camera)
+void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 {
-	(void)camera;
+	//(void)camera;
 }
 
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
