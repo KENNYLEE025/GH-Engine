@@ -1,7 +1,8 @@
-#include "MathUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/Vec3.hpp"
+
 #include <cmath>
-#include "Vec2.hpp"
-#include "Vec3.hpp"
 
 constexpr float PI = 3.14159265358979323846f;
 

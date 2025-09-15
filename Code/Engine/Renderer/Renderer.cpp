@@ -1,7 +1,7 @@
 // THIS IS DONE; DO NOT MODIFY
 
 #pragma comment(lib, "opengl32.lib")
-#include "Renderer.hpp"
+#include "Engine/Renderer/Renderer.hpp"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
