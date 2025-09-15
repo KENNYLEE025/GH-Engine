@@ -9,5 +9,4 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 		Vec3& pos = verts[vertIndex].m_position;
 		TransformPositionXY3D(pos, scaleXY, rotationDegreesAboutZ, translationXY);
 	}
-	
 }

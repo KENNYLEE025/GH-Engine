@@ -40,8 +40,3 @@ const std::string Stringf( int maxLength, char const* format, ... )
 
 	return returnValue;
 }
-
-
-
-
-
