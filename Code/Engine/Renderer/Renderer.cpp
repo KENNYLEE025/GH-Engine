@@ -83,7 +83,7 @@ void Renderer::BeginCamera(Camera const& camera)
 
 void Renderer::EndCamera(Camera const& camera)
 {
-	delete& camera;
+	(void)camera;
 }
 
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
@@ -97,8 +97,6 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 			glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
 			glVertex2f(vert.m_position.x, vert.m_position.y);						// 3D vertex position as 3 floats
 		}
-		
 	}
 	glEnd();	//GL_TRIANGLES
-   
 }

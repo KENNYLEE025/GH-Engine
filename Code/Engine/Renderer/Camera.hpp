@@ -9,6 +9,7 @@ class Camera
 private:
 	Vec2 m_orthoBottomLeft;
 	Vec2 m_orthoTopRight;
+
 public:
 	Camera();
 	~Camera() = default;
