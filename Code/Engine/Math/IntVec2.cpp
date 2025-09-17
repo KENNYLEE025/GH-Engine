@@ -1,0 +1,70 @@
+#include "Engine/Math/IntVec2.hpp"
+#include <math.h>
+
+constexpr float PI = 3.14159265359f;
+IntVec2::IntVec2(const IntVec2& copyFrom)
+	: x(copyFrom.x)
+	, y(copyFrom.y)
+{
+}
+
+IntVec2::IntVec2(int initialX, int initialY)
+	: x(initialX)
+	, y(initialY)
+{
+}
+
+float IntVec2::GetLength() const
+{
+	return sqrtf((float)(x * x + y * y));
+}
+
+int IntVec2::GetLengthSquared() const
+{
+	return (x * x + y * y);
+}
+
+int IntVec2::GetTaxicabLength() const
+{
+	return abs(x) + abs(y);
+}
+
+IntVec2 IntVec2::GetRotatedBy90Degrees() const
+{
+	return IntVec2(-y, x);
+}
+
+IntVec2 IntVec2::GetRotatedByMinus90Degrees() const
+{
+	return IntVec2(y, -x);
+}
+
+float IntVec2::GetOrientationDegrees() const
+{
+	return atan2f((float)y, (float)x) * (180.f / PI);
+}
+
+float IntVec2::GetOrientationRadians() const
+{
+	return atan2f((float)y, (float)x);
+}
+
+void IntVec2::Rotate90Degrees()
+{
+	int tempX = x;
+	x = -y;
+	y = tempX;
+}
+
+void IntVec2::RotateMinus90Degrees()
+{
+	int tempX = x;
+	x = y;
+	y = -tempX;
+}
+
+void IntVec2::operator=(const IntVec2& copyFrom)
+{
+	x = copyFrom.x;
+	y = copyFrom.y;
+}
