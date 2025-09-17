@@ -97,3 +97,77 @@ void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 	position.x = translationXY.x + distXY * cosf(thetaRadians);
 	position.y = translationXY.y + distXY * sinf(thetaRadians);
 }
+
+float GetClamped(float value, float minValue, float maxValue) {
+	if (value < minValue) 
+	{
+		return minValue;
+	}
+	if (value > maxValue) 
+	{
+		return maxValue;
+	}
+	return value;
+}
+
+float GetClampedZeroToOne(float value) {
+	return GetClamped(value, 0.f, 1.f);
+}
+
+float Interpolate(float start, float end, float fractionTowardEnd) {
+	return start + (end - start) * fractionTowardEnd;
+}
+
+float GetFractionWithinRange(float value, float rangeStart, float rangeEnd) {
+	if (rangeStart == rangeEnd) {
+		return 0.f;
+	}
+	return (value - rangeStart) / (rangeEnd - rangeStart);
+}
+
+float RangeMap(float value, float inStart, float inEnd, float outStart, float outEnd) {
+	float fraction = GetFractionWithinRange(value, inStart, inEnd);
+	return Interpolate(outStart, outEnd, fraction);
+}
+
+float RangeMapClamped(float value, float inStart, float inEnd, float outStart, float outEnd) {
+	float fraction = GetFractionWithinRange(value, inStart, inEnd);
+	fraction = GetClampedZeroToOne(fraction);
+	return Interpolate(outStart, outEnd, fraction);
+}
+
+int RoundDownToInt(float value) {
+	return static_cast<int>(floorf(value));
+}
+
+float DotProduct2D(Vec2 const& a, Vec2 const& b) {
+	return a.x * b.x + a.y * b.y;
+}
+
+float CrossProduct2D(Vec2 const& a, Vec2 const& b) {
+	return a.x * b.y - a.y * b.x;
+}
+
+float GetShortestAngularDispDegrees(float startDegrees, float endDegrees) {
+	float delta = fmodf(endDegrees - startDegrees, 360.f);
+	if (delta > 180.f) {
+		delta -= 360.f;
+	}
+	else if (delta < -180.f) {
+		delta += 360.f;
+	}
+	return delta;
+}
+
+float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxDeltaDegrees) {
+	float delta = GetShortestAngularDispDegrees(currentDegrees, goalDegrees);
+	if (fabsf(delta) <= maxDeltaDegrees) {
+		return goalDegrees;
+	}
+	if (delta > 0.f) {
+		return currentDegrees + maxDeltaDegrees;
+	}
+	else {
+		return currentDegrees - maxDeltaDegrees;
+	}
+}
