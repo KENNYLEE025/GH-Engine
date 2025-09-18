@@ -6,8 +6,8 @@ KeyButtonState::KeyButtonState()
 {
 	for (int keyIndex = 0; keyIndex < NUM_KEYCODES; keyIndex++)
 	{
-		keyCurrentlyDown[keyIndex] = false;
-		keyDownLastFrame[keyIndex] = false;
+		m_isPressed = false;
+		m_wasPressedLastFrame= false;
 	}
 }
 
@@ -15,7 +15,7 @@ KeyButtonState::KeyButtonState(KeyButtonState const& copyFrom)
 {
 	for (int keyIndex = 0; keyIndex < NUM_KEYCODES; keyIndex++)
 	{
-		keyCurrentlyDown[keyIndex] = copyFrom.keyCurrentlyDown[keyIndex];
-		keyDownLastFrame[keyIndex] = copyFrom.keyDownLastFrame[keyIndex];
+		m_isPressed = copyFrom.m_isPressed;
+		m_wasPressedLastFrame = copyFrom.m_wasPressedLastFrame;
 	}
 }

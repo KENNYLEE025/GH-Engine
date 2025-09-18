@@ -1,6 +1,10 @@
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Game/App.hpp"
+#include "Game/Game.hpp"
+#include "Game/PlayerShip.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Game/GameCommon.hpp"
 #include <windows.h>
 unsigned char const KEYCODE_F1 = VK_F1;
 unsigned char const KEYCODE_F2 = VK_F2;
@@ -39,60 +43,40 @@ void InputSystem::ShutDown()
 
 void InputSystem::BeginFrame()
 {
-	
+
 }
 
 void InputSystem::EndFrame()
 {
-	// SYSTEM CONTROLS
-	if (g_engine->m_input->wasKeyJustPressed('Q'))
+	for (int i = 0; i < NUM_KEYCODES; i++)
 	{
-		g_app->m_isQuitting = true;
-	}
-	if (g_engine->m_input->wasKeyJustPressed('P'))
-	{
-		g_app->m_isPaused = !g_app->m_isPaused;
-	}
-	if (g_engine->m_input->wasKeyJustPressed('O'))
-	{
-		g_app->m_isSlowMo = !g_app->m_isSlowMo;
-	}
-	if (g_engine->m_input->wasKeyJustPressed('L'))
-	{
-		g_app->m_pauseAfterNextUpdate = true;
-	}
-	// ToDo: Add ESCAPE to quit to title screen
-
-	// PLAYER CONTROLS
-	if (g_engine->m_input->wasKeyJustPressed(' '))
-	{
-		
+		m_keyStates[i].m_wasPressedLastFrame = m_keyStates[i].m_isPressed;
 	}
 }
 
 // Synonym for OnKeyDown
 void InputSystem::HandleKeyPressed(unsigned char keyCode)
 {
-	m_keyStates->keyCurrentlyDown[keyCode] = true;
+	m_keyStates[keyCode].m_isPressed = true;
 }
 
 // Synonym for OnKeyUp
 void InputSystem::HandleKeyReleased(unsigned char keyCode)
 {
-	m_keyStates->keyCurrentlyDown[keyCode] = false;
+	m_keyStates[keyCode].m_isPressed = false;
 }
 
 bool InputSystem::isKeyDown(unsigned char keyCode) const
 {
-	return m_keyStates->keyCurrentlyDown[keyCode];
+	return m_keyStates[keyCode].m_isPressed;
 }
 
 bool InputSystem::wasKeyJustPressed(unsigned char keyCode) const
 {
-	return !m_keyStates->keyCurrentlyDown[keyCode] && m_keyStates->keyDownLastFrame[keyCode];
+	return m_keyStates[keyCode].m_isPressed && !m_keyStates[keyCode].m_wasPressedLastFrame;
 }
 
 bool InputSystem::wasKeyJustReleased(unsigned char keyCode) const
 {
-	return m_keyStates->keyCurrentlyDown[keyCode] && !m_keyStates->keyDownLastFrame[keyCode];
+	return !m_keyStates[keyCode].m_isPressed && m_keyStates[keyCode].m_wasPressedLastFrame;
 }

@@ -4,8 +4,8 @@ struct KeyButtonState
 {
 public:
 
-	bool keyCurrentlyDown[256];
-	bool keyDownLastFrame[256];
+	bool m_isPressed;
+	bool m_wasPressedLastFrame;
 
 public:
 	~KeyButtonState() {}

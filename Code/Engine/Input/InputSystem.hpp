@@ -40,12 +40,9 @@ public:
 	bool wasKeyJustPressed(unsigned char keyCode) const;
 	bool wasKeyJustReleased(unsigned char keyCode) const;
 
-	void OnKeyDown(unsigned char keyCode);
-	void OnKeyUp(unsigned char keyCode);
-
 	// XBoxController const& GetController(int controllerIdx) const;
 	
-public:
+protected:
 	KeyButtonState m_keyStates[NUM_KEYCODES];
 	// XBoxController m_controllers[NUM_XBOX_CONTROLLERS];
 
