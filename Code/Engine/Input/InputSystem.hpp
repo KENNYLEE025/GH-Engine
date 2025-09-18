@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Input/KeyButtonState.hpp"
+#include "Engine/Input/XBoxController.hpp"
 
 extern unsigned char const KEYCODE_F1;
 extern unsigned char const KEYCODE_F2;
@@ -28,7 +29,7 @@ public:
 	~InputSystem();
 
 	void Startup();
-	void ShutDown();
+	void Shutdown();
 
 	void BeginFrame();
 	void EndFrame();
@@ -40,11 +41,11 @@ public:
 	bool wasKeyJustPressed(unsigned char keyCode) const;
 	bool wasKeyJustReleased(unsigned char keyCode) const;
 
-	// XBoxController const& GetController(int controllerIdx) const;
+	XBoxController const& GetController(int controllerIdx) const;
 	
 protected:
 	KeyButtonState m_keyStates[NUM_KEYCODES];
-	// XBoxController m_controllers[NUM_XBOX_CONTROLLERS];
+	XBoxController m_controllers[NUM_XBOX_CONTROLLERS];
 
 		
 	

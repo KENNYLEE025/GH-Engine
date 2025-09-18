@@ -11,13 +11,15 @@ Engine::Engine()
 
 	// Start up all engine subsystems
 	m_renderer->Startup();
+	m_input->Startup();
 }
 
 Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
+	m_input->Shutdown();
 	m_renderer->Shutdown();
-
+	
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
 	m_input = nullptr;

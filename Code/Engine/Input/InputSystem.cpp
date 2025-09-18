@@ -1,11 +1,11 @@
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Core/Engine.hpp"
-#include "Game/App.hpp"
-#include "Game/Game.hpp"
-#include "Game/PlayerShip.hpp"
 #include "Engine/Core/Time.hpp"
 #include "Game/GameCommon.hpp"
+
+#define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
 #include <windows.h>
+
 unsigned char const KEYCODE_F1 = VK_F1;
 unsigned char const KEYCODE_F2 = VK_F2;
 unsigned char const KEYCODE_F3 = VK_F3;
@@ -37,7 +37,7 @@ void InputSystem::Startup()
 {
 }
 
-void InputSystem::ShutDown()
+void InputSystem::Shutdown()
 {
 }
 
