@@ -41,7 +41,7 @@ public:
 	bool wasKeyJustPressed(unsigned char keyCode) const;
 	bool wasKeyJustReleased(unsigned char keyCode) const;
 
-	XBoxController const& GetController(int controllerIdx) const;
+	XBoxController const& GetController(int controllerID);
 	
 protected:
 	KeyButtonState m_keyStates[NUM_KEYCODES];

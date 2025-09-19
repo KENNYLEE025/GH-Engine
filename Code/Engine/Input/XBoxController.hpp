@@ -9,11 +9,22 @@ public:
 	XBoxController() = default;
 	~XBoxController() = default;
 
-	bool IsConnected() const;
-	int GetControllerID() const;
+	bool					IsConnected() const;
+	int						GetControllerID() const;
 	
-	AnalogJoystick const& GetLeftJoystick() const;
+	AnalogJoystick const&	GetLeftStick() const;
+	AnalogJoystick const&	GetRightStick() const;
 
+	float					GetLeftTrigger() const;
+	float					GetRightTrigger() const;
+	
+	//ToDo: Implement XBoxButton
+	/*
+	KeyButtonState const&	GetButtonState(XBoxButton buttonID) const;
+	bool					IsButtonDown(XBoxButton buttonID) const;
+	bool					WasButtonJustPressed(XBoxButton buttonID) const;
+	bool					WasButtonJustReleased(XBoxButton buttonID) const;
+	*/
 private:
 	void Update();
 	void Reset();
