@@ -2,6 +2,7 @@
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/InputSystem.hpp"
 
+//-----------------------------------------------------------------------------------------------
 KeyButtonState::KeyButtonState()
 {
 	for (int keyIndex = 0; keyIndex < NUM_KEYCODES; keyIndex++)
@@ -11,6 +12,7 @@ KeyButtonState::KeyButtonState()
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 KeyButtonState::KeyButtonState(KeyButtonState const& copyFrom)
 {
 	for (int keyIndex = 0; keyIndex < NUM_KEYCODES; keyIndex++)
