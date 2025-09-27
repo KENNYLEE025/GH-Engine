@@ -19,6 +19,6 @@ public:
 protected:
 	Vec2	m_rawPosition;						// Flaky; does not rest at zero (or consistently snap to rest position)
 	Vec2	m_correctedPosition;				// Deadzone-corrected position
-	float	m_innerDeadZoneFraction = 0.00f;	// if R < this%, R = 0; "input range start" for corrective range map
-	float	m_outerDeadZoneFraction = 1.00f;	// if R > this%, R = 1; "input range end" for corrective range map
+	float	m_innerDeadZoneFraction = 0.30f;	// if R < 30%, R = 0; "input range start" for corrective range map
+	float	m_outerDeadZoneFraction = 0.95f;	// if R > 95%, R = 1; "input range end" for corrective range map
 };
