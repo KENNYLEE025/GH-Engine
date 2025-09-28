@@ -35,7 +35,7 @@ private:
 
 	void UpdateJoyStick(AnalogJoystick& out_joystick, short rawX, short rawY);
 	void UpdateTrigger(float& out_triggerValue, unsigned char rawValue);
-	//void UpdateButton(XboxButtonID buttonID, unsigned short buttonFlags, unsigned short buttonFlag);
+	void UpdateButton(XBoxButtonID buttonID, unsigned short buttonFlags, unsigned short buttonFlag);
 
 private:
 	int					m_id							= -1;

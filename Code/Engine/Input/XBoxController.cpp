@@ -130,3 +130,9 @@ void XBoxController::UpdateTrigger(float& out_triggerValue, unsigned char rawVal
 {
 	out_triggerValue = static_cast<float>(rawValue) / 255.f;
 }
+
+void XBoxController::UpdateButton(XBoxButtonID buttonID, unsigned short buttonFlags, unsigned short buttonFlag)
+{
+	WORD wButtons = buttonFlags;
+	m_buttons[(int)buttonID].m_isPressed = (wButtons & buttonFlag) != 0;
+}
