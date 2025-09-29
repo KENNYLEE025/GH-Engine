@@ -25,7 +25,10 @@ unsigned char const KEYCODE_RIGHTARROW = VK_RIGHT;
 
 InputSystem::InputSystem()
 {
-
+	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
+	{
+		m_controllers[controllerIndex].m_id = controllerIndex;
+	}
 }
 
 InputSystem::~InputSystem()
@@ -43,7 +46,10 @@ void InputSystem::Shutdown()
 
 void InputSystem::BeginFrame()
 {
-
+	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
+	{
+		m_controllers[controllerIndex].Update();
+	}
 }
 
 void InputSystem::EndFrame()
@@ -80,3 +86,9 @@ bool InputSystem::wasKeyJustReleased(unsigned char keyCode) const
 {
 	return !m_keyStates[keyCode].m_isPressed && m_keyStates[keyCode].m_wasPressedLastFrame;
 }
+
+XBoxController const& InputSystem::GetController(int controllerID)
+{
+	return m_controllers[controllerID];
+}
+
