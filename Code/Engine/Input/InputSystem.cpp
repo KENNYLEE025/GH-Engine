@@ -6,6 +6,7 @@
 #define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
 #include <windows.h>
 
+//-----------------------------------------------------------------------------------------------
 unsigned char const KEYCODE_F1 = VK_F1;
 unsigned char const KEYCODE_F2 = VK_F2;
 unsigned char const KEYCODE_F3 = VK_F3;
@@ -23,35 +24,43 @@ unsigned char const KEYCODE_DOWNARROW = VK_DOWN;
 unsigned char const KEYCODE_LEFTARROW = VK_LEFT;
 unsigned char const KEYCODE_RIGHTARROW = VK_RIGHT;
 
+//-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem()
 {
-	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
+	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; controllerIndex++)
 	{
-		m_controllers[controllerIndex].m_id = controllerIndex;
+		m_controllers[controllerIndex].m_controllerID = controllerIndex;
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 InputSystem::~InputSystem()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::Startup()
 {
+
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::Shutdown()
 {
+
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::BeginFrame()
 {
 	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
 	{
-		m_controllers[controllerIndex].Update();
+		m_controllers[controllerIndex].PollNewStatus();
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::EndFrame()
 {
 	for (int i = 0; i < NUM_KEYCODES; i++)
@@ -60,35 +69,38 @@ void InputSystem::EndFrame()
 	}
 }
 
-// Synonym for OnKeyDown
+//-----------------------------------------------------------------------------------------------
 void InputSystem::HandleKeyPressed(unsigned char keyCode)
 {
 	m_keyStates[keyCode].m_isPressed = true;
 }
 
-// Synonym for OnKeyUp
+//-----------------------------------------------------------------------------------------------
 void InputSystem::HandleKeyReleased(unsigned char keyCode)
 {
 	m_keyStates[keyCode].m_isPressed = false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::isKeyDown(unsigned char keyCode) const
 {
 	return m_keyStates[keyCode].m_isPressed;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::wasKeyJustPressed(unsigned char keyCode) const
 {
 	return m_keyStates[keyCode].m_isPressed && !m_keyStates[keyCode].m_wasPressedLastFrame;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::wasKeyJustReleased(unsigned char keyCode) const
 {
 	return !m_keyStates[keyCode].m_isPressed && m_keyStates[keyCode].m_wasPressedLastFrame;
 }
 
+//-----------------------------------------------------------------------------------------------
 XBoxController const& InputSystem::GetController(int controllerID)
 {
 	return m_controllers[controllerID];
 }
-

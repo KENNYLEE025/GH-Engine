@@ -45,8 +45,5 @@ public:
 	
 protected:
 	KeyButtonState m_keyStates[NUM_KEYCODES];
-	XBoxController m_controllers[NUM_XBOX_CONTROLLERS];
-
-		
-	
+	XBoxController m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
 };

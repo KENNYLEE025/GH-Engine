@@ -10,7 +10,7 @@ class XBoxController
 	friend class InputSystem;
 
 public:
-	XBoxController();
+	XBoxController(int controllerID);
 	~XBoxController() = default;
 
 	bool					IsConnected() const;
@@ -29,8 +29,8 @@ public:
 	bool					WasButtonJustReleased(XBoxButtonID buttonID) const;
 	
 
-private:
-	void Update();
+private:	// Typically accessed directly by InputSystem only
+	void PollNewStatus();
 	void Reset();
 
 	void UpdateJoyStick(AnalogJoystick& out_joystick, short rawX, short rawY);
@@ -38,7 +38,7 @@ private:
 	void UpdateButton(XBoxButtonID buttonID, unsigned short buttonFlags, unsigned short buttonFlag);
 
 private:
-	int					m_id							= -1;
+	int					m_controllerID							= -1;
 	bool 				m_isConnected					= false;
 	float				m_leftTrigger					= 0.f;
 	float				m_rightTrigger					= 0.f;

@@ -4,6 +4,7 @@
 #include "Engine/Renderer/Renderer.hpp"
 Engine* g_engine = nullptr;
 
+//-----------------------------------------------------------------------------------------------
 Engine::Engine()
 {
 	// Create all engine subsystems
@@ -15,6 +16,7 @@ Engine::Engine()
 	m_input->Startup();
 }
 
+//-----------------------------------------------------------------------------------------------
 Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
@@ -29,12 +31,14 @@ Engine::~Engine()
 	m_renderer = nullptr;	
 }
 
+//-----------------------------------------------------------------------------------------------
 void Engine::BeginFrame()
 {	
 	m_renderer->BeginFrame();
 	m_input->BeginFrame();
 }
 
+//-----------------------------------------------------------------------------------------------
 void Engine::EndFrame()
 {
 	m_input->EndFrame();
