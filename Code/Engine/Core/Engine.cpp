@@ -1,6 +1,7 @@
 #include "Engine.hpp"
-#include "Engine/Renderer/Renderer.hpp"
+
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/Renderer/Renderer.hpp"
 Engine* g_engine = nullptr;
 
 Engine::Engine()

@@ -65,7 +65,7 @@ void AnalogJoystick::UpdatePosition(float rawNormalizedX, float rawNormalizedY)
 	{
 		m_correctedPosition = m_rawPosition.GetNormalized();
 	}
-	else // in between inner and outer deadzone
+	else
 	{
 		float threshold = (rawMagnitude - m_innerDeadZoneFraction) / (m_outerDeadZoneFraction - m_innerDeadZoneFraction);
 		float correctedMagnitude = threshold; // remap to [0..1]
