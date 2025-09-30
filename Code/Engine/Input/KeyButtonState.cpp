@@ -1,4 +1,3 @@
-//TODO: POLISH UP KEYSTATE.CPP
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/InputSystem.hpp"
 
