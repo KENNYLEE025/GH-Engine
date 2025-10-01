@@ -1,4 +1,7 @@
 #include "Engine/Math/MathUtils.hpp"
+
+#include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 
@@ -77,6 +80,31 @@ float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB) {
 }
 
 //-----------------------------------------------------------------------------------------------
+int GetTaxicabDistance2D(IntVec2 const& pointA, IntVec2 const& pointB)
+{
+	int distanceX = pointB.x - pointA.x;
+	int distanceY = pointB.y - pointA.y;
+	return abs(distanceX) + abs(distanceY);
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetProjectedLength2D(Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto)
+{
+	Vec2 vectorToNormalize = vectorToProjectOnto;
+	Vec2 normalizedVectorToProjectInto = vectorToNormalize.GetNormalized();
+	return DotProduct2D(vectorToProject, normalizedVectorToProjectInto);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 GetProjectedVector2D(Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto)
+{
+	Vec2 vectorToNormalize = vectorToProjectOnto;
+	Vec2 normalizedVectorToProjectInto = vectorToNormalize.GetNormalized();
+	float projectedLength = DotProduct2D(vectorToProject, normalizedVectorToProjectInto);
+	return normalizedVectorToProjectInto * projectedLength;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB) {
 	float distanceSquared = GetDistanceSquared2D(centerA, centerB);
 	float radiusSum = radiusA + radiusB;
@@ -90,16 +118,125 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	return distanceSquared <= (radiusSum * radiusSum);
 }
 
+bool IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRadius)
+{
+	float distanceSquared = GetDistanceSquared2D(point, discCenter);
+	float radiusSquared = discRadius * discRadius;
+	return distanceSquared < radiusSquared;
+}
+
+bool IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, float sectorFwdDegrees, float sectorApertureDegrees, float sectorRadius)
+{
+	//TODO: IMPLEMENT
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorFwdNormal, float sectorApertureDegrees, float sectorRadius)
+{
+	//TODO: IMPLEMENT
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius)
+{
+	//TODO: IMPLEMENT
+	return Vec2(0,0);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint)
+{
+	if (!IsPointInsideDisc2D(fixedPoint, mobileDiscCenter, discRadius))
+	{
+		return false;
+	}
+	Vec2 directionToMove = (mobileDiscCenter - fixedPoint).GetNormalized();
+	float overlapDistance = GetDistance2D(fixedPoint, mobileDiscCenter);
+	float correction = discRadius - overlapDistance;
+
+	mobileDiscCenter += directionToMove * correction;
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool PushDiscOutOfFixedDisc2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius)
+{
+	if (!DoDiscsOverlap(mobileDiscCenter, discRadius, fixedDiscCenter, fixedDiscRadius))
+	{
+		return false;
+	}
+
+	Vec2 directionToMove = (mobileDiscCenter - fixedDiscCenter).GetNormalized();
+	float overlapDepth = discRadius + fixedDiscRadius - GetDistance2D(mobileDiscCenter, fixedDiscCenter);
+
+	mobileDiscCenter += directionToMove * overlapDepth;
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool PushDiscsOutOfEachOther2D(Vec2& aCenter, float aRadius, Vec2& bCenter, float bRadius)
+{
+	if (!DoDiscsOverlap(aCenter, aRadius, bCenter, bRadius))
+	{
+		return false;
+	}
+	Vec2 directionToMoveVecA = (aCenter - bCenter).GetNormalized();
+	Vec2 directionToMoveVecB = (bCenter - aCenter).GetNormalized();
+	float overlapDepth = (aRadius + bRadius - GetDistance2D(aCenter, bCenter)) / 2.0f;
+
+	aCenter += directionToMoveVecA * overlapDepth;
+	bCenter += directionToMoveVecB * overlapDepth;
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox)
+{
+	//Determine whether the disc is within the AABB2 Box before pushing disc out of fixed AABB2D
+	float nearestX = GetClamped(mobileDiscCenter.x, fixedBox.m_mins.x, fixedBox.m_maxs.x);
+	float nearestY = GetClamped(mobileDiscCenter.y, fixedBox.m_mins.y, fixedBox.m_maxs.y);
+
+	float discToBoxX = mobileDiscCenter.x - nearestX;
+	float discToBoxY = mobileDiscCenter.y - nearestY;
+
+	float discToBoxLengthSquared = (discToBoxX * discToBoxX) + (discToBoxY * discToBoxY);
+	
+	if (discToBoxLengthSquared > (discRadius * discRadius))
+	{
+		return false;
+	}
+
+	Vec2 nearestPerimeter = Vec2(nearestX, nearestY);
+	Vec2 directionToMove = (mobileDiscCenter - nearestPerimeter).GetNormalized();
+	float overlapDistance = GetDistance2D(nearestPerimeter, mobileDiscCenter);
+	float correction = discRadius - overlapDistance;
+
+	mobileDiscCenter += directionToMove * correction;
+
+	return true;
+}
+
 //-----------------------------------------------------------------------------------------------
 void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegrees, Vec2 const& translation)
 {
 	float rotationRadians = (PI / 180.f) * rotationDegrees;
 	float dist = sqrtf(position.x * position.x + position.y * position.y);
 	float thetaRadians = atan2f(position.y, position.x);
+
 	dist *= uniformScale;
 	thetaRadians += rotationRadians;
 	position.x = translation.x + dist * cosf(thetaRadians);
 	position.y = translation.y + dist * sinf(thetaRadians);
+}
+
+//-----------------------------------------------------------------------------------------------
+void TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation)
+{
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -112,6 +249,12 @@ void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 	thetaRadians += rotationRadians;
 	position.x = translationXY.x + distXY * cosf(thetaRadians);
 	position.y = translationXY.y + distXY * sinf(thetaRadians);
+}
+
+//-----------------------------------------------------------------------------------------------
+void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation)
+{
+	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -194,7 +337,13 @@ float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxD
 	if (delta > 0.f) {
 		return currentDegrees + maxDeltaDegrees;
 	}
-	else {
-		return currentDegrees - maxDeltaDegrees;
-	}
+
+	return currentDegrees - maxDeltaDegrees;
+	
+}
+
+float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
+{
+	//TODO: IMPLEMENT
+	return 0;
 }

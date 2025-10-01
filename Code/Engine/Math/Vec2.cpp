@@ -41,6 +41,17 @@ Vec2 const Vec2::operator-() const
 }
 
 
+Vec2 const Vec2::GetReflected(Vec2 const& normalOfSurfaceToReflectOff) const
+{
+	//TODO: IMPLEMENT
+	return Vec2(0,0);
+}
+
+void Vec2::Reflect(Vec2 const& normalOfSurfaceToReflectOff)
+{
+	//TODO: IMPLEMENT
+}
+
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator*( float uniformScale ) const
 {
