@@ -43,11 +43,11 @@ Vec2 const Vec2::operator-() const
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetReflected(Vec2 const& normalOfSurfaceToReflectOff) const
 {
-	Vec2 incident = Vec2(x, y);
+	Vec2 vectorToReflect = Vec2(x, y);
 
-	float projectedLength = DotProduct2D(incident, normalOfSurfaceToReflectOff);
+	float projectedLength = DotProduct2D(vectorToReflect, normalOfSurfaceToReflectOff);
 	Vec2 parallelVector = projectedLength * normalOfSurfaceToReflectOff;
-	Vec2 tangentVector = incident - parallelVector;							
+	Vec2 tangentVector = vectorToReflect - parallelVector;
 	Vec2 reflectedVector = tangentVector + (-1 * parallelVector);
 
 	return reflectedVector;
