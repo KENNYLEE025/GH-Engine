@@ -141,8 +141,13 @@ bool IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius)
 {
-	//TODO: IMPLEMENT
-	return Vec2(0,0);
+	if (IsPointInsideDisc2D(referencePos, discCenter, discRadius))
+	{
+		return referencePos;
+	}
+
+	Vec2 directionToMove = (referencePos - discCenter).GetNormalized();
+	return discCenter + (directionToMove * discRadius);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -344,6 +349,13 @@ float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxD
 
 float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
 {
-	//TODO: IMPLEMENT
-	return 0;
+	Vec2 normalizedA = a.GetNormalized();
+	Vec2 normalizedB = b.GetNormalized();
+	if (normalizedA.x == normalizedB.x && normalizedA.y == normalizedB.y)
+	{
+		return 0;
+	}
+	
+	//TODO IMPLEMENT 
+	return -1000;
 }
