@@ -347,15 +347,15 @@ float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxD
 	
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
 {
 	Vec2 normalizedA = a.GetNormalized();
 	Vec2 normalizedB = b.GetNormalized();
-	if (normalizedA.x == normalizedB.x && normalizedA.y == normalizedB.y)
-	{
-		return 0;
-	}
 	
-	//TODO IMPLEMENT 
-	return -1000;
+	float vectorDotProduct = DotProduct2D(normalizedA, normalizedB);
+	float radiansResult = acosf(vectorDotProduct / (normalizedA.GetLength() * normalizedB.GetLength()));
+	float degreesResult = ConvertRadiansToDegrees(radiansResult);
+	
+	return degreesResult;
 }
