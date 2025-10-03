@@ -346,7 +346,6 @@ float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxD
 	}
 
 	return currentDegrees - maxDeltaDegrees;
-	
 }
 
 //-----------------------------------------------------------------------------------------------
