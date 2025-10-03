@@ -118,6 +118,7 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	return distanceSquared <= (radiusSum * radiusSum);
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRadius)
 {
 	float distanceSquared = GetDistanceSquared2D(point, discCenter);
@@ -125,6 +126,7 @@ bool IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRa
 	return distanceSquared < radiusSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, float sectorFwdDegrees, float sectorApertureDegrees, float sectorRadius)
 {
 	//TODO: IMPLEMENT
