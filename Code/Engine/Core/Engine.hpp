@@ -3,6 +3,7 @@
 class Engine;
 class Renderer;
 class InputSystem;
+class AudioSystem;
 
 extern Engine* g_engine;
 
@@ -18,4 +19,5 @@ public:
 public:
 	Renderer* m_renderer = nullptr;
 	InputSystem* m_input = nullptr;
+	AudioSystem* m_audio = nullptr;
 };
