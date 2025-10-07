@@ -129,15 +129,33 @@ bool IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRa
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, float sectorFwdDegrees, float sectorApertureDegrees, float sectorRadius)
 {
-	//TODO: IMPLEMENT
-	return false;
+	if (!IsPointInsideDisc2D(point, sectorTip, sectorRadius))
+	{
+		return false;
+	}
+
+	Vec2 tipToPoint = point - sectorTip;
+	float angularDisplacementDegrees = GetShortestAngularDispDegrees(tipToPoint.GetOrientationDegrees(), sectorFwdDegrees);
+
+	if (fabsf(angularDisplacementDegrees) >= sectorApertureDegrees * 0.5f)
+	{
+		return false;
+	}
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorFwdNormal, float sectorApertureDegrees, float sectorRadius)
 {
-	//TODO: IMPLEMENT
-	return false;
+	if (!IsPointInsideDisc2D(point, sectorTip, sectorRadius))
+	{
+		return false;
+	}
+
+	float minDotProduct = cosf(ConvertDegreesToRadians(sectorApertureDegrees * 0.5f));
+	Vec2 tipToPoint = point - sectorTip;
+	float actualDotProduct = DotProduct2D(sectorFwdNormal, tipToPoint.GetNormalized());
+	return actualDotProduct > minDotProduct;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -243,7 +261,11 @@ void TransformPosition2D(Vec2& position, float uniformScale, float rotationDegre
 //-----------------------------------------------------------------------------------------------
 void TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation)
 {
+	float initialX = posToTransform.x;
+	float initialY = posToTransform.y;
 
+	posToTransform.x = (initialX * iBasis.x) + (initialY * jBasis.x) + translation.x;
+	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -261,7 +283,11 @@ void TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 //-----------------------------------------------------------------------------------------------
 void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation)
 {
+	float initialX = posToTransform.x;
+	float initialY = posToTransform.y;
 	
+	posToTransform.x = (initialX * iBasis.x) + (initialY * jBasis.x) + translation.x;
+	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
 }
 
 //-----------------------------------------------------------------------------------------------
