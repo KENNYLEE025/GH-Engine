@@ -42,6 +42,7 @@ Engine::~Engine()
 //-----------------------------------------------------------------------------------------------
 void Engine::BeginFrame()
 {	
+	m_audio->BeginFrame();
 	m_renderer->BeginFrame();
 	m_input->BeginFrame();
 }
@@ -51,4 +52,5 @@ void Engine::EndFrame()
 {
 	m_input->EndFrame();
 	m_renderer->EndFrame();
+	m_audio->EndFrame();
 }
