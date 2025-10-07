@@ -21,3 +21,9 @@ Vec2 Camera::GetOrthoTopRight() const
 {
 	return m_orthoTopRight;
 }
+
+void Camera::Translate2D(Vec2 shakeValue)
+{
+	m_orthoBottomLeft += shakeValue;
+	m_orthoTopRight += shakeValue;
+}
