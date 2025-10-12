@@ -3,8 +3,6 @@
 #include "Engine/Input/XBoxButtonID.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
 
-
-
 class XBoxController
 {
 	friend class InputSystem;
