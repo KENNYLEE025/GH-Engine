@@ -6,6 +6,7 @@
 HGLRC g_openGLRenderingContext = nullptr;
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "Engine/Core/Engine.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -42,7 +43,9 @@ void Renderer::BeginFrame()
 //-----------------------------------------------------------------------------------------------
 void Renderer::EndFrame()
 {
-
+	// Swap buffers A and B; A being the completed render while B draws the next render for the next frame
+	HDC displayDeviceContext = reinterpret_cast<HDC>(g_engine->m_window->m_displayDeviceContext);
+	SwapBuffers(displayDeviceContext);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -90,7 +93,7 @@ void Renderer::BeginCamera(Camera const& camera)
 //-----------------------------------------------------------------------------------------------
 void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 {
-	//(void)camera;
+
 }
 
 //-----------------------------------------------------------------------------------------------
