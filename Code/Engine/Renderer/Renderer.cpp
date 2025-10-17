@@ -11,37 +11,43 @@ HGLRC g_openGLRenderingContext = nullptr;
 
 Renderer* m_renderer = nullptr;
 
-
+//-----------------------------------------------------------------------------------------------
 Renderer::Renderer()
 {
 	
 }
 
+//-----------------------------------------------------------------------------------------------
 Renderer::~Renderer()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::Startup()
 {
 	CreateRenderingContext();
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::Shutdown()
 {
 	
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::BeginFrame()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::EndFrame()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::CreateRenderingContext()
 {
 	// Creates an OpenGL rendering context (RC) and binds it to the current window's device context (DC)
@@ -69,23 +75,27 @@ void Renderer::CreateRenderingContext()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::ClearScreen(Rgba8 const& clearColor)
 {
 	glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
 	glClear(GL_COLOR_BUFFER_BIT);
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
 	glLoadIdentity();
 	glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 {
 	//(void)camera;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
 	glBegin(GL_TRIANGLES);
