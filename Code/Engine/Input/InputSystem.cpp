@@ -25,7 +25,8 @@ unsigned char const KEYCODE_LEFTARROW = VK_LEFT;
 unsigned char const KEYCODE_RIGHTARROW = VK_RIGHT;
 
 //-----------------------------------------------------------------------------------------------
-InputSystem::InputSystem()
+InputSystem::InputSystem(InputConfig const& config)
+	:m_config(config)
 {
 	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; controllerIndex++)
 	{

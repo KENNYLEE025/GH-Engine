@@ -1,20 +1,16 @@
 #include "Engine.hpp"
 
-#include "Engine/Window/Window.hpp"
-#include "Engine/Input/InputSystem.hpp"
-#include "Engine/Audio/AudioSystem.hpp"
-#include "Engine/Renderer/Renderer.hpp"
-
 Engine* g_engine = nullptr;
 
 //-----------------------------------------------------------------------------------------------
-Engine::Engine()
+Engine::Engine(EngineConfig const& config)
+	: m_config(config)
 {
 	// Create all engine subsystems
-	m_window	= new Window();
-	m_renderer	= new Renderer();
-	m_input		= new InputSystem();
-	m_audio		= new AudioSystem();
+	m_window	= new Window(config.m_windowConfig);
+	m_renderer	= new Renderer(config.m_renderConfig);
+	m_input		= new InputSystem(config.m_inputConfig);
+	m_audio		= new AudioSystem(config.m_audioConfig);
 
 	// Start up all engine subsystems
 	m_window->Startup();

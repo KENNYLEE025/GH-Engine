@@ -1,5 +1,3 @@
-// THIS IS DONE; DO NOT MODIFY
-
 #pragma comment(lib, "opengl32.lib")
 #include "Engine/Renderer/Renderer.hpp"
 #define WIN32_LEAN_AND_MEAN
@@ -9,10 +7,10 @@ HGLRC g_openGLRenderingContext = nullptr;
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Camera.hpp"
 
-Renderer* m_renderer = nullptr;
 
 //-----------------------------------------------------------------------------------------------
-Renderer::Renderer()
+Renderer::Renderer(RendererConfig const& config)
+	:m_config(config)
 {
 	
 }

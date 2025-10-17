@@ -1,12 +1,11 @@
-// THIS IS DONE; DO NOT MODIFY
-
 #pragma comment(lib, "opengl32.lib")
 #include "Engine/Window/Window.hpp"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
 //-----------------------------------------------------------------------------------------------
-Window::Window()
+Window::Window(WindowConfig const& config)
+	:m_config(config)
 {
 
 }

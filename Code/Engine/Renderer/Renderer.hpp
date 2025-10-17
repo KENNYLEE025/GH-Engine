@@ -4,10 +4,15 @@ struct Rgba8;
 struct Vertex;
 class Camera;
 
+struct RendererConfig
+{
+	bool m_isEnabled = true;
+};
+
 class Renderer
 {
 public:
-	Renderer();
+	Renderer(RendererConfig const& config);
 	~Renderer();
 	
 	void Startup();
@@ -24,5 +29,5 @@ private:
 	void CreateRenderingContext();
 	
 public:
-	Renderer* m_renderer = nullptr;
+	RendererConfig m_config;
 };
