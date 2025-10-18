@@ -24,19 +24,19 @@ Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
 	m_audio->Shutdown();
-	m_renderer->Shutdown();
 	m_input->Shutdown();
+	m_renderer->Shutdown();
 	m_window->Shutdown();
 
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
 	m_audio = nullptr;
 
-	delete m_renderer;
-	m_renderer = nullptr;	
-
 	delete m_audio;
 	m_input = nullptr;
+
+	delete m_renderer;
+	m_renderer = nullptr;	
 	
 	delete m_window;
 	m_window = nullptr;

@@ -1,5 +1,6 @@
 #pragma once
 
+
 class FloatRange
 {
 public:
@@ -12,14 +13,12 @@ public:
 	FloatRange(float min, float max);
 	~FloatRange();
 
-	//explicit FloatRange(float min, float max);
-
-	/*bool IsOnRange(float number);
+	bool IsOnRange(float number);
 	bool IsOverlappingWith(float floatMin, float floatMax);
 
 		
-	bool operator==(float const& compare) const;
-	bool operator!=(float const& compare) const;
-	bool operator=(float const& assignment);
-	*/
+	//bool operator==(float const& compare) const;
+	//bool operator!=(float const& compare) const;
+	//bool operator=(float const& assignment);
+	
 };
