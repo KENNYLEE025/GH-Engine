@@ -29,5 +29,6 @@ bool FloatRange::IsOnRange(float number)
 //-----------------------------------------------------------------------------------------------
 bool FloatRange::IsOverlappingWith(float floatMin, float floatMax)
 {
-	return false;
+	return ((floatMin >= m_min && floatMin < m_max) && (floatMax > m_min && floatMax <= m_max) && (floatMax > floatMin));
 }
+

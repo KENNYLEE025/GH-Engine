@@ -4,6 +4,7 @@
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/OBB2.hpp"
 
 #include <cmath>
 
@@ -156,6 +157,41 @@ bool IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec
 	Vec2 tipToPoint = point - sectorTip;
 	float actualDotProduct = DotProduct2D(sectorFwdNormal, tipToPoint.GetNormalized());
 	return actualDotProduct > minDotProduct;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideAABB2(Vec2 point, AABB2 const& alignedBox)
+{
+	return point.x >= alignedBox.m_mins.x
+		&& point.x <= alignedBox.m_maxs.x
+		&& point.y >= alignedBox.m_mins.y
+		&& point.y <= alignedBox.m_maxs.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
+{
+	Vec2 direction = (point - orientedBox.m_center).GetNormalized();
+	float iBasisDistance = DotProduct2D(direction, orientedBox.m_iBasisNormal);
+	float jBasisDistance = DotProduct2D(direction, orientedBox.m_iBasisNormal.GetRotated90Degrees());
+
+	if (iBasisDistance >= orientedBox.m_halfDimensions.x)
+	{
+		return false;
+	}
+	else if (iBasisDistance <= -1.f * orientedBox.m_halfDimensions.x)
+	{
+		return false;
+	}
+	else if (jBasisDistance >= orientedBox.m_halfDimensions.y)
+	{
+		return false;
+	}
+	else if (jBasisDistance < -1.f * orientedBox.m_halfDimensions.y)
+	{
+		return false;
+	}
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

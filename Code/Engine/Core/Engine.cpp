@@ -6,6 +6,8 @@ Engine* g_engine = nullptr;
 Engine::Engine(EngineConfig const& config)
 	: m_config(config)
 {
+	g_engine = this;
+
 	// Create all engine subsystems
 	m_window	= new Window(config.m_windowConfig);
 	m_renderer	= new Renderer(config.m_renderConfig);

@@ -17,8 +17,8 @@ public:
 	bool IsOverlappingWith(float floatMin, float floatMax);
 
 		
-	//bool operator==(float const& compare) const;
-	//bool operator!=(float const& compare) const;
+	bool operator==(float const& compare) const;
+	bool operator!=(float const& compare) const;
 	//bool operator=(float const& assignment);
 	
 };
