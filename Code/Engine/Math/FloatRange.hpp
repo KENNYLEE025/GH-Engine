@@ -16,9 +16,12 @@ public:
 	bool IsOnRange(float number);
 	bool IsOverlappingWith(float floatMin, float floatMax);
 
-		
 	bool operator==(float const& compare) const;
 	bool operator!=(float const& compare) const;
-	//bool operator=(float const& assignment);
+	void operator=(float const& assignment);
 	
+public:
+	static const FloatRange ZERO;
+	static const FloatRange ONE;
+	static const FloatRange ZERO_TO_ONE;
 };

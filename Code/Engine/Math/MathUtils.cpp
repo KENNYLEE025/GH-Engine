@@ -168,10 +168,11 @@ bool IsPointInsideAABB2(Vec2 point, AABB2 const& alignedBox)
 		&& point.y <= alignedBox.m_maxs.y;
 }
 
+//TODO: FIX
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 {
-	Vec2 direction = (point - orientedBox.m_center).GetNormalized();
+	Vec2 direction = (point - orientedBox.m_center);	
 	float iBasisDistance = DotProduct2D(direction, orientedBox.m_iBasisNormal);
 	float jBasisDistance = DotProduct2D(direction, orientedBox.m_iBasisNormal.GetRotated90Degrees());
 
@@ -179,15 +180,18 @@ bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 	{
 		return false;
 	}
-	else if (iBasisDistance <= -1.f * orientedBox.m_halfDimensions.x)
+	
+	if (iBasisDistance <= -1.f * orientedBox.m_halfDimensions.x)
 	{
 		return false;
 	}
-	else if (jBasisDistance >= orientedBox.m_halfDimensions.y)
+	
+	if (jBasisDistance >= orientedBox.m_halfDimensions.y)
 	{
 		return false;
 	}
-	else if (jBasisDistance < -1.f * orientedBox.m_halfDimensions.y)
+	
+	if (jBasisDistance < -1.f * orientedBox.m_halfDimensions.y)
 	{
 		return false;
 	}
@@ -204,6 +208,17 @@ Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, f
 
 	Vec2 directionToMove = (referencePos - discCenter).GetNormalized();
 	return discCenter + (directionToMove * discRadius);
+}
+
+//TODO FIX
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox)
+{
+	if (IsPointInsideOBB2D(referencePos, orientedBox))
+	{
+		return referencePos;
+	}
+	return Vec2(0.f, 0.f);
 }
 
 //-----------------------------------------------------------------------------------------------
