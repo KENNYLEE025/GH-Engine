@@ -214,6 +214,19 @@ Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, f
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnAABB2D(Vec2 referencePos, AABB2 const& alignedBox)
+{
+	if (IsPointInsideAABB2(referencePos, alignedBox))
+	{
+		return referencePos;
+	}
+	float xClamped = GetClamped(referencePos.x, alignedBox.m_mins.x, alignedBox.m_maxs.x);
+	float yClamped = GetClamped(referencePos.y, alignedBox.m_mins.y, alignedBox.m_maxs.y);
+	
+	return Vec2(xClamped, yClamped);
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox)
 {
 	Vec2 direction = referencePos - orientedBox.m_center;
