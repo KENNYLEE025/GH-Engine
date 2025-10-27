@@ -1,12 +1,15 @@
 #pragma comment(lib, "opengl32.lib")
 #include "Engine/Renderer/Renderer.hpp"
+
+#include "Engine/Core/Vertex.hpp"
+#include "Engine/Renderer/Camera.hpp"
+#include "Engine/Core/Engine.hpp"
+
+#include "ThirdParty/stb/stb_image.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
 HGLRC g_openGLRenderingContext = nullptr;
-#include "Engine/Core/Vertex.hpp"
-#include "Engine/Renderer/Camera.hpp"
-#include "Engine/Core/Engine.hpp"
 
 #include <vector>
 

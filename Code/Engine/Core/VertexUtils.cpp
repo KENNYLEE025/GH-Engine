@@ -17,19 +17,19 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
-{
-	ERROR_AND_DIE("Adding Verts for Disc 2D not implemented yet");
-}
-
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
-{
-
-}
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
+//{
+//	ERROR_AND_DIE("Adding Verts for Disc 2D not implemented yet");
+//}
+//
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
+//{
+//
+//}
 
 //TODO
 //-------------------------------------------------------------------------
@@ -50,30 +50,30 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
 }
 
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
-{
-
-}
-
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
-{
-
-}
-
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2, Rgba8 color)
-{
-
-}
-
-//TODO
-//-------------------------------------------------------------------------
-void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
-{
-
-}
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
+//{
+//
+//}
+//
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
+//{
+//
+//}
+//
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2, Rgba8 color)
+//{
+//
+//}
+//
+////TODO
+////-------------------------------------------------------------------------
+//void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
+//{
+//
+//}
