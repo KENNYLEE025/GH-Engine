@@ -8,6 +8,7 @@ HGLRC g_openGLRenderingContext = nullptr;
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Core/Engine.hpp"
 
+#include <vector>
 
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
