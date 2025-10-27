@@ -2,6 +2,8 @@
 
 class Texture
 {
-public:
-	
+	friend class Renderer;
+private:
+	Texture();
+
 };

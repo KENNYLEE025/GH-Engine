@@ -4,11 +4,13 @@
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
-#include "ThirdParty/stb/stb_image.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
+
+#include "ThirdParty/stb/stb_image.h"
 HGLRC g_openGLRenderingContext = nullptr;
 
 #include <vector>
@@ -115,3 +117,28 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	}
 	glEnd();	//GL_TRIANGLES
 }
+
+//-----------------------------------------------------------------------------------------------
+//void Renderer::BindTexture(Texture* textureOrNull)
+//{
+//
+//}
+
+//TODO
+//-----------------------------------------------------------------------------------------------
+//Texture* Renderer::CreateOrGetTextureFromFile(char const* fileDataPath)
+//{
+//
+//}
+//
+////-----------------------------------------------------------------------------------------------
+//Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData)
+//{
+//
+//}
+//
+////-----------------------------------------------------------------------------------------------
+//Texture* Renderer::CreateTextureFromFile(char const* fileDataPath)
+//{
+//
+//}
