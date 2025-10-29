@@ -87,3 +87,6 @@ void IntVec2::operator=(const IntVec2& copyFrom)
 	x = copyFrom.x;
 	y = copyFrom.y;
 }
+
+//-----------------------------------------------------------------------------------------------
+const IntVec2 IntVec2::ZERO = IntVec2(0, 0);

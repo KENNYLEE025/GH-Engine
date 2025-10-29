@@ -24,4 +24,7 @@ public:
 
 	void operator=(const IntVec2& copyFrom);
 	IntVec2 operator+(const IntVec2& intVecToAdd);
+
+public:
+	static const IntVec2 ZERO;
 };
