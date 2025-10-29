@@ -201,6 +201,53 @@ bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 	return true;
 }
 
+////-----------------------------------------------------------------------------------------------
+//bool IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius)
+//{
+//
+//}
+//
+////-----------------------------------------------------------------------------------------------
+//bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+//{
+//
+//}
+
+////-----------------------------------------------------------------------------------------------
+//bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
+//{
+//	float errorOffset = 0.0001f;
+//
+//	//TODO: Verify
+//	Vec2 lineDirection = anotherPointOnLine - pointOnLine;
+//	Vec2 referenceDirection = referencePos - pointOnLine;
+//
+//	if (lineDirection.x <= errorOffset && lineDirection.y == errorOffset)
+//	{
+//		return false;
+//	}
+//
+//	if (referencePos == pointOnLine)
+//	{
+//		return false;
+//	}
+//
+//	if (lineDirection.x != 0)
+//	{
+//
+//	}
+//	else
+//	{
+//
+//	}
+//}
+//
+////-----------------------------------------------------------------------------------------------
+//bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
+//{
+//
+//}
+
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius)
 {
