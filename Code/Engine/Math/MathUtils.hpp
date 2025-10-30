@@ -50,7 +50,7 @@ bool	IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, flo
 bool	IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorFwdNormal, float sectorApertureDegrees, float sectorRadius);
 bool	IsPointInsideAABB2(Vec2 point, AABB2 const& alignedBox);
 bool	IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox);
-bool	IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius);
+//bool	IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius);
 bool	IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
 bool	IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end);
 bool	IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine);
@@ -60,8 +60,8 @@ Vec2	GetNearestPointOnAABB2D(Vec2 referencePos, AABB2 const& alignedBox);
 Vec2	GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox);
 Vec2	GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine);
 Vec2	GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end);
-Vec2	GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd, float radius);
-Vec2	GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
+//Vec2	GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd, float radius);
+//Vec2	GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
 
 bool	PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint);
 bool	PushDiscOutOfFixedDisc2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius);

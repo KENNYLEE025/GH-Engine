@@ -286,9 +286,12 @@ bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 }
 
 //TODO
-//-----------------------------------------------------------------------------------------------
+////-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
+	referencePos;
+	start;
+	end;
 	return false;
 }
 
@@ -378,15 +381,16 @@ Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 	return GetNearestPointOnInfiniteLine2D(referencePos, start, end);
 }
 
+//TODO
 //-----------------------------------------------------------------------------------------------
-Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
-{
-	if (IsPointInsideTriangle2D(referencePos, ccw0, ccw1, ccw2))
-	{
-		return referencePos;
-	}
-
-}
+//Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+//{
+//	if (IsPointInsideTriangle2D(referencePos, ccw0, ccw1, ccw2))
+//	{
+//		return referencePos;
+//	}
+//
+//}
 
 //-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint)
