@@ -1,29 +1,26 @@
 #include "Engine/Math/OBB2.hpp"
 
-//TODO
+
 //-----------------------------------------------------------------------------------------------
-void OBB2::DrawCornerPoints([[maybe_unused]] Vec2* out_fourCornerWorldPositions)
+void OBB2::DrawCornerPoints(Vec2* out_fourCornerWorldPositions)
 {
-	
+	out_fourCornerWorldPositions;
 }
 
-//TODO
 //-----------------------------------------------------------------------------------------------
-Vec2 const OBB2::GetLocalPosForWorldPos([[maybe_unused]] Vec2 const& worldPos) const
+Vec2 const OBB2::GetLocalPosForWorldPos(Vec2 const& worldPos) const
 {
-	return Vec2(0.f, 0.f);
+	return worldPos;
 }
 
-//TODO
 //-----------------------------------------------------------------------------------------------
-Vec2 const OBB2::GetWorldPosForLocalPos([[maybe_unused]] Vec2 const& localPos) const
+Vec2 const OBB2::GetWorldPosForLocalPos(Vec2 const& localPos) const
 {
-	return Vec2(0.f, 0.f);
+	return localPos;
 }
 
-//TODO
 //-----------------------------------------------------------------------------------------------
-void OBB2::RotateAboutCenter([[maybe_unused]] float rotationDegrees)
+void OBB2::RotateAboutCenter(float rotationDegrees)
 {
-	
+	rotationDegrees;
 }

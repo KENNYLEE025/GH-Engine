@@ -213,40 +213,84 @@ bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 //
 //}
 
-////-----------------------------------------------------------------------------------------------
-//bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
-//{
-//	float errorOffset = 0.0001f;
-//
-//	//TODO: Verify
-//	Vec2 lineDirection = anotherPointOnLine - pointOnLine;
-//	Vec2 referenceDirection = referencePos - pointOnLine;
-//
-//	if (lineDirection.x <= errorOffset && lineDirection.y == errorOffset)
-//	{
-//		return false;
-//	}
-//
-//	if (referencePos == pointOnLine)
-//	{
-//		return false;
-//	}
-//
-//	if (lineDirection.x != 0)
-//	{
-//
-//	}
-//	else
-//	{
-//
-//	}
-//}
-//
-////-----------------------------------------------------------------------------------------------
-//bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
-//{
-//
-//}
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
+{
+	float errorOffset = 0.0001f;
+
+	//TODO: Verify
+	Vec2 lineDirection = anotherPointOnLine - pointOnLine;
+	Vec2 referenceDirection = referencePos - pointOnLine;
+
+	if (lineDirection.x <= 0.f && lineDirection.y == 0.f
+		&& referencePos.x == pointOnLine.x && referencePos.y == pointOnLine.y)
+	{
+		return true;
+	}
+
+	Vec2 lineDirectionNormalized = lineDirection.GetNormalized();
+	Vec2 referenceDirectionNormalized = referenceDirection.GetNormalized();
+
+	if (referenceDirectionNormalized.x == 0.f && referenceDirectionNormalized.y == 0.f)
+	{
+		return true;
+	}
+
+	float dotProduct = DotProduct2D(lineDirectionNormalized, referenceDirectionNormalized);
+	if (dotProduct > 1.f - errorOffset || dotProduct <= 1.f - errorOffset)
+	{
+		return true;
+	}
+
+	return false;
+}
+
+bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+{
+	// For clarity, we will use A, B, C as ccw0, ccw1, ccw2
+	Vec2 vecA = ccw0;
+	Vec2 vecB = ccw1;
+	Vec2 vecC = ccw2;
+	
+	// --- SIDE TEST A ---
+	Vec2 vecAB = vecB - vecA;
+	Vec2 perpendicularAB = vecAB.GetRotatedMinus90Degrees();
+	Vec2 vecAP = point - vecA;
+
+	if (DotProduct2D(vecAP, perpendicularAB) > 0.f)
+	{
+		return false;
+	}
+
+	// --- SIDE TEST B ---
+	Vec2 vecBC = vecC - vecB;
+	Vec2 perpendicularBC = vecBC.GetRotatedMinus90Degrees();
+	Vec2 vecBP = point - vecB;
+
+	if (DotProduct2D(vecBP, perpendicularBC) > 0.f)
+	{
+		return false;
+	}
+
+	// --- SIDE TEST C ---
+	Vec2 vecCA = vecA - vecC;
+	Vec2 perpendicularCA = vecCA.GetRotatedMinus90Degrees();
+	Vec2 vecCP = point - vecC;
+
+	if (DotProduct2D(vecCP, perpendicularCA) > 0.f)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+//TODO
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
+{
+	return false;
+}
 
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius)
@@ -289,6 +333,59 @@ Vec2 GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox)
 
 	Vec2 nearestPoint = orientedBox.m_center + (iBasis * clampedX) + (jBasis * clampedY);
 	return nearestPoint;
+}
+
+// TODO: Verify
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
+{
+	// Let pointOnLine be Start and anotherPointOnLine be End
+	if (IsPointInsideInfiniteLine2D(referencePos, pointOnLine, anotherPointOnLine))
+	{
+		return referencePos;
+	}
+
+	Vec2 startToPos = referencePos - pointOnLine;
+	Vec2 startToEnd = anotherPointOnLine - pointOnLine;
+	Vec2 startToNormal = GetProjectedVector2D(startToPos, startToEnd);
+
+	Vec2 nearestPoint = startToPos + startToNormal;
+	return nearestPoint;
+}
+
+//TODO: Verify
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
+{
+	if (IsPointInsideLineSegment2D(referencePos, start, end))
+	{
+		return referencePos;
+	}
+
+	// --- VORONOI I : LEFT SIDE ----
+	if (DotProduct2D(start, referencePos) <= 0.f)
+	{
+		return start;
+	}
+
+	// --- VORONOI II : RIGHT SIDE ----
+	if (DotProduct2D(end, referencePos) >= 0.f)
+	{
+		return end;
+	}
+
+	// --- VORONOI III : MIDDLE ----
+	return GetNearestPointOnInfiniteLine2D(referencePos, start, end);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+{
+	if (IsPointInsideTriangle2D(referencePos, ccw0, ccw1, ccw2))
+	{
+		return referencePos;
+	}
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -431,12 +528,14 @@ float GetClampedZeroToOne(float value) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float Interpolate(float start, float end, float fractionTowardEnd) {
+float Interpolate(float start, float end, float fractionTowardEnd) 
+{
 	return start + (end - start) * fractionTowardEnd;
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetFractionWithinRange(float value, float rangeStart, float rangeEnd) {
+float GetFractionWithinRange(float value, float rangeStart, float rangeEnd) 
+{
 	if (rangeStart == rangeEnd) {
 		return 0.f;
 	}
@@ -444,13 +543,15 @@ float GetFractionWithinRange(float value, float rangeStart, float rangeEnd) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float RangeMap(float value, float inStart, float inEnd, float outStart, float outEnd) {
+float RangeMap(float value, float inStart, float inEnd, float outStart, float outEnd) 
+{
 	float fraction = GetFractionWithinRange(value, inStart, inEnd);
 	return Interpolate(outStart, outEnd, fraction);
 }
 
 //-----------------------------------------------------------------------------------------------
-float RangeMapClamped(float value, float inStart, float inEnd, float outStart, float outEnd) {
+float RangeMapClamped(float value, float inStart, float inEnd, float outStart, float outEnd) 
+{
 	float fraction = GetFractionWithinRange(value, inStart, inEnd);
 	fraction = GetClampedZeroToOne(fraction);
 	return Interpolate(outStart, outEnd, fraction);
@@ -467,12 +568,14 @@ float DotProduct2D(Vec2 const& a, Vec2 const& b) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float CrossProduct2D(Vec2 const& a, Vec2 const& b) {
+float CrossProduct2D(Vec2 const& a, Vec2 const& b) 
+{
 	return a.x * b.y - a.y * b.x;
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetShortestAngularDispDegrees(float startDegrees, float endDegrees) {
+float GetShortestAngularDispDegrees(float startDegrees, float endDegrees) 
+{
 	float delta = fmodf(endDegrees - startDegrees, 360.f);
 	if (delta > 180.f) {
 		delta -= 360.f;
@@ -484,7 +587,8 @@ float GetShortestAngularDispDegrees(float startDegrees, float endDegrees) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxDeltaDegrees) {
+float GetTurnedTowardDegrees(float currentDegrees, float goalDegrees, float maxDeltaDegrees) 
+{
 	float delta = GetShortestAngularDispDegrees(currentDegrees, goalDegrees);
 	if (fabsf(delta) <= maxDeltaDegrees) {
 		return goalDegrees;
