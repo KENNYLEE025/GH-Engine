@@ -286,7 +286,7 @@ bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 }
 
 //TODO
-////-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
 	referencePos;
@@ -382,15 +382,79 @@ Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 }
 
 //TODO
-//-----------------------------------------------------------------------------------------------
-//Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
-//{
-//	if (IsPointInsideTriangle2D(referencePos, ccw0, ccw1, ccw2))
-//	{
-//		return referencePos;
-//	}
-//
-//}
+//---------------------------------------------------------------------------------------------- -
+Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+{
+	if (IsPointInsideTriangle2D(referencePos, ccw0, ccw1, ccw2))
+	{
+		return referencePos;
+	}
+
+	Vec2 posA = ccw0;
+	Vec2 posB = ccw1;
+	Vec2 posC = ccw2;
+
+	Vec2 vecAB = posB - posA;
+	Vec2 vecBC = posC - posB;
+	Vec2 vecCA = posA - posC;
+
+	// --- Voronoi I ---
+	Vec2 vecAP = referencePos - posA;
+	bool isBehindAB = DotProduct2D(vecAP, vecAB) < 0.f;
+	bool isAfterCA = DotProduct2D(vecAP, vecCA) > 0.f;
+
+	if (isBehindAB && isAfterCA)
+	{
+		return posA;
+	}
+
+	// --- Voronoi II ---
+	Vec2 vecBP = referencePos - posB;
+	bool isBehindBC = DotProduct2D(vecBP, vecBC) < 0.f;
+	bool isAfterAB = DotProduct2D(vecBP, vecAB) > 0.f;
+	
+	if (isBehindBC && isAfterAB)
+	{
+		return posB;
+	}
+
+	// --- Voronoi III ---
+	Vec2 vecCP = referencePos - posC;
+	bool isBehindCA = DotProduct2D(vecCP, vecCA) < 0.f;
+	bool isAfterBC = DotProduct2D(vecCP, vecBC) > 0.f;
+
+	if (isBehindCA && isAfterBC)
+	{
+		return posC;
+	}
+
+	// --- Voronoi IV ---
+	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
+	if (DotProduct2D(vecABPerpendicular, vecAP))
+	{
+		Vec2 vecProjectedA = GetProjectedVector2D(vecAP, vecAB);
+		return posA + vecProjectedA;
+	}
+
+	// --- Voronoi V ---
+	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
+	if (DotProduct2D(vecBCPerpendicular, vecBP))
+	{
+		Vec2 vecProjectedB = GetProjectedVector2D(vecBP, vecBC);
+		return posB + vecProjectedB;
+	}
+
+
+	// --- Voronoi VI ---
+	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
+	if (DotProduct2D(vecCAPerpendicular, vecCP))
+	{
+		Vec2 vecProjectedC = GetProjectedVector2D(vecCP, vecCA);
+		return posC + vecProjectedC;
+	}
+
+	return referencePos;
+}
 
 //-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint)
