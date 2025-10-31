@@ -29,7 +29,8 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 ////-------------------------------------------------------------------------
 //void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
 //{
-//
+//	  Render 32 triangles
+
 //}
 
 //TODO
@@ -78,10 +79,20 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 	verts.push_back(Vertex(posC, color, Vec2(1.f, 1.f)));
 }
 
-//
-////TODO
-////-------------------------------------------------------------------------
-//void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
-//{
-//
-//}
+//TODO
+//-------------------------------------------------------------------------
+void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
+{
+	Vec3 startLeft = Vec3(start.x - thickness.x, start.y + thickness.y, 0.f);
+	Vec3 startRight = Vec3(start.x - thickness.x, start.y - thickness.y, 0.f);
+	Vec3 endLeft = Vec3(start.x + thickness.x, start.y + thickness.y, 0.f);
+	Vec3 endRight = Vec3(start.x + thickness.x, start.y - thickness.y, 0.f);
+
+	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
+	verts.push_back(Vertex(startRight, color, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(endRight, color, Vec2(1.f, 0.f)));
+
+	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
+	verts.push_back(Vertex(endRight, color, Vec2(1.f, 0.f)));
+	verts.push_back(Vertex(endLeft, color, Vec2(1.f, 1.f)));
+}
