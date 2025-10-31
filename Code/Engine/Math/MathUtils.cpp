@@ -201,17 +201,20 @@ bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 	return true;
 }
 
-////-----------------------------------------------------------------------------------------------
-//bool IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius)
-//{
-//
-//}
-//
-////-----------------------------------------------------------------------------------------------
-//bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
-//{
-//
-//}
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius)
+{
+	if (IsPointInsideDisc2D(point, boneStart, radius) && IsPointInsideDisc2D(point, boneEnd, radius))
+	{
+		return true;
+	}
+	// Check on the middle part 
+	if (true)
+	{
+
+	}
+	return false;
+}
 
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
@@ -578,7 +581,8 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetClamped(float value, float minValue, float maxValue) {
+float GetClamped(float value, float minValue, float maxValue) 
+{
 	if (value < minValue) 
 	{
 		return minValue;
@@ -591,7 +595,8 @@ float GetClamped(float value, float minValue, float maxValue) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetClampedZeroToOne(float value) {
+float GetClampedZeroToOne(float value) 
+{
 	return GetClamped(value, 0.f, 1.f);
 }
 
