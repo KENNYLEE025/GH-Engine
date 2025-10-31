@@ -41,7 +41,6 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 	Vec3 topRight(alignedBox.m_maxs.x, alignedBox.m_maxs.y, 0.f);
 	Vec3 topLeft(alignedBox.m_mins.x, alignedBox.m_maxs.y, 0.f);
 
-	// TODO Push vertexIndex to verts array
 	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
 	verts.push_back(Vertex(bottomRight, color, Vec2(1.f, 0.f)));
 	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
@@ -57,7 +56,7 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 //{
 //
 //}
-//
+
 ////TODO
 ////-------------------------------------------------------------------------
 //void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
