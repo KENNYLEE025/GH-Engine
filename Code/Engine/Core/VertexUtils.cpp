@@ -124,8 +124,6 @@ void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneE
 	AddVertsForLineSegment2D(verts, boneStart, boneEnd, Vec2(radius, radius), color);
 	
 	Vec2 direction = (boneEnd - boneStart).GetNormalized();
-	Vec2 perpendicular = direction.GetRotated90Degrees();
-
 	float forwardDegrees = Atan2Degrees(direction.y, direction.x);
 
 	AddVertsForSector2D(verts, boneEnd, forwardDegrees, 180.f, radius, color);
@@ -148,18 +146,30 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 //-------------------------------------------------------------------------
 void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
 {
-	Vec3 startLeft = Vec3(start.x - thickness.x, start.y + thickness.y, 0.f);
-	Vec3 startRight = Vec3(start.x - thickness.x, start.y - thickness.y, 0.f);
-	Vec3 endLeft = Vec3(end.x + thickness.x, end.y + thickness.y, 0.f);
-	Vec3 endRight = Vec3(end.x + thickness.x, end.y - thickness.y, 0.f);
+	float radius = thickness.x;
 
-	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
-	verts.push_back(Vertex(startRight, color, Vec2(0.f, 0.f)));
-	verts.push_back(Vertex(endRight, color, Vec2(1.f, 0.f)));
+	Vec2 forward = (end - start).GetNormalized();
+	Vec2 left = forward.GetRotated90Degrees();
 
-	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
-	verts.push_back(Vertex(endRight, color, Vec2(1.f, 0.f)));
-	verts.push_back(Vertex(endLeft, color, Vec2(1.f, 1.f)));
+	// These will be calculated
+	Vec2 startLeftPos = start + left * radius;
+	Vec2 startRightPos = start - left * radius;
+	Vec2 endLeftPos = end + left * radius;
+	Vec2 endRightPos = end - left * radius;
+
+	
+	Vec3 startLeftVert = Vec3(startLeftPos.x, startLeftPos.y, 0.f);
+	Vec3 startRightVert = Vec3(startRightPos.x, startRightPos.y, 0.f);
+	Vec3 endLeftVert = Vec3(endLeftPos.x, endLeftPos.y, 0.f);
+	Vec3 endRightVert = Vec3(endRightPos.x, endRightPos.y, 0.f);
+
+	verts.push_back(Vertex(startLeftVert, color, Vec2(0.f, 1.f)));
+	verts.push_back(Vertex(startRightVert, color, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(endRightVert, color, Vec2(1.f, 0.f)));
+
+	verts.push_back(Vertex(startLeftVert, color, Vec2(0.f, 1.f)));
+	verts.push_back(Vertex(endRightVert, color, Vec2(1.f, 0.f)));
+	verts.push_back(Vertex(endLeftVert, color, Vec2(1.f, 1.f)));
 }
 
 //-------------------------------------------------------------------------
