@@ -217,6 +217,46 @@ bool IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radi
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
+{
+	Vec2 vecA = ccw0;
+	Vec2 vecB = ccw1;
+	Vec2 vecC = ccw2;
+
+	// --- TEST I : A REGION ---
+	Vec2 vecAB = vecB - vecA;
+	Vec2 vecAP = point - vecA;
+	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
+	
+	if (DotProduct2D(vecAP, vecABPerpendicular) > 0.f)
+	{
+		return false;
+	}
+
+	// --- TEST II : B REGION ---
+	Vec2 vecBC = vecC - vecB;
+	Vec2 vecBP = point - vecB;
+	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
+
+	if (DotProduct2D(vecBP, vecBCPerpendicular) > 0.f)
+	{
+		return false;
+	}
+
+	// --- TEST III : C REGION ---
+	Vec2 vecCA = vecA - vecC;
+	Vec2 vecCP = point - vecC;
+	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
+
+	if (DotProduct2D(vecCP, vecCAPerpendicular) > 0.f)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
 {
 	float errorOffset = 0.0001f;
@@ -248,46 +288,7 @@ bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anoth
 	return false;
 }
 
-bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
-{
-	// For clarity, we will use A, B, C as ccw0, ccw1, ccw2
-	Vec2 vecA = ccw0;
-	Vec2 vecB = ccw1;
-	Vec2 vecC = ccw2;
-
-	// --- SIDE TEST A ---
-	Vec2 vecAB = vecB - vecA;
-	Vec2 perpendicularAB = vecAB.GetRotatedMinus90Degrees();
-	Vec2 vecAP = point - vecA;
-
-	if (DotProduct2D(vecAP, perpendicularAB) > 0.f)
-	{
-		return false;
-	}
-
-	// --- SIDE TEST B ---
-	Vec2 vecBC = vecC - vecB;
-	Vec2 perpendicularBC = vecBC.GetRotatedMinus90Degrees();
-	Vec2 vecBP = point - vecB;
-
-	if (DotProduct2D(vecBP, perpendicularBC) > 0.f)
-	{
-		return false;
-	}
-
-	// --- SIDE TEST C ---
-	Vec2 vecCA = vecA - vecC;
-	Vec2 perpendicularCA = vecCA.GetRotatedMinus90Degrees();
-	Vec2 vecCP = point - vecC;
-
-	if (DotProduct2D(vecCP, perpendicularCA) > 0.f)
-	{
-		return false;
-	}
-
-	return true;
-}
-
+ 
 //TODO
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
@@ -404,7 +405,6 @@ Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 	return GetNearestPointOnInfiniteLine2D(referencePos, start, end);
 }
 
-//TODO
 //---------------------------------------------------------------------------------------------- -
 Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 {
@@ -453,7 +453,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi IV ---
 	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecABPerpendicular, vecAP))
+	if (DotProduct2D(vecABPerpendicular, vecAP) > 0.f)
 	{
 		Vec2 vecProjectedA = GetProjectedVector2D(vecAP, vecAB);
 		return posA + vecProjectedA;
@@ -461,7 +461,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi V ---
 	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecBCPerpendicular, vecBP))
+	if (DotProduct2D(vecBCPerpendicular, vecBP) > 0.f)
 	{
 		Vec2 vecProjectedB = GetProjectedVector2D(vecBP, vecBC);
 		return posB + vecProjectedB;
@@ -470,7 +470,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi VI ---
 	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecCAPerpendicular, vecCP))
+	if (DotProduct2D(vecCAPerpendicular, vecCP) > 0.f)
 	{
 		Vec2 vecProjectedC = GetProjectedVector2D(vecCP, vecCA);
 		return posC + vecProjectedC;
