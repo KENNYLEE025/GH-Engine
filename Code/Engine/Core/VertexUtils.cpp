@@ -17,23 +17,68 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
-////TODO
-////-------------------------------------------------------------------------
-//void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
-//{
-//  Render 32 triangles
-//	ERROR_AND_DIE("Adding Verts for Disc 2D not implemented yet");
-//}
-//
+//TODO
+//-------------------------------------------------------------------------
+void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
+{
+	int numTris = 32;
+	float degreesPerSide = 360.f / numTris;
 
+	for (int sideNum = 0; sideNum < numTris; sideNum++)
+	{
+		float startDegrees = degreesPerSide * static_cast<float>(sideNum);
+		float endDegrees = degreesPerSide * static_cast<float>(sideNum + 1);
+		float cosStart = CosDegrees(startDegrees);
+		float sinStart = SinDegrees(startDegrees);
+		float cosEnd = CosDegrees(endDegrees);
+		float sinEnd = SinDegrees(endDegrees);
 
-////TODO
-////-------------------------------------------------------------------------
-//void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
-//{
-//	  Render 32 triangles
+		Vec3 centerPos(discCenter.x, discCenter.y, 0.f);
+		Vec3 startPos(discCenter.x + (discRadius * cosStart), discCenter.y + (discRadius * sinStart), 0.f);
+		Vec3 endPos(discRadius + (discRadius * cosEnd), discCenter.y + (discRadius * sinEnd), 0.f);
 
-//}
+		verts.push_back(Vertex(centerPos, color, Vec2(0.f, 0.f)));
+		verts.push_back(Vertex(startPos, color, Vec2(1.f, 0.f)));
+		verts.push_back(Vertex(endPos, color, Vec2(0.f, 1.f)));
+	}
+}
+
+//-------------------------------------------------------------------------
+void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
+{
+	  //Render 32 triangles
+	int numSides = 32;
+	float degreesPerSide = 360.f / numSides;
+
+	float halfThickness = thickness * 0.5f;
+	float innerRadius = ringRadius - halfThickness;
+	float outerRadius = ringRadius + halfThickness;
+
+	for (int sideNum = 0; sideNum < numSides; sideNum++)
+	{
+		float startDegrees = degreesPerSide * static_cast<float>(sideNum);
+		float endDegrees = degreesPerSide * static_cast<float>(sideNum + 1);
+		float cosStart = CosDegrees(startDegrees);
+		float sinStart = SinDegrees(startDegrees);
+		float cosEnd = CosDegrees(endDegrees);
+		float sinEnd = SinDegrees(endDegrees);
+
+		// Compute the inner and outer positions
+		Vec3 innerStartPos(ringCenter.x + innerRadius * cosStart, ringCenter.y + innerRadius * sinStart, 0.f);
+		Vec3 outerStartPos(ringCenter.x + outerRadius * cosStart, ringCenter.y + outerRadius * sinStart, 0.f);
+		Vec3 innerEndPos(ringCenter.x + innerRadius * cosEnd, ringCenter.y + innerRadius * sinEnd, 0.f);
+		Vec3 outerEndPos(ringCenter.x + outerRadius * cosEnd, ringCenter.y + outerRadius * sinEnd, 0.f);
+
+		// Add verts to vector
+		verts.push_back(Vertex(innerStartPos, color, Vec2(0.f, 0.f)));
+		verts.push_back(Vertex(outerStartPos, color, Vec2(1.f, 0.f)));
+		verts.push_back(Vertex(innerEndPos, color, Vec2(0.f, 1.f)));
+
+		verts.push_back(Vertex(innerEndPos, color, Vec2(0.f, 1.f)));
+		verts.push_back(Vertex(outerStartPos, color, Vec2(1.f, 0.f)));
+		verts.push_back(Vertex(outerEndPos, color, Vec2(1.f, 1.f)));
+	}
+}
 
 //TODO
 //-------------------------------------------------------------------------
