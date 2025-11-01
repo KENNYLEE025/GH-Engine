@@ -17,7 +17,6 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
-//TODO
 //-------------------------------------------------------------------------
 void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
 {
@@ -80,7 +79,6 @@ void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRa
 	}
 }
 
-//TODO
 //-------------------------------------------------------------------------
 void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color)
 {
@@ -98,19 +96,44 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
 }
 
-////TODO
-////-------------------------------------------------------------------------
-//void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
-//{
-//
-//}
+//-------------------------------------------------------------------------
+void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
+{
+	// Convert to local space
+	Vec2 center = orientedBox.m_center;
+	Vec2 iBasis = orientedBox.m_iBasisNormal * orientedBox.m_halfDimensions.x;
+	Vec2 jBasis = iBasis.GetRotated90Degrees();
+	Vec2 jScaled = orientedBox.m_iBasisNormal.GetRotated90Degrees() * orientedBox.m_halfDimensions.y;
 
-////TODO
-////-------------------------------------------------------------------------
-//void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
-//{
-//
-//}
+	Vec3 bottomLeft(center.x + (-iBasis.x - jScaled.x), center.y + (-iBasis.y - jScaled.y), 0.f);
+	Vec3 bottomRight(center.x + (iBasis.x - jScaled.x), center.y + (iBasis.y - jScaled.y), 0.f);
+	Vec3 topLeft(center.x + (-iBasis.x + jScaled.x), center.y + (-iBasis.y + jScaled.y), 0.f);
+	Vec3 topRight(center.x + (iBasis.x + jScaled.x), center.y + (iBasis.y + jScaled.y), 0.f);
+
+	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(bottomRight, color, Vec2(1.f, 0.f)));
+	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
+
+	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
+	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
+	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
+
+}
+
+//TODO
+//-------------------------------------------------------------------------
+void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
+{
+	AddVertsForLineSegment2D(verts, boneStart, boneEnd, Vec2(radius, radius), color);
+	
+	Vec2 direction = (boneEnd - boneStart).GetNormalized();
+	Vec2 perpendicular = direction.GetRotated90Degrees();
+
+	float forwardDegrees = Atan2Degrees(direction.y, direction.x);
+
+	AddVertsForSector2D(verts, boneEnd, forwardDegrees, 180.f, radius, color);
+	AddVertsForSector2D(verts, boneStart, forwardDegrees + 180.f, 180.f, radius, color);
+}
 
 
 //-------------------------------------------------------------------------
@@ -140,4 +163,31 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
 	verts.push_back(Vertex(endRight, color, Vec2(1.f, 0.f)));
 	verts.push_back(Vertex(endLeft, color, Vec2(1.f, 1.f)));
+}
+
+//-------------------------------------------------------------------------
+void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
+{
+	int numSides = 16;		// Half circle
+	float halfAperture = apertureDegrees * 0.5f;
+	float degreesPerSide = apertureDegrees / static_cast<float>(numSides);
+
+	for (int sideNum = 0; sideNum < numSides; sideNum++)
+	{
+		float startDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum);
+		float endDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum + 1);
+
+		float cosStart = CosDegrees(startDegrees);
+		float sinStart = SinDegrees(startDegrees);
+		float cosEnd = CosDegrees(endDegrees);
+		float sinEnd = SinDegrees(endDegrees);
+
+		Vec3 tipPos(tip.x, tip.y, 0.f);
+		Vec3 startPos(tip.x + (radius * cosStart), tip.y + (radius * sinStart), 0.f);
+		Vec3 endPos(tip.x + (radius * cosEnd), tip.y + (radius * sinEnd), 0.f);
+
+		verts.push_back(Vertex(tipPos, color, Vec2(0.f, 0.f)));
+		verts.push_back(Vertex(startPos, color, Vec2(1.f, 0.f)));
+		verts.push_back(Vertex(endPos, color, Vec2(0.f, 1.f)));
+	}
 }
