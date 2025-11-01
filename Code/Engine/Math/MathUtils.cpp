@@ -204,14 +204,18 @@ bool IsPointInsideOBB2D(Vec2 point, OBB2 const& orientedBox)
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideCapsule2D(Vec2 point, Vec2 boneStart, Vec2 boneEnd, float radius)
 {
-	if (IsPointInsideDisc2D(point, boneStart, radius) && IsPointInsideDisc2D(point, boneEnd, radius))
+	if (IsPointInsideDisc2D(point, boneStart, radius) || IsPointInsideDisc2D(point, boneEnd, radius))
 	{
 		return true;
 	}
 	// Check on the middle part 
-	if (true)
-	{
+	Vec2 nearestOnSegment = GetNearestPointOnLineSegment2D(point, boneStart, boneEnd);
+	float pointToNearestSegmentLengthSquared = (point - nearestOnSegment).GetLengthSquared();
+	float radiusSquared = radius * radius;
 
+	if (pointToNearestSegmentLengthSquared <= radiusSquared)
+	{
+		return true;
 	}
 	return false;
 }
@@ -376,7 +380,7 @@ Vec2 GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 a
 	Vec2 startToEnd = anotherPointOnLine - pointOnLine;
 	Vec2 startToNormal = GetProjectedVector2D(startToPos, startToEnd);
 
-	Vec2 nearestPoint = startToPos + startToNormal;
+	Vec2 nearestPoint = pointOnLine + startToNormal;
 	return nearestPoint;
 }
 
@@ -403,6 +407,40 @@ Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 
 	// --- VORONOI III : MIDDLE ----
 	return GetNearestPointOnInfiniteLine2D(referencePos, start, end);
+}
+
+//----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd, float radius)
+{
+	if (IsPointInsideCapsule2D(referencePos, boneStart, boneEnd, radius))
+	{
+		return referencePos;
+	}
+
+
+	Vec2 nearestSegment = GetNearestPointOnLineSegment2D(referencePos, boneStart, boneEnd);
+	Vec2 nearestDiscStart = GetNearestPointOnDisc2D(referencePos, boneStart, radius);
+	Vec2 nearestDiscEnd = GetNearestPointOnDisc2D(referencePos, boneEnd, radius);
+
+	float distanceSegmentSquared = (referencePos - nearestSegment).GetLengthSquared();
+	float distanceStartSquared = (referencePos - nearestDiscStart).GetLengthSquared();
+	float distanceEndSquared = (referencePos - nearestDiscEnd).GetLengthSquared();
+
+	// Check the distance between the bones and segment
+	float minDistanceSquared = distanceSegmentSquared;
+	Vec2 nearestPoint = nearestSegment;
+
+	if (distanceStartSquared < minDistanceSquared)
+	{
+		minDistanceSquared = distanceStartSquared;
+		nearestPoint = nearestDiscStart;
+	}
+	if (distanceEndSquared < minDistanceSquared)
+	{
+		nearestPoint = nearestDiscEnd;
+	}
+
+	return nearestPoint;
 }
 
 //---------------------------------------------------------------------------------------------- -
@@ -453,7 +491,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi IV ---
 	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecABPerpendicular, vecAP) > 0.f)
+	if (DotProduct2D(vecABPerpendicular, vecAP) >= 0.f)
 	{
 		Vec2 vecProjectedA = GetProjectedVector2D(vecAP, vecAB);
 		return posA + vecProjectedA;
@@ -461,7 +499,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi V ---
 	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecBCPerpendicular, vecBP) > 0.f)
+	if (DotProduct2D(vecBCPerpendicular, vecBP) >= 0.f)
 	{
 		Vec2 vecProjectedB = GetProjectedVector2D(vecBP, vecBC);
 		return posB + vecProjectedB;
@@ -470,7 +508,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi VI ---
 	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecCAPerpendicular, vecCP) > 0.f)
+	if (DotProduct2D(vecCAPerpendicular, vecCP) >= 0.f)
 	{
 		Vec2 vecProjectedC = GetProjectedVector2D(vecCP, vecCA);
 		return posC + vecProjectedC;
