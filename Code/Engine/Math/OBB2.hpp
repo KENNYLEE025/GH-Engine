@@ -11,6 +11,7 @@ public:
 
 public:
 	OBB2() {}
+	OBB2(Vec2 center, Vec2 iBasisNormal, Vec2 halfDimensions);
 	~OBB2() {}
 
 	void DrawCornerPoints(Vec2* out_fourCornerWorldPositions);

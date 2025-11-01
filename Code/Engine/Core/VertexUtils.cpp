@@ -102,13 +102,12 @@ void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
 	// Convert to local space
 	Vec2 center = orientedBox.m_center;
 	Vec2 iBasis = orientedBox.m_iBasisNormal * orientedBox.m_halfDimensions.x;
-	Vec2 jBasis = iBasis.GetRotated90Degrees();
-	Vec2 jScaled = orientedBox.m_iBasisNormal.GetRotated90Degrees() * orientedBox.m_halfDimensions.y;
+	Vec2 jBasis = orientedBox.m_iBasisNormal.GetRotated90Degrees() * orientedBox.m_halfDimensions.y;
 
-	Vec3 bottomLeft(center.x + (-iBasis.x - jScaled.x), center.y + (-iBasis.y - jScaled.y), 0.f);
-	Vec3 bottomRight(center.x + (iBasis.x - jScaled.x), center.y + (iBasis.y - jScaled.y), 0.f);
-	Vec3 topLeft(center.x + (-iBasis.x + jScaled.x), center.y + (-iBasis.y + jScaled.y), 0.f);
-	Vec3 topRight(center.x + (iBasis.x + jScaled.x), center.y + (iBasis.y + jScaled.y), 0.f);
+	Vec3 bottomLeft(center.x + (-iBasis.x - jBasis.x), center.y + (-iBasis.y - jBasis.y), 0.f);
+	Vec3 bottomRight(center.x + (iBasis.x - jBasis.x), center.y + (iBasis.y - jBasis.y), 0.f);
+	Vec3 topLeft(center.x + (-iBasis.x + jBasis.x), center.y + (-iBasis.y + jBasis.y), 0.f);
+	Vec3 topRight(center.x + (iBasis.x + jBasis.x), center.y + (iBasis.y + jBasis.y), 0.f);
 
 	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
 	verts.push_back(Vertex(bottomRight, color, Vec2(1.f, 0.f)));
@@ -117,10 +116,8 @@ void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
 	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
 	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
 	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
-
 }
 
-//TODO
 //-------------------------------------------------------------------------
 void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
 {
@@ -166,9 +163,19 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 }
 
 //-------------------------------------------------------------------------
+void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec2 anotherPointOnLine, Vec2 thickness, Rgba8 color)
+{
+	Vec2 direction = (anotherPointOnLine - pointOnLine).GetNormalized();
+	float scale = 10000.f;
+	Vec2 start = pointOnLine - direction * scale;
+	Vec2 end = pointOnLine + direction * scale;
+	AddVertsForLineSegment2D(verts, start, end, thickness, color);
+}
+
+//-------------------------------------------------------------------------
 void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
 {
-	int numSides = 16;		// Half circle
+	int numSides = 16;
 	float halfAperture = apertureDegrees * 0.5f;
 	float degreesPerSide = apertureDegrees / static_cast<float>(numSides);
 
