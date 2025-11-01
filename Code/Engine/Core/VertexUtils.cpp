@@ -22,6 +22,7 @@ void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRa
 {
 	int numTris = 32;
 	float degreesPerSide = 360.f / numTris;
+	Vec3 centerPos(discCenter.x, discCenter.y, 0.f);
 
 	for (int sideNum = 0; sideNum < numTris; sideNum++)
 	{
@@ -32,9 +33,8 @@ void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRa
 		float cosEnd = CosDegrees(endDegrees);
 		float sinEnd = SinDegrees(endDegrees);
 
-		Vec3 centerPos(discCenter.x, discCenter.y, 0.f);
-		Vec3 startPos(discCenter.x + (discRadius * cosStart), discCenter.y + (discRadius * sinStart), 0.f);
-		Vec3 endPos(discRadius + (discRadius * cosEnd), discCenter.y + (discRadius * sinEnd), 0.f);
+		Vec3 startPos(discCenter.x + discRadius * cosStart, discCenter.y + discRadius * sinStart, 0.f);
+		Vec3 endPos(discCenter.x + discRadius * cosEnd, discCenter.y + discRadius * sinEnd, 0.f);
 
 		verts.push_back(Vertex(centerPos, color, Vec2(0.f, 0.f)));
 		verts.push_back(Vertex(startPos, color, Vec2(1.f, 0.f)));
