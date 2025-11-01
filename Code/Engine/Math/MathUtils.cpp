@@ -254,7 +254,7 @@ bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 	Vec2 vecA = ccw0;
 	Vec2 vecB = ccw1;
 	Vec2 vecC = ccw2;
-	
+
 	// --- SIDE TEST A ---
 	Vec2 vecAB = vecB - vecA;
 	Vec2 perpendicularAB = vecAB.GetRotatedMinus90Degrees();
@@ -292,10 +292,30 @@ bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
-	referencePos;
-	start;
-	end;
-	return false;
+	float floatError = 0.00001f;
+	
+	Vec2 startToEnd = end - start;
+
+	if (startToEnd.GetLength() < floatError)
+	{
+		return false;
+	}
+
+	Vec2 startToPos = referencePos - start;
+	
+	Vec2 projectedVector = GetProjectedVector2D(startToPos, startToEnd);
+	float projectedLength = GetProjectedLength2D(startToPos, startToEnd);
+
+	// Check if in bounds
+	if (projectedLength < 0.0f || projectedLength > startToEnd.GetLength())
+	{
+		return false;
+	}
+
+	Vec2 projectedPoint = start + projectedVector;
+
+	float perpendiclarDistanceSquared = (projectedPoint - referencePos).GetLengthSquared();
+	return perpendiclarDistanceSquared < floatError;
 }
 
 //-----------------------------------------------------------------------------------------------

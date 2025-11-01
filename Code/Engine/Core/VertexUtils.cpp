@@ -25,6 +25,8 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 //	ERROR_AND_DIE("Adding Verts for Disc 2D not implemented yet");
 //}
 //
+
+
 ////TODO
 ////-------------------------------------------------------------------------
 //void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
@@ -64,9 +66,8 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 //{
 //
 //}
-//
-// 
-//TODO
+
+
 //-------------------------------------------------------------------------
 void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2, Rgba8 color)
 {
@@ -79,14 +80,13 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 	verts.push_back(Vertex(posC, color, Vec2(1.f, 1.f)));
 }
 
-//TODO
 //-------------------------------------------------------------------------
 void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
 {
 	Vec3 startLeft = Vec3(start.x - thickness.x, start.y + thickness.y, 0.f);
 	Vec3 startRight = Vec3(start.x - thickness.x, start.y - thickness.y, 0.f);
-	Vec3 endLeft = Vec3(start.x + thickness.x, start.y + thickness.y, 0.f);
-	Vec3 endRight = Vec3(start.x + thickness.x, start.y - thickness.y, 0.f);
+	Vec3 endLeft = Vec3(end.x + thickness.x, end.y + thickness.y, 0.f);
+	Vec3 endRight = Vec3(end.x + thickness.x, end.y - thickness.y, 0.f);
 
 	verts.push_back(Vertex(startLeft, color, Vec2(0.f, 1.f)));
 	verts.push_back(Vertex(startRight, color, Vec2(0.f, 0.f)));
