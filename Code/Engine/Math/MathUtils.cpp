@@ -267,33 +267,23 @@ bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anoth
 
 	//TODO: Verify
 	Vec2 lineDirection = anotherPointOnLine - pointOnLine;
+
+	if (lineDirection.GetLengthSquared() < errorOffset )
+	{
+		if ((referencePos - pointOnLine).GetLengthSquared() < errorOffset)
+		{
+			return true;
+		}
+	}
+
 	Vec2 referenceDirection = referencePos - pointOnLine;
-
-	if (lineDirection.x <= 0.f && lineDirection.y == 0.f
-		&& referencePos.x == pointOnLine.x && referencePos.y == pointOnLine.y)
-	{
-		return true;
-	}
-
-	Vec2 lineDirectionNormalized = lineDirection.GetNormalized();
-	Vec2 referenceDirectionNormalized = referenceDirection.GetNormalized();
-
-	if (referenceDirectionNormalized.x == 0.f && referenceDirectionNormalized.y == 0.f)
-	{
-		return true;
-	}
-
-	float dotProduct = DotProduct2D(lineDirectionNormalized, referenceDirectionNormalized);
-	if (dotProduct > 1.f - errorOffset || dotProduct <= 1.f - errorOffset)
-	{
-		return true;
-	}
-
-	return false;
+	Vec2 perpendicular = lineDirection.GetRotated90Degrees();
+	Vec2 normalizedPerpendicular = perpendicular.GetNormalized();
+	
+	float lineDistance = fabsf(DotProduct2D(referenceDirection, normalizedPerpendicular));
+	return lineDistance <= errorOffset;
 }
 
- 
-//TODO
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
@@ -311,7 +301,6 @@ bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 	Vec2 projectedVector = GetProjectedVector2D(startToPos, startToEnd);
 	float projectedLength = GetProjectedLength2D(startToPos, startToEnd);
 
-	// Check if in bounds
 	if (projectedLength < 0.0f || projectedLength > startToEnd.GetLength())
 	{
 		return false;
