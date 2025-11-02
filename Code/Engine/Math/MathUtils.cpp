@@ -355,7 +355,6 @@ Vec2 GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox)
 	return nearestPoint;
 }
 
-// TODO: Verify
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
 {
@@ -377,19 +376,23 @@ Vec2 GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 a
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
+	Vec2 startToEnd = end - start;
+	Vec2 startToPos = referencePos - start;
+	Vec2 endToPos = referencePos - end;
+
 	if (IsPointInsideLineSegment2D(referencePos, start, end))
 	{
 		return referencePos;
 	}
 
 	// --- VORONOI I : LEFT SIDE ----
-	if (DotProduct2D(start, referencePos) <= 0.f)
+	if (DotProduct2D(startToPos, startToEnd) < 0.f)
 	{
 		return start;
 	}
 
 	// --- VORONOI II : RIGHT SIDE ----
-	if (DotProduct2D(end, referencePos) >= 0.f)
+	if (DotProduct2D(endToPos, startToEnd) >= 0.f)
 	{
 		return end;
 	}
