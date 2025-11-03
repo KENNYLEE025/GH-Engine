@@ -409,18 +409,21 @@ Vec2 GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd,
 		return referencePos;
 	}
 
+	Vec2 nearestCenterPointOnSegment = GetNearestPointOnLineSegment2D(referencePos, boneStart, boneEnd);
+	Vec2 nearestSideOnLineSegment = (referencePos - nearestCenterPointOnSegment).GetNormalized();
+	Vec2 nearestLineSegment = nearestCenterPointOnSegment + nearestSideOnLineSegment * radius;
 
-	Vec2 nearestSegment = GetNearestPointOnLineSegment2D(referencePos, boneStart, boneEnd);
 	Vec2 nearestDiscStart = GetNearestPointOnDisc2D(referencePos, boneStart, radius);
 	Vec2 nearestDiscEnd = GetNearestPointOnDisc2D(referencePos, boneEnd, radius);
 
-	float distanceSegmentSquared = (referencePos - nearestSegment).GetLengthSquared();
+	float distanceSegmentSquared = (referencePos - nearestLineSegment).GetLengthSquared();
 	float distanceStartSquared = (referencePos - nearestDiscStart).GetLengthSquared();
 	float distanceEndSquared = (referencePos - nearestDiscEnd).GetLengthSquared();
 
 	// Check the distance between the bones and segment
 	float minDistanceSquared = distanceSegmentSquared;
-	Vec2 nearestPoint = nearestSegment;
+	Vec2 nearestPoint = nearestLineSegment;
+	
 
 	if (distanceStartSquared < minDistanceSquared)
 	{
@@ -483,7 +486,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi IV ---
 	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecABPerpendicular, vecAP) >= 0.f)
+	if (DotProduct2D(vecABPerpendicular, vecAP) >= 0.f && DotProduct2D(vecAB, vecAP) > 0.f)
 	{
 		Vec2 vecProjectedA = GetProjectedVector2D(vecAP, vecAB);
 		return posA + vecProjectedA;
@@ -491,7 +494,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi V ---
 	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecBCPerpendicular, vecBP) >= 0.f)
+	if (DotProduct2D(vecBCPerpendicular, vecBP) >= 0.f && DotProduct2D(vecBC, vecBP) > 0.f)
 	{
 		Vec2 vecProjectedB = GetProjectedVector2D(vecBP, vecBC);
 		return posB + vecProjectedB;
@@ -500,7 +503,7 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 
 	// --- Voronoi VI ---
 	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecCAPerpendicular, vecCP) >= 0.f)
+	if (DotProduct2D(vecCAPerpendicular, vecCP) >= 0.f && DotProduct2D(vecCA, vecCP) > 0.f)
 	{
 		Vec2 vecProjectedC = GetProjectedVector2D(vecCP, vecCA);
 		return posC + vecProjectedC;
