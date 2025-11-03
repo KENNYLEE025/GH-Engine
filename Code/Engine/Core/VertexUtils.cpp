@@ -156,7 +156,6 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 	Vec2 startRightPos = start - left * radius;
 	Vec2 endLeftPos = end + left * radius;
 	Vec2 endRightPos = end - left * radius;
-
 	
 	Vec3 startLeftVert = Vec3(startLeftPos.x, startLeftPos.y, 0.f);
 	Vec3 startRightVert = Vec3(startRightPos.x, startRightPos.y, 0.f);
