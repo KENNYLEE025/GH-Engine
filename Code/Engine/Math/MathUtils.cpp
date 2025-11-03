@@ -484,29 +484,27 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 		return posC;
 	}
 
-	// --- Voronoi IV ---
-	Vec2 vecABPerpendicular = vecAB.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecABPerpendicular, vecAP) >= 0.f && DotProduct2D(vecAB, vecAP) > 0.f)
+	// --- Voronoi IV, V, VII ---
+	Vec2 nearestLineSegmentAB = GetNearestPointOnLineSegment2D(referencePos, posA, posB);
+	float distanceAB = (referencePos - nearestLineSegmentAB).GetLengthSquared();
+
+	Vec2 nearestLineSegmentBC = GetNearestPointOnLineSegment2D(referencePos, posB, posC);
+	float distanceBC = (referencePos - nearestLineSegmentBC).GetLengthSquared();
+
+	Vec2 nearestLineSegmentCA = GetNearestPointOnLineSegment2D(referencePos, posC, posA);
+	float distanceCA = (referencePos - nearestLineSegmentCA).GetLengthSquared();
+
+	if (distanceAB < distanceBC && distanceAB < distanceCA)
 	{
-		Vec2 vecProjectedA = GetProjectedVector2D(vecAP, vecAB);
-		return posA + vecProjectedA;
+		return nearestLineSegmentAB;
 	}
-
-	// --- Voronoi V ---
-	Vec2 vecBCPerpendicular = vecBC.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecBCPerpendicular, vecBP) >= 0.f && DotProduct2D(vecBC, vecBP) > 0.f)
+	if (distanceBC < distanceAB && distanceBC < distanceCA)
 	{
-		Vec2 vecProjectedB = GetProjectedVector2D(vecBP, vecBC);
-		return posB + vecProjectedB;
+		return nearestLineSegmentBC;
 	}
-
-
-	// --- Voronoi VI ---
-	Vec2 vecCAPerpendicular = vecCA.GetRotatedMinus90Degrees();
-	if (DotProduct2D(vecCAPerpendicular, vecCP) >= 0.f && DotProduct2D(vecCA, vecCP) > 0.f)
+	if (distanceCA < distanceAB && distanceCA < distanceBC)
 	{
-		Vec2 vecProjectedC = GetProjectedVector2D(vecCP, vecCA);
-		return posC + vecProjectedC;
+		return nearestLineSegmentCA;
 	}
 
 	return referencePos;
