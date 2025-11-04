@@ -424,7 +424,6 @@ Vec2 GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd,
 	float minDistanceSquared = distanceSegmentSquared;
 	Vec2 nearestPoint = nearestLineSegment;
 	
-
 	if (distanceStartSquared < minDistanceSquared)
 	{
 		minDistanceSquared = distanceStartSquared;
