@@ -6,7 +6,7 @@ struct WindowConfig
 {
 	bool m_isEnabled = true;
 	float m_clientAspect = 2.0f;						// Use 16.0f,9.0f for FullHD
-	std::string m_windowTitle = "SD1-A05: Libra";	// ...becomes ??? (Change this per project!)
+	std::string m_windowTitle = "Unnamed Application";	// ...becomes ??? (Change this per project!)
 
 };
 

@@ -25,7 +25,10 @@ AABB2::AABB2(const Vec2& mins, const Vec2& maxs)
 bool AABB2::IsPointInside(const Vec2& point) const
 {
 	if (point.x < m_mins.x || point.x > m_maxs.x || point.y < m_mins.y || point.y > m_maxs.y)
+	{
 		return false;
+	}
+
 	return true;
 }
 

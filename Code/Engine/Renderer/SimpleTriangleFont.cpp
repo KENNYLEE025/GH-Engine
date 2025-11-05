@@ -12,8 +12,6 @@
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Math/AABB2.hpp"
 
-
-
 //------------------------------------------------------------------------------------------------
 constexpr int TRITEXT_PIX_WIDE = 5;
 constexpr int TRITEXT_PIX_HIGH = 9;
@@ -41,7 +39,6 @@ const char* g_triTextFontData[ TRITEXT_NUM_ROWS ] =
 	".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".O...", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", "OOOOO", ".....", ".....", ".....", ".....", ".....", ".....", ".....", "OOOO.", ".....", ".....", ".OO..", ".....", ".....", ".....", ".....", ".....", "O....", "....O", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", 
 };
 
-
 //------------------------------------------------------------------------------------------------
 void SimpleTriangleFont_AddVertsForAABB2D( std::vector<Vertex>& mesh, const AABB2& bounds, const Rgba8& tint, const Vec2& uvAtMins, const Vec2& uvAtMaxs )
 {
@@ -60,9 +57,6 @@ void SimpleTriangleFont_AddVertsForAABB2D( std::vector<Vertex>& mesh, const AABB
 	mesh.emplace_back( pos2, tint, Vec2( uvAtMaxs.x, uvAtMaxs.y ) );
 	mesh.emplace_back( pos3, tint, Vec2( uvAtMins.x, uvAtMaxs.y ) );
 }
-
-
-
 
 //------------------------------------------------------------------------------------------------
 void AddVertsForGlyphTriangles2D( std::vector<Vertex>& verts, char glyph, const Vec2& cellMins, const Vec2& pixelSize, const Rgba8& color )
@@ -91,7 +85,6 @@ void AddVertsForGlyphTriangles2D( std::vector<Vertex>& verts, char glyph, const 
 	}
 };
 
-
 //------------------------------------------------------------------------------------------------
 void AddVertsForTextTriangles2D( std::vector<Vertex>& verts, const std::string& text, const Vec2& startMins, float cellHeight, const Rgba8& color, float cellAspect, [[maybe_unused]] bool isFlipped, float spacingFraction )
 {
@@ -116,7 +109,6 @@ void AddVertsForTextTriangles2D( std::vector<Vertex>& verts, const std::string& 
 	}
 }
 
-
 //------------------------------------------------------------------------------------------------
 float GetSimpleTriangleStringWidth( const std::string& text, float cellHeight, float cellAspect, float spacingFraction )
 {
@@ -130,5 +122,3 @@ float GetSimpleTriangleStringWidth( const std::string& text, float cellHeight, f
 	float totalWidth = (numCells * cellWidth) + (numGaps * gapWidth);
 	return totalWidth;
 }
-
-

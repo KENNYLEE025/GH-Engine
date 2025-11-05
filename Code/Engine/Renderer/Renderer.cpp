@@ -177,6 +177,7 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 	return newTexture;
 }
 
+//-----------------------------------------------------------------------------------------------
 Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 {
 	for (Texture* texture : m_loadedTextures)

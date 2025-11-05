@@ -130,7 +130,6 @@ void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneE
 	AddVertsForSector2D(verts, boneStart, forwardDegrees + 180.f, 180.f, radius, color);
 }
 
-
 //-------------------------------------------------------------------------
 void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2, Rgba8 color)
 {
@@ -151,7 +150,6 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 	Vec2 forward = (end - start).GetNormalized();
 	Vec2 left = forward.GetRotated90Degrees();
 
-	// These will be calculated
 	Vec2 startLeftPos = start + left * radius;
 	Vec2 startRightPos = start - left * radius;
 	Vec2 endLeftPos = end + left * radius;

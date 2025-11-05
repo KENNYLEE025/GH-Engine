@@ -22,7 +22,7 @@ public:
 	void Rotate90Degrees();
 	void RotateMinus90Degrees();
 
-	void operator=(const IntVec2& copyFrom);
+	void	operator=(const IntVec2& copyFrom);
 	IntVec2 operator+(const IntVec2& intVecToAdd);
 
 public:

@@ -13,8 +13,8 @@ private:
 public:
 	Camera();
 	~Camera() = default;
-	void SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight);
-	Vec2 GetOrthoBottomLeft() const;
-	Vec2 GetOrthoTopRight() const;
-	void Translate2D(Vec2 shakeValue);
+	void	SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight);
+	Vec2	GetOrthoBottomLeft() const;
+	Vec2	GetOrthoTopRight() const;
+	void	Translate2D(Vec2 shakeValue);
 };

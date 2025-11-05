@@ -1,15 +1,14 @@
 #include "RandomNumberGenerator.hpp"
 
 #include <cstdlib>
-#include <ctime>
 
 //-----------------------------------------------------------------------------------------------
 RandomNumberGenerator::RandomNumberGenerator()
 {
 	m_seed = rand();
 }
-//-----------------------------------------------------------------------------------------------
 
+//-----------------------------------------------------------------------------------------------
 int RandomNumberGenerator::RollRandomIntLessThan(int maxExclusive)
 {
 	return rand() % maxExclusive;

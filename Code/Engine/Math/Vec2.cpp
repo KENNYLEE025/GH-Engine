@@ -11,7 +11,6 @@ Vec2::Vec2( Vec2 const& copy )
 {
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( float initialX, float initialY )
 	: x(initialX)
@@ -19,20 +18,17 @@ Vec2::Vec2( float initialX, float initialY )
 {
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator + ( Vec2 const& vecToAdd ) const
 {
 	return Vec2(x + vecToAdd.x, y + vecToAdd.y );
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator-( Vec2 const& vecToSubtract ) const
 {
 	return Vec2(x - vecToSubtract.x, y - vecToSubtract.y );
 }
-
 
 //------------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator-() const
@@ -72,13 +68,11 @@ Vec2 const Vec2::operator*(Vec2 const& vecToMultiply) const
 	return Vec2(x * vecToMultiply.x, y * vecToMultiply.y);
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator/( float inverseScale ) const
 {
 	return Vec2(x / inverseScale, y / inverseScale);
 }
-
 
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator+=( Vec2 const& vecToAdd )
@@ -87,14 +81,12 @@ void Vec2::operator+=( Vec2 const& vecToAdd )
 	y += vecToAdd.y;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator-=( Vec2 const& vecToSubtract )
 {
 	x -= vecToSubtract.x;
 	y -= vecToSubtract.y;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator*=( const float uniformScale )
@@ -103,14 +95,12 @@ void Vec2::operator*=( const float uniformScale )
 	y *= uniformScale;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator/=( const float uniformDivisor )
 {
 	x /= uniformDivisor;
 	y /= uniformDivisor;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator=( Vec2 const& copyFrom )
@@ -119,20 +109,17 @@ void Vec2::operator=( Vec2 const& copyFrom )
 	y = copyFrom.y;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Vec2 const operator*( float uniformScale, Vec2 const& vecToScale )
 {
 	return Vec2(vecToScale.x * uniformScale, vecToScale.y * uniformScale);
 }
 
-
 //-----------------------------------------------------------------------------------------------
 bool Vec2::operator==( Vec2 const& compare ) const
 {
 	return x == compare.x && y == compare.y;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 bool Vec2::operator!=( Vec2 const& compare ) const

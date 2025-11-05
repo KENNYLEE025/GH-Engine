@@ -4,6 +4,7 @@
 
 constexpr float PI = 3.14159265358979323846f;
 
+//-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec3 const& copy )
 	: x(copy.x)
 	, y(copy.y)
@@ -11,6 +12,7 @@ Vec3::Vec3( Vec3 const& copy )
 {
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3::Vec3( float initialX, float initialY, float initialZ )
 	: x(initialX)
 	, y(initialY)
@@ -18,36 +20,43 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 {
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator + ( Vec3 const& vecToAdd ) const
 {
 	return Vec3(x + vecToAdd.x, y + vecToAdd.y, z + vecToAdd.z);	
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator-( Vec3 const& vecToSubtract ) const
 {
 	return Vec3(x - vecToSubtract.x, y - vecToSubtract.y, z - vecToSubtract.z);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator-() const
 {
 	return Vec3(-x, -y, -z);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator*( float uniformScale ) const
 {
 	return Vec3( x * uniformScale, y * uniformScale, z * uniformScale );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator*(Vec3 const& vecToMultiply) const
 {
 	return Vec3(x * vecToMultiply.x, y * vecToMultiply.y, z * vecToMultiply.z);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator/( float inverseScale ) const
 {
 	return Vec3(x / inverseScale, y / inverseScale, z / inverseScale);
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::operator+=( Vec3 const& vecToAdd )
 {
 	x += vecToAdd.x;
@@ -55,6 +64,7 @@ void Vec3::operator+=( Vec3 const& vecToAdd )
 	z += vecToAdd.z;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::operator-=( Vec3 const& vecToSubtract )
 {
 	x -= vecToSubtract.x;
@@ -62,6 +72,7 @@ void Vec3::operator-=( Vec3 const& vecToSubtract )
 	z -= vecToSubtract.z;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::operator*=( const float uniformScale )
 {
 	x *= uniformScale;
@@ -69,6 +80,7 @@ void Vec3::operator*=( const float uniformScale )
 	z *= uniformScale;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::operator/=( const float uniformDivisor )
 {
 	x /= uniformDivisor;
@@ -76,6 +88,7 @@ void Vec3::operator/=( const float uniformDivisor )
 	z /= uniformDivisor;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::operator=( Vec3 const& copyFrom )
 {
 	x = copyFrom.x;
@@ -83,56 +96,67 @@ void Vec3::operator=( Vec3 const& copyFrom )
 	z = copyFrom.z;
 }
 
-
+//-----------------------------------------------------------------------------------------------
 Vec3 const operator*( float uniformScale, Vec3 const& vecToScale )
 {
 	return Vec3(vecToScale.x * uniformScale, vecToScale.y * uniformScale, vecToScale.z * uniformScale);
 }
 
+//-----------------------------------------------------------------------------------------------
 bool Vec3::operator==( Vec3 const& compare ) const
 {
 	if (x == compare.x && y == compare.y && z == compare.z)
+	{ 
 		return true;
-	else
-		return false;
+	}
+	
+	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool Vec3::operator!=( Vec3 const& compare ) const
 {
 	return x != compare.x || y != compare.y || z != compare.z;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLength() const
 {
 	return sqrtf((x * x) + (y * y) + (z * z));	
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthXY() const
 {
 	return sqrtf((x * x) + (y * y));	
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthSquared() const
 {
 	return (x * x) + (y * y) + (z * z);			
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthXYSquared() const
 {
 	return (x * x) + (y * y);			
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetOrientationAboutZDegrees() const
 {
 	
 	return atan2f(y, x) * (180.f / PI);
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetOrientationAboutZRadians() const
 {
 	return atan2f(y, x);							
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 {
 	float length = GetLengthXY();
@@ -141,6 +165,7 @@ Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 	return Vec3(length * cosf(newAngle * (PI / 180.f)), length * sinf(newAngle * (PI / 180.f)), z);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 {
 	float length = GetLengthXY();
@@ -149,6 +174,7 @@ Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 	return Vec3(length * cosf(newAngle), length * sinf(newAngle), z);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetClamped(float maxLength) const
 {
 	float length = GetLength();
@@ -159,6 +185,7 @@ Vec3 const Vec3::GetClamped(float maxLength) const
 	return *this;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetNormalized() const
 {
 	float length = GetLength();
@@ -166,4 +193,3 @@ Vec3 const Vec3::GetNormalized() const
 		return Vec3(0.f, 0.f, 0.f);
 	return Vec3(x / length, y / length, z / length);
 }
-

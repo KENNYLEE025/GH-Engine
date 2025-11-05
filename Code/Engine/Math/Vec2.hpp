@@ -62,6 +62,7 @@ public:
 	void		operator/=( const float uniformDivisor );		// vec2 /= float
 	void		operator=( Vec2 const& copyFrom );				// vec2 = vec2
 
+	// Reflection Utilities
 	Vec2 const	GetReflected(Vec2 const& normalOfSurfaceToReflectOff) const;
 	void		Reflect(Vec2 const& normalOfSurfaceToReflectOff);
 

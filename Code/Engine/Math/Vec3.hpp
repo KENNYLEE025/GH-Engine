@@ -9,30 +9,30 @@ public:
 
 public:
 	// Construction/Destruction
-	~Vec3() {}														// destructor (do nothing)
-	Vec3() {}														// default constructor (do nothing)
-	Vec3(Vec3 const& copyFrom);										// copy constructor (from another vec3)
-	explicit Vec3(float initialX, float initialY, float initialZ);	// explicit constructor (from x, y, z)
+	~Vec3() {}																// destructor (do nothing)
+	Vec3() {}																// default constructor (do nothing)
+	Vec3(Vec3 const& copyFrom);												// copy constructor (from another vec3)
+	explicit Vec3(float initialX, float initialY, float initialZ);			// explicit constructor (from x, y, z)
 
 	// Operators (const methods)
-	bool 		operator==(Vec3 const& compare) const;			// vec3 == vec3
-	bool 		operator!=(Vec3 const& compare) const;			// vec3 != vec3
-	Vec3 const  operator+(Vec3 const& vecToAdd) const;			// vec3 + vec3
-	Vec3 const  operator-(Vec3 const& vecToSubtract) const;		// vec3 - vec3
-	Vec3 const  operator-() const;								// -vec3, i.e. "unary negation"
-	Vec3 const  operator*(float uniformScale) const;			// vec3 * float
-	Vec3 const  operator*(Vec3 const& vecToMultiply) const;		// vec3 * vec3
-	Vec3 const  operator/(float inverseScale) const; 			// vec3 / float
-	
+	bool 		operator==(Vec3 const& compare) const;						// vec3 == vec3
+	bool 		operator!=(Vec3 const& compare) const;						// vec3 != vec3
+	Vec3 const  operator+(Vec3 const& vecToAdd) const;						// vec3 + vec3
+	Vec3 const  operator-(Vec3 const& vecToSubtract) const;					// vec3 - vec3
+	Vec3 const  operator-() const;											// -vec3, i.e. "unary negation"
+	Vec3 const  operator*(float uniformScale) const;						// vec3 * float
+	Vec3 const  operator*(Vec3 const& vecToMultiply) const;					// vec3 * vec3
+	Vec3 const  operator/(float inverseScale) const; 						// vec3 / float
+
 	// Operators (self-mutating / non-const)
-	void	operator+=(Vec3 const& vecToAdd);					// vec3 += vec3
-	void	operator-=(Vec3 const& vecToSubtract);				// vec3 -= vec3
-	void	operator*=(const float uniformScale);				// vec3 *= float
-	void	operator/=(const float uniformDivisor);				// vec3 /= float
-	void	operator=(Vec3 const& copyFrom);					// vec3 = vec3
+	void		operator+=(Vec3 const& vecToAdd);							// vec3 += vec3
+	void		operator-=(Vec3 const& vecToSubtract);						// vec3 -= vec3
+	void		operator*=(const float uniformScale);						// vec3 *= float
+	void		operator/=(const float uniformDivisor);						// vec3 /= float
+	void		operator=(Vec3 const& copyFrom);							// vec3 = vec3
 
 	// Standalone "friend" functions that are conceptually, but not actually, part of Vec3::
-	friend Vec3 const operator*(float uniformScale, Vec3 const& vecToScale);	// float * vec3
+	friend Vec3 const operator*(float uniformScale, Vec3 const& vecToScale);// float * vec3
 
 
 	// MP1-A02 - Accessors (const methods)

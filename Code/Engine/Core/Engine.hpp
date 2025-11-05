@@ -15,10 +15,10 @@ extern Engine* g_engine;
 
 struct EngineConfig
 {
-	AudioConfig m_audioConfig;
-	InputConfig m_inputConfig;
-	RendererConfig m_renderConfig;
-	WindowConfig m_windowConfig;
+	AudioConfig		m_audioConfig;
+	InputConfig		m_inputConfig;
+	RendererConfig	m_renderConfig;
+	WindowConfig	m_windowConfig;
 };
 
 class Engine
@@ -27,8 +27,8 @@ public:
 	Engine(EngineConfig const& config);
 	~Engine();
 	
-	void BeginFrame();
-	void EndFrame();
+	void			BeginFrame();
+	void			EndFrame();
 
 public:
 	Window*			m_window		= nullptr;
@@ -37,5 +37,5 @@ public:
 	AudioSystem*	m_audio			= nullptr;
 
 public:
-	EngineConfig m_config;
+	EngineConfig	m_config;
 };

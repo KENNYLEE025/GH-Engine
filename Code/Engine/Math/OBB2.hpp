@@ -14,8 +14,8 @@ public:
 	OBB2(Vec2 center, Vec2 iBasisNormal, Vec2 halfDimensions);
 	~OBB2() {}
 
-	void DrawCornerPoints(Vec2* out_fourCornerWorldPositions);
-	Vec2 const GetLocalPosForWorldPos(Vec2 const& worldPos) const;
-	Vec2 const GetWorldPosForLocalPos(Vec2 const& localPos) const;
-	void RotateAboutCenter(float rotationDeltaDegrees);
+	void		DrawCornerPoints(Vec2* out_fourCornerWorldPositions);
+	Vec2 const	GetLocalPosForWorldPos(Vec2 const& worldPos) const;
+	Vec2 const	GetWorldPosForLocalPos(Vec2 const& localPos) const;
+	void		RotateAboutCenter(float rotationDeltaDegrees);
 };
