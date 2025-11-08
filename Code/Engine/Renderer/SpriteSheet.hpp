@@ -2,6 +2,7 @@
 
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/AABB2.hpp"
 #include <vector>
 
 struct SpriteDef
