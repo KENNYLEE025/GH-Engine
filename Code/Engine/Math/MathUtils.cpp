@@ -730,7 +730,7 @@ float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
 	Vec2 normalizedB = b.GetNormalized();
 	
 	float vectorDotProduct = DotProduct2D(normalizedA, normalizedB);
-	float radiansResult = acosf(vectorDotProduct / (normalizedA.GetLength() * normalizedB.GetLength()));
+	float radiansResult = acosf(vectorDotProduct / ((normalizedA.GetLength() * normalizedB.GetLength())));
 	float degreesResult = ConvertRadiansToDegrees(radiansResult);
 	
 	return degreesResult;
