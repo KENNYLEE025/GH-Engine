@@ -9,8 +9,8 @@ class Texture
 	friend class Renderer; // Only the Renderer can create new Texture objects!
 
 private:
-	Texture(); // can't instantiate directly; must ask Renderer to do it for you
-	Texture(Texture const& copy) = delete; // No copying allowed!  This represents GPU memory.
+	Texture();								// can't instantiate directly; must ask Renderer to do it for you
+	Texture(Texture const& copy) = delete;	// No copying allowed!  This represents GPU memory.
 	~Texture();
 
 public:
