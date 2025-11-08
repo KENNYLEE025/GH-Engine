@@ -138,9 +138,6 @@
     <ClInclude Include="Core\StringUtils.hpp">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\VertexUtils.hpp">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="Math\AABB2.hpp">
       <Filter>Math</Filter>
     </ClInclude>
@@ -211,6 +208,9 @@
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Core\Image.hpp">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\VertexUtils.hpp">
       <Filter>Core</Filter>
     </ClInclude>
   </ItemGroup>

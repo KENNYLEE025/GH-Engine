@@ -46,3 +46,4 @@ private:
 public:
 	RendererConfig m_config;
 };
+
