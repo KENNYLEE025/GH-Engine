@@ -12,7 +12,7 @@ SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 		for (int spriteX = 0; spriteX < spriteGridLayout.x; spriteX++)
 		{
 			int spriteIndex = spriteX + (spriteY * spriteGridLayout.x);
-			SpriteDef& spriteDef = m_spriteDefs[spriteIndex];
+			SpriteDefinition& spriteDef = m_spriteDefs[spriteIndex];
 			spriteDef.m_UVs.m_mins.x = static_cast<float>(spriteX) / static_cast<float>(spriteGridLayout.x);
 			spriteDef.m_UVs.m_maxs.x = static_cast<float>(spriteX + 1) / static_cast<float>(spriteGridLayout.x);
 			spriteDef.m_UVs.m_mins.y = static_cast<float>(spriteGridLayout.y - (spriteY + 1)) / static_cast<float>(spriteGridLayout.y);

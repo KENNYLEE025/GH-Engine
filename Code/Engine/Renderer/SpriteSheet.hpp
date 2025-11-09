@@ -5,7 +5,7 @@
 #include "Engine/Math/AABB2.hpp"
 #include <vector>
 
-struct SpriteDef
+struct SpriteDefinition
 {
 	AABB2 m_UVs;
 };
@@ -19,6 +19,6 @@ public:
 	Texture&	GetTexture() const;
 
 private:
-	Texture&				m_texture;
-	std::vector<SpriteDef>	m_spriteDefs;
+	Texture&						m_texture;
+	std::vector<SpriteDefinition>	m_spriteDefs;
 };
