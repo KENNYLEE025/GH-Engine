@@ -187,7 +187,10 @@ Vec2 const Vec2::GetNormalized() const
 {
 	float length = GetLength();
 	if (length == 0.f)
+	{
 		return Vec2(0.f, 0.f);
+	}
+
 	return Vec2(x / length, y / length);
 }
 
