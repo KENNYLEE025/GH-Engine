@@ -20,7 +20,6 @@ public:
 	float					GetLeftTrigger() const;
 	float					GetRightTrigger() const;
 	
-
 	KeyButtonState const&	GetButton(XBoxButtonID buttonID) const;
 	bool					IsButtonDown(XBoxButtonID buttonID) const;
 	bool					WasButtonJustPressed(XBoxButtonID buttonID) const;

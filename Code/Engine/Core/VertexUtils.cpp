@@ -180,6 +180,12 @@ void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec
 }
 
 //-------------------------------------------------------------------------
+void AddVertsForArraw2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 const& end, float arrowHeadRadius, Rgba8 color)
+{
+
+}
+
+//-------------------------------------------------------------------------
 void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
 {
 	int numSides = 16;
