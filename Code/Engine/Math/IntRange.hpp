@@ -7,8 +7,6 @@ public:
 	int m_max = 0;
 
 public:
-
-public:
 	IntRange();
 	IntRange(int min, int max);
 	~IntRange();

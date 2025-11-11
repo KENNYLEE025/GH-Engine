@@ -14,4 +14,18 @@ public:
 	Rgba8() {}
 	Rgba8(Rgba8 const& copyFrom);
 	explicit Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueByte, unsigned char alphaByte);
+
+public:
+	static const Rgba8 RED;
+	static const Rgba8 ORANGE;
+	static const Rgba8 YELLOW;
+	static const Rgba8 GREEN;
+	static const Rgba8 CYAN;
+	static const Rgba8 BLUE;
+	static const Rgba8 PURPLE;
+	static const Rgba8 MAGENTA;
+	static const Rgba8 GRAY;
+	static const Rgba8 WHITE;
+	static const Rgba8 BLACK;
+	static const Rgba8 BROWN;
 };
