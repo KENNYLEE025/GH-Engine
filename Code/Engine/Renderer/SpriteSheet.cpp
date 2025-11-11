@@ -17,6 +17,8 @@ SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 			spriteDef.m_UVs.m_maxs.x = static_cast<float>(spriteX + 1) / static_cast<float>(spriteGridLayout.x);
 			spriteDef.m_UVs.m_mins.y = static_cast<float>(spriteGridLayout.y - (spriteY + 1)) / static_cast<float>(spriteGridLayout.y);
 			spriteDef.m_UVs.m_maxs.y = static_cast<float>(spriteGridLayout.y - spriteY) / static_cast<float>(spriteGridLayout.y);
+			spriteDef.m_spriteSheetIndex = spriteIndex;
+			spriteDef.m_spriteSheet = this;
 		}
 	}
 }
@@ -31,6 +33,11 @@ SpriteSheet::~SpriteSheet()
 AABB2 SpriteSheet::GetUVsForSprite(int spriteIndex) const
 {
 	return m_spriteDefs[spriteIndex].m_UVs;
+}
+
+SpriteDefinition const& SpriteSheet::GetSpriteDefinition(int index)
+{
+	return m_spriteDefs[index];
 }
 
 //-------------------------------------------------------------------------

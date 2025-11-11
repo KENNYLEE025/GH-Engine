@@ -80,20 +80,20 @@ void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRa
 }
 
 //-------------------------------------------------------------------------
-void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color)
+void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color, AABB2 uvs)
 {
 	Vec3 bottomLeft(alignedBox.m_mins.x, alignedBox.m_mins.y, 0.f);
 	Vec3 bottomRight(alignedBox.m_maxs.x, alignedBox.m_mins.y, 0.f);
 	Vec3 topRight(alignedBox.m_maxs.x, alignedBox.m_maxs.y, 0.f);
 	Vec3 topLeft(alignedBox.m_mins.x, alignedBox.m_maxs.y, 0.f);
 
-	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
-	verts.push_back(Vertex(bottomRight, color, Vec2(1.f, 0.f)));
-	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
+	verts.push_back(Vertex(bottomLeft, color, Vec2(uvs.m_mins.x, uvs.m_mins.y)));
+	verts.push_back(Vertex(bottomRight, color, Vec2(uvs.m_maxs.x, uvs.m_mins.y)));
+	verts.push_back(Vertex(topRight, color, Vec2(uvs.m_maxs.x, uvs.m_maxs.y)));
 
-	verts.push_back(Vertex(bottomLeft, color, Vec2(0.f, 0.f)));
-	verts.push_back(Vertex(topRight, color, Vec2(1.f, 1.f)));
-	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
+	verts.push_back(Vertex(bottomLeft, color, Vec2(uvs.m_mins.x, uvs.m_mins.y)));
+	verts.push_back(Vertex(topRight, color, Vec2(uvs.m_maxs.x, uvs.m_maxs.y)));
+	verts.push_back(Vertex(topLeft, color, Vec2(uvs.m_mins.x, uvs.m_maxs.y)));
 }
 
 //-------------------------------------------------------------------------

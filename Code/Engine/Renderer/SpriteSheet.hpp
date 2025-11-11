@@ -3,12 +3,8 @@
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Renderer/SpriteDefinition.hpp"
 #include <vector>
-
-struct SpriteDefinition
-{
-	AABB2 m_UVs;
-};
 
 class SpriteSheet
 {
@@ -17,6 +13,7 @@ public:
 	~SpriteSheet();
 	AABB2		GetUVsForSprite(int spriteIndex) const;
 	Texture&	GetTexture() const;
+	SpriteDefinition const& GetSpriteDefinition(int index);
 
 private:
 	Texture&						m_texture;
