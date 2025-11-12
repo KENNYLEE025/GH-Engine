@@ -630,6 +630,14 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
 }
 
+//TODO
+//-----------------------------------------------------------------------------------------------
+//RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Vec2 discCenter, float discRadius)
+//{
+//	Vec2 iNormalized = (discCenter - startPos).GetNormalized();
+//	Vec2 jNormalized = iNormalized.GetRotated90Degrees();
+//}
+
 //-----------------------------------------------------------------------------------------------
 float GetClamped(float value, float minValue, float maxValue) 
 {

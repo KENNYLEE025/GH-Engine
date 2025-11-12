@@ -6,6 +6,15 @@ struct IntVec2;
 struct AABB2;
 struct OBB2;
 
+//TODO CREATE STRUCT
+//struct RaycastResult2D
+//{
+//	bool m_didImpact = false;
+//	float m_impactDist = 0.f;
+//	Vec2 m_impactPos;
+//	Vec2 m_impactNormal;
+//};
+
 // Clamp and Linear Interpolation (Lerp) Utilities
 float	GetClamped(float value, float minValue, float maxValue);
 float	GetClampedZeroToOne(float value);
@@ -77,3 +86,6 @@ void	TransformPosition2D(Vec2& position, float uniformScale, float rotationDegre
 void	TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDegreesAboutZ, Vec2 const& translationXY);
 void	TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
+
+// Raycast Utilities
+/*RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Vec2 discCenter, float discRadius);*/
