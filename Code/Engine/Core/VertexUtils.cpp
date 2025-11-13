@@ -189,6 +189,8 @@ void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 cons
 	Vec2 rightWingTipPosition = end + rightWingDisplacement; 
 
 	AddVertsForLineSegment2D(verts, start, end, thickness, color);
+	AddVertsForLineSegment2D(verts, leftWingTipPosition, end, thickness, color);
+	AddVertsForLineSegment2D(verts, rightWingTipPosition, end, thickness, color);
 }
 
 //-------------------------------------------------------------------------
