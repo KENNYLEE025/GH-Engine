@@ -3,6 +3,7 @@
 
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Math/Vec2.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -242,4 +243,20 @@ void Window::RunMessagePump()
 		TranslateMessage(&queuedMessage);
 		DispatchMessage(&queuedMessage); // This tells Windows to call our "WindowsMessageHandlingProcedure" (a.k.a. "WinProc") function
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+// Returns the mouse cursor's current position relative to the interior client area of our 
+// window, in normalized UV coordinates -- (0,0) is bottom left, (1,1) is top-right
+Vec2 Window::GetNormalizedUV() const
+{
+	HWND windowHandle = static_cast<HWND>(m_windowHandle);
+	POINT cursorCoords;
+	RECT clientRect;
+	::GetCursorPos(&cursorCoords);
+	::ScreenToClient(windowHandle, &cursorCoords);
+	::GetClientRect(windowHandle, &clientRect);
+
+	float cursorX = static_cast<float>(cursorCoords.x) / static_cast<float>(clientRect.right);	float cursorY = static_cast<float>(cursorCoords.y) / static_cast<float>(clientRect.bottom);
+	return Vec2(cursorX, 1.f - cursorY);
 }
