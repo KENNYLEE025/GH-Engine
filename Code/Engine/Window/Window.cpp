@@ -52,30 +52,86 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 	switch (wmMessageCode)
 	{
 		// App close requested via "X" button, or right-click "Close Window" on task bar, or "Close" from system menu, or Alt-F4
-	case WM_CLOSE:
-	{
-		//g_app->SetIsQuitting();
-		ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
-		//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
-	}
+		case WM_CLOSE:
+		{
+			//g_app->SetIsQuitting();
+			ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
+			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
+		}
 
-	// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
-	case WM_KEYDOWN:
-	{
-		unsigned char keyCode = (unsigned char)wParam;
-		DebuggerPrintf("key pressed, = %i\n", keyCode);
-		g_engine->m_input->HandleKeyPressed(keyCode);
-		break;
-	}
+		// --- Keyboard Inputs ---
+		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
+		case WM_KEYDOWN:
+		{
+			unsigned char keyCode = (unsigned char)wParam;
+			DebuggerPrintf("key pressed, = %i\n", keyCode);
+			g_engine->m_input->HandleKeyPressed(keyCode);
+			break;
+		}
 
-	// Raw physical keyboard "key-was-just-released" event (case-insensitive, not translated)
-	case WM_KEYUP:
-	{
-		unsigned char keyCode = (unsigned char)wParam;
-		DebuggerPrintf("key released, = %i\n", keyCode);
-		g_engine->m_input->HandleKeyReleased(keyCode);
-		break;
-	}
+		// Raw physical keyboard "key-was-just-released" event (case-insensitive, not translated)
+		case WM_KEYUP:
+		{
+			unsigned char keyCode = (unsigned char)wParam;
+			DebuggerPrintf("key released, = %i\n", keyCode);
+			g_engine->m_input->HandleKeyReleased(keyCode);
+			break;
+		}
+
+		// --- Mouse Inputs ---
+		case WM_LBUTTONDOWN:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyPressed(KEYCODE_LEFT_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
+
+		case WM_LBUTTONUP:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyReleased(KEYCODE_LEFT_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
+
+		case WM_RBUTTONDOWN:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyPressed(KEYCODE_RIGHT_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
+
+		case WM_RBUTTONUP:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyReleased(KEYCODE_RIGHT_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
+
+		case WM_MBUTTONDOWN:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyPressed(KEYCODE_MIDDLE_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
+
+		case WM_MBUTTONUP:	// Like WM_KETYDOWN but for Left Mouse Button
+		{
+			if (g_engine->m_input)
+			{
+				g_engine->m_input->HandleKeyReleased(KEYCODE_MIDDLE_MOUSE_BUTTON);
+			}
+			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
+		}
 	}
 
 	// Send back to Windows any unhandled/unconsumed messages we want other apps to see (e.g. play/pause in music apps, etc.)
