@@ -632,11 +632,66 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 
 //TODO
 //-----------------------------------------------------------------------------------------------
-//RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Vec2 discCenter, float discRadius)
-//{
-//	Vec2 iNormalized = (discCenter - startPos).GetNormalized();
-//	Vec2 jNormalized = iNormalized.GetRotated90Degrees();
-//}
+RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Vec2 discCenter, float discRadius)
+{
+	RaycastResult2D result;
+
+	// Initially set as a miss
+	result.m_didImpact = false;
+	result.m_impactDist = maxDist;
+	result.m_impactNormal = Vec2(0.f, 0.f);
+	result.m_impactPos = startPos * maxDist;
+
+	Vec2 iNormalized = (discCenter - startPos).GetNormalized();
+	Vec2 jNormalized = iNormalized.GetRotated90Degrees();
+	Vec2 startToCenter = discCenter - startPos;
+
+	// Test I + II -- If the discs are at the left or right side of the ray (not colliding with the ray)
+	float startToCenterJ = DotProduct2D(startToCenter, jNormalized);
+	if (startToCenterJ >= discRadius)
+	{
+		return result;
+	}
+	if (startToCenterJ <= -1.f * discRadius)
+	{
+		return result;
+	}
+
+	// Test III + IV -- If the discs are after the end of the ray or before the start of the ray
+	float startToCenterI = DotProduct2D(startToCenter, iNormalized);
+	if (startToCenterI >= maxDist + discRadius)
+	{
+		return result;
+	}
+	if (startToCenterI <= -1.f * discRadius)
+	{
+		return result;
+	}
+
+	// Test V - If the start is inside the disc, return true
+	if (IsPointInsideDisc2D(startPos, discCenter, discRadius))
+	{
+		result.m_didImpact = true;
+		result.m_impactDist = 0.f;
+		result.m_impactPos = startPos + (fwdNormal * result.m_impactDist);
+		result.m_impactNormal = -1 * fwdNormal;
+		return result;
+	}
+
+	float adjustmentDistance = sqrt((discRadius * discRadius) - (startToCenterJ * startToCenterJ));
+	float impactDistance = startToCenterI - adjustmentDistance;
+	
+	if (impactDistance >= maxDist || impactDistance <= 0.f)
+	{
+		return result;
+	}
+
+	result.m_didImpact = true;
+	result.m_impactDist = impactDistance;
+	result.m_impactPos = startPos + (fwdNormal * result.m_impactDist);
+	result.m_impactNormal = (result.m_impactPos - discCenter).GetNormalized();
+	return result;
+}
 
 //-----------------------------------------------------------------------------------------------
 float GetClamped(float value, float minValue, float maxValue) 
