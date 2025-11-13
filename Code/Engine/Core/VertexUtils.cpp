@@ -121,7 +121,7 @@ void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
 //-------------------------------------------------------------------------
 void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
 {
-	AddVertsForLineSegment2D(verts, boneStart, boneEnd, Vec2(radius, radius), color);
+	AddVertsForLineSegment2D(verts, boneStart, boneEnd, radius, color);
 	
 	Vec2 direction = (boneEnd - boneStart).GetNormalized();
 	float forwardDegrees = Atan2Degrees(direction.y, direction.x);
@@ -143,17 +143,16 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 }
 
 //-------------------------------------------------------------------------
-void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, Vec2 thickness, Rgba8 color)
+void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, float thickness, Rgba8 color)
 {
-	float radius = thickness.x;
 
 	Vec2 forward = (end - start).GetNormalized();
 	Vec2 left = forward.GetRotated90Degrees();
 
-	Vec2 startLeftPos = start + left * radius;
-	Vec2 startRightPos = start - left * radius;
-	Vec2 endLeftPos = end + left * radius;
-	Vec2 endRightPos = end - left * radius;
+	Vec2 startLeftPos = start + left * thickness;
+	Vec2 startRightPos = start - left * thickness;
+	Vec2 endLeftPos = end + left * thickness;
+	Vec2 endRightPos = end - left * thickness;
 	
 	Vec3 startLeftVert = Vec3(startLeftPos.x, startLeftPos.y, 0.f);
 	Vec3 startRightVert = Vec3(startRightPos.x, startRightPos.y, 0.f);
@@ -170,7 +169,7 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 }
 
 //-------------------------------------------------------------------------
-void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec2 anotherPointOnLine, Vec2 thickness, Rgba8 color)
+void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec2 anotherPointOnLine, float thickness, Rgba8 color)
 {
 	Vec2 direction = (anotherPointOnLine - pointOnLine).GetNormalized();
 	float scale = 10000.f;
@@ -180,9 +179,16 @@ void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec
 }
 
 //-------------------------------------------------------------------------
-void AddVertsForArraw2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 const& end, float arrowHeadRadius, Rgba8 color)
+void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 const& end, float thickness, float arrowHeadRadius, Rgba8 color)
 {
+	Vec2 forward = (end - start).GetNormalized();
+	Vec2 left(-1.f * forward.y, forward.x);
+	Vec2 leftWingDisplacement = (left - forward).GetNormalized() * arrowHeadRadius;
+	Vec2 rightWingDisplacement = ((-1.f * left) - forward).GetNormalized() * arrowHeadRadius;
+	Vec2 leftWingTipPosition = end + leftWingDisplacement;
+	Vec2 rightWingTipPosition = end + rightWingDisplacement; 
 
+	AddVertsForLineSegment2D(verts, start, end, thickness, color);
 }
 
 //-------------------------------------------------------------------------

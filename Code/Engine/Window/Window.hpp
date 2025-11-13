@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include "Engine/Math/Vec2.hpp"
 
 struct WindowConfig
 {
