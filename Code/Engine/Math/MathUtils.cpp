@@ -264,8 +264,6 @@ bool IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2)
 bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine)
 {
 	float errorOffset = 0.0001f;
-
-	//TODO: Verify
 	Vec2 lineDirection = anotherPointOnLine - pointOnLine;
 
 	if (lineDirection.GetLengthSquared() < errorOffset )
@@ -630,21 +628,15 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
 }
 
-//TODO
+//TODO - Comment
 //-----------------------------------------------------------------------------------------------
-RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Vec2 discCenter, float discRadius)
+RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius)
 {
 	RaycastResult2D result;
 
-	// Initially set as a miss
-	result.m_didImpact = false;
-	result.m_impactDist = maxDist;
-	result.m_impactNormal = Vec2(0.f, 0.f);
-	result.m_impactPos = startPos * maxDist;
-
-	Vec2 iNormalized = (discCenter - startPos).GetNormalized();
+	Vec2 iNormalized = rayForwardNormal;
 	Vec2 jNormalized = iNormalized.GetRotated90Degrees();
-	Vec2 startToCenter = discCenter - startPos;
+	Vec2 startToCenter = discCenter - rayStart;
 
 	// Test I + II -- If the discs are at the left or right side of the ray (not colliding with the ray)
 	float startToCenterJ = DotProduct2D(startToCenter, jNormalized);
@@ -652,45 +644,53 @@ RaycastResult2D RaycastVsDisc2D(Vec2 startPos, Vec2 fwdNormal, float maxDist, Ve
 	{
 		return result;
 	}
-	if (startToCenterJ <= -1.f * discRadius)
+	if (startToCenterJ <= -discRadius)
 	{
 		return result;
 	}
 
 	// Test III + IV -- If the discs are after the end of the ray or before the start of the ray
 	float startToCenterI = DotProduct2D(startToCenter, iNormalized);
-	if (startToCenterI >= maxDist + discRadius)
+	if (startToCenterI >= rayLength + discRadius)
 	{
 		return result;
 	}
-	if (startToCenterI <= -1.f * discRadius)
+	if (startToCenterI <= -discRadius)
 	{
-		return result;
-	}
-
-	// Test V - If the start is inside the disc, return true
-	if (IsPointInsideDisc2D(startPos, discCenter, discRadius))
-	{
-		result.m_didImpact = true;
-		result.m_impactDist = 0.f;
-		result.m_impactPos = startPos + (fwdNormal * result.m_impactDist);
-		result.m_impactNormal = -1 * fwdNormal;
 		return result;
 	}
 
 	float adjustmentDistance = sqrt((discRadius * discRadius) - (startToCenterJ * startToCenterJ));
 	float impactDistance = startToCenterI - adjustmentDistance;
 	
-	if (impactDistance >= maxDist || impactDistance <= 0.f)
+	if (impactDistance >= rayLength)
 	{
+		return result;
+	}
+
+	if (impactDistance <= 0.f)
+	{
+		return result;
+	}
+
+	// Test V - If the start is inside the disc, return true
+	if (IsPointInsideDisc2D(rayStart, discCenter, discRadius))
+	{
+		result.m_didImpact = true;
+		result.m_impactDist = 0.f;
+		result.m_impactPos = rayStart;
+		result.m_impactNormal = -rayForwardNormal;
 		return result;
 	}
 
 	result.m_didImpact = true;
 	result.m_impactDist = impactDistance;
-	result.m_impactPos = startPos + (fwdNormal * result.m_impactDist);
+	result.m_impactPos = rayStart + (rayForwardNormal * result.m_impactDist);
 	result.m_impactNormal = (result.m_impactPos - discCenter).GetNormalized();
 	return result;
+
+
+
 }
 
 //-----------------------------------------------------------------------------------------------
