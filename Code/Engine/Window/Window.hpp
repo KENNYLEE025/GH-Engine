@@ -17,6 +17,8 @@ public:
 	Window(WindowConfig const& config);
 	~Window();
 	
+	Vec2 GetNormalizedMouseUV() const;
+
 	void Startup();
 	void Shutdown();
 	void BeginFrame();
@@ -26,7 +28,7 @@ private:
 	void CreateOSWindow();
 	void RunMessagePump();
 
-	Vec2 GetNormalizedUV() const;
+	
 public:
 	WindowConfig m_config;
 	void* m_displayDeviceContext = 0;

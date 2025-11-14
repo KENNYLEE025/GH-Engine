@@ -200,7 +200,7 @@ void Window::CreateOSWindow()
 
 	WCHAR windowTitle[1024];
 	MultiByteToWideChar(GetACP(), 0, m_config.m_windowTitle.c_str(), -1, windowTitle, sizeof(windowTitle) / sizeof(windowTitle[0]));
-	HWND hWnd = CreateWindowEx(
+	m_windowHandle = CreateWindowEx(
 		windowStyleExFlags,
 		windowClassDescription.lpszClassName,
 		windowTitle,
@@ -214,6 +214,7 @@ void Window::CreateOSWindow()
 		(HINSTANCE)applicationInstanceHandle,
 		NULL);
 
+	HWND hWnd = static_cast<HWND>(m_windowHandle);
 	ShowWindow(hWnd, SW_SHOW);
 	SetForegroundWindow(hWnd);		
 	SetFocus(hWnd);
@@ -248,7 +249,7 @@ void Window::RunMessagePump()
 //-----------------------------------------------------------------------------------------------
 // Returns the mouse cursor's current position relative to the interior client area of our 
 // window, in normalized UV coordinates -- (0,0) is bottom left, (1,1) is top-right
-Vec2 Window::GetNormalizedUV() const
+Vec2 Window::GetNormalizedMouseUV() const
 {
 	HWND windowHandle = static_cast<HWND>(m_windowHandle);
 	POINT cursorCoords;
@@ -257,6 +258,7 @@ Vec2 Window::GetNormalizedUV() const
 	::ScreenToClient(windowHandle, &cursorCoords);
 	::GetClientRect(windowHandle, &clientRect);
 
-	float cursorX = static_cast<float>(cursorCoords.x) / static_cast<float>(clientRect.right);	float cursorY = static_cast<float>(cursorCoords.y) / static_cast<float>(clientRect.bottom);
+	float cursorX = static_cast<float>(cursorCoords.x) / static_cast<float>(clientRect.right);	
+	float cursorY = static_cast<float>(cursorCoords.y) / static_cast<float>(clientRect.bottom);
 	return Vec2(cursorX, 1.f - cursorY);
 }
