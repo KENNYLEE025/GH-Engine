@@ -638,7 +638,17 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 	Vec2 jNormalized = iNormalized.GetRotated90Degrees();
 	Vec2 startToCenter = discCenter - rayStart;
 
-	// Test I + II -- If the discs are at the left or right side of the ray (not colliding with the ray)
+	// Test I - If the start is inside the disc, return true
+	if (IsPointInsideDisc2D(rayStart, discCenter, discRadius))
+	{
+		result.m_didImpact = true;
+		result.m_impactDist = 0.f;
+		result.m_impactPos = rayStart;
+		result.m_impactNormal = -rayForwardNormal;
+		return result;
+	}
+
+	// Test II + III -- If the discs are at the left or right side of the ray (not colliding with the ray)
 	float startToCenterJ = DotProduct2D(startToCenter, jNormalized);
 	if (startToCenterJ >= discRadius)
 	{
@@ -649,7 +659,7 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 		return result;
 	}
 
-	// Test III + IV -- If the discs are after the end of the ray or before the start of the ray
+	// Test IV + V -- If the discs are after the end of the ray or before the start of the ray
 	float startToCenterI = DotProduct2D(startToCenter, iNormalized);
 	if (startToCenterI >= rayLength + discRadius)
 	{
@@ -673,24 +683,13 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 		return result;
 	}
 
-	// Test V - If the start is inside the disc, return true
-	if (IsPointInsideDisc2D(rayStart, discCenter, discRadius))
-	{
-		result.m_didImpact = true;
-		result.m_impactDist = 0.f;
-		result.m_impactPos = rayStart;
-		result.m_impactNormal = -rayForwardNormal;
-		return result;
-	}
+	
 
 	result.m_didImpact = true;
 	result.m_impactDist = impactDistance;
 	result.m_impactPos = rayStart + (rayForwardNormal * result.m_impactDist);
 	result.m_impactNormal = (result.m_impactPos - discCenter).GetNormalized();
 	return result;
-
-
-
 }
 
 //-----------------------------------------------------------------------------------------------
