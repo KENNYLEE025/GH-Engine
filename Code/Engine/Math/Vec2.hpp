@@ -66,8 +66,11 @@ public:
 	Vec2 const	GetReflected(Vec2 const& normalOfSurfaceToReflectOff) const;
 	void		Reflect(Vec2 const& normalOfSurfaceToReflectOff);
 
+	// Set From Text
+	void		SetFromText(char const* text);
+
 	// Standalone "friend" functions that are conceptually, but not actually, part of Vec2::
-	friend Vec2 const operator*( float uniformScale, Vec2 const& vecToScale );	// float * vec2
+	friend		Vec2 const operator*( float uniformScale, Vec2 const& vecToScale );	// float * vec2
 };
 
 

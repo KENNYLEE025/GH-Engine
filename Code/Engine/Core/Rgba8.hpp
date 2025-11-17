@@ -13,7 +13,7 @@ public:
 	~Rgba8() {}
 	Rgba8() {}
 	Rgba8(Rgba8 const& copyFrom);
-	explicit Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueByte, unsigned char alphaByte);
+	explicit Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueByte, unsigned char alphaByte = 255);
 
 public:
 	static const Rgba8 RED;

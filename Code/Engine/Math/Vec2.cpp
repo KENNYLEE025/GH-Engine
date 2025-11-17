@@ -1,5 +1,6 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Core/StringUtils.hpp"
 #include <cmath>
 
 constexpr float PI = 3.14159265358979323846f;
@@ -54,6 +55,14 @@ void Vec2::Reflect(Vec2 const& normalOfSurfaceToReflectOff)
 {
 	// Reflect the vector that is being passed to this function
 	*this = GetReflected(normalOfSurfaceToReflectOff);
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec2::SetFromText(char const* text)
+{
+	Strings stringWithoutSpace = SplitStringOnDelimiter(text, ',');
+	x = static_cast<float>(atof(stringWithoutSpace[0].c_str()));
+	y = static_cast<float>(atof(stringWithoutSpace[1].c_str()));
 }
 
 //-----------------------------------------------------------------------------------------------
