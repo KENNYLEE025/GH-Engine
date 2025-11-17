@@ -1,5 +1,9 @@
 #include "Engine/Math/IntVec2.hpp"
+
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 #include <math.h>
+
 
 constexpr float PI = 3.14159265359f;
 
@@ -73,6 +77,20 @@ void IntVec2::RotateMinus90Degrees()
 	int tempX = x;
 	x = y;
 	y = -tempX;
+}
+
+void IntVec2::SetFromText(char const* text)
+{
+	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
+	if (stringWithoutCommas.size() == 2)
+	{
+		x = static_cast<int>(atoi(stringWithoutCommas[0].c_str()));
+		y = static_cast<int>(atoi(stringWithoutCommas[1].c_str()));
+	}
+	else
+	{
+		ERROR_AND_DIE("Cannot set x and y values (too many or no commas");
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
