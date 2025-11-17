@@ -40,3 +40,27 @@ const std::string Stringf( int maxLength, char const* format, ... )
 
 	return returnValue;
 }
+
+//-----------------------------------------------------------------------------------------------
+Strings SplitStringOnDelimiter(std::string const& originalString, char delimiterToSplitOn)
+{
+	Strings modifiedString;
+	int previousSubstringIndex = 0;
+	int substringLength = 0;
+	for (int i = 0; i < originalString.size(); i++)
+	{
+		if (originalString.at(i) == delimiterToSplitOn)
+		{
+			modifiedString.push_back(originalString.substr(previousSubstringIndex, substringLength));
+			previousSubstringIndex = i + 1;
+			substringLength = 0;
+		}
+		else
+		{
+			substringLength++;
+		}
+	}
+
+	modifiedString.push_back(originalString.substr(previousSubstringIndex, originalString.size()));
+	return modifiedString;
+}
