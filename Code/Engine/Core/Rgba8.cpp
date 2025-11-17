@@ -1,5 +1,8 @@
 #include "Engine/Core/Rgba8.hpp"
 
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+//-----------------------------------------------------------------------------------------------
 Rgba8::Rgba8(Rgba8 const& copyFrom)
 	: r(copyFrom.r)
 	, g(copyFrom.g)
@@ -16,6 +19,31 @@ Rgba8::Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueB
 	, a(alphaByte)
 {
 }
+
+//-----------------------------------------------------------------------------------------------
+void Rgba8::SetFromText(char const* text)
+{
+	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
+	if (stringWithoutCommas.size() == 3)
+	{
+		r = static_cast<unsigned char>(atof(stringWithoutCommas[0].c_str()));
+		g = static_cast<unsigned char>(atof(stringWithoutCommas[1].c_str()));
+		b = static_cast<unsigned char>(atof(stringWithoutCommas[2].c_str()));
+		
+	}
+	else if (stringWithoutCommas.size() == 4)
+	{
+		r = static_cast<unsigned char>(atof(stringWithoutCommas[0].c_str()));
+		g = static_cast<unsigned char>(atof(stringWithoutCommas[1].c_str()));
+		b = static_cast<unsigned char>(atof(stringWithoutCommas[2].c_str()));
+		a = static_cast<unsigned char>(atof(stringWithoutCommas[3].c_str()));
+	}
+	else
+	{
+		ERROR_AND_DIE("RGBA8 must have either 3 or 4 values");
+	}
+	
+}	
 
 //-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
