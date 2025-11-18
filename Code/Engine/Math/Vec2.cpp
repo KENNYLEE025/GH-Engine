@@ -1,7 +1,6 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
-#include "Engine/Core/ErrorWarningAssert.hpp"
 #include <cmath>
 
 constexpr float PI = 3.14159265358979323846f;
@@ -59,19 +58,16 @@ void Vec2::Reflect(Vec2 const& normalOfSurfaceToReflectOff)
 }
 
 //-----------------------------------------------------------------------------------------------
-void Vec2::SetFromText(char const* text)
+bool Vec2::SetFromText(char const* text)
 {
 	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
 	if (stringWithoutCommas.size() == 2)
 	{
 		x = static_cast<float>(atof(stringWithoutCommas[0].c_str()));
 		y = static_cast<float>(atof(stringWithoutCommas[1].c_str()));
+		return true;
 	}
-	else
-	{
-		ERROR_AND_DIE("Cannot set x and y values (too many or no commas");
-	}
-	
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------

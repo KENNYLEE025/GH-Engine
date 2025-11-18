@@ -17,7 +17,7 @@ public:
 	explicit Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueByte, unsigned char alphaByte = 255);
 
 	// Set From Text
-	void		SetFromText(char const* text);
+	bool		SetFromText(char const* text);
 
 public:
 	static const Rgba8 RED;

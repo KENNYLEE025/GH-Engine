@@ -1,7 +1,6 @@
 #include "Engine/Math/IntVec2.hpp"
 
 #include "Engine/Core/StringUtils.hpp"
-#include "Engine/Core/ErrorWarningAssert.hpp"
 #include <math.h>
 
 
@@ -79,18 +78,16 @@ void IntVec2::RotateMinus90Degrees()
 	y = -tempX;
 }
 
-void IntVec2::SetFromText(char const* text)
+bool IntVec2::SetFromText(char const* text)
 {
 	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
 	if (stringWithoutCommas.size() == 2)
 	{
 		x = static_cast<int>(atoi(stringWithoutCommas[0].c_str()));
 		y = static_cast<int>(atoi(stringWithoutCommas[1].c_str()));
+		return true;
 	}
-	else
-	{
-		ERROR_AND_DIE("Cannot set x and y values (too many or no commas");
-	}
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
