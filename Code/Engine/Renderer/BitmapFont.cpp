@@ -1,27 +1,47 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Texture.hpp"
+#include "Engine/Core/VertexUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Texture& BitmapFont::GetTexture()
 {
-	return m_texture;
+	return m_fontGlyphsSpriteSheet.GetTexture();
 }
 
 //-----------------------------------------------------------------------------------------------
 void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint, float cellAspectScale)
 {
-
+	Vec2 currentDrawPosition = textMins;
+	for (char character : text)
+	{
+		// Get maxs
+		float glyphAspect = GetGlyphAspect(character);
+		float glyphWidth = cellHeight * glyphAspect * cellAspectScale;
+		
+		Vec2 mins = currentDrawPosition;
+		Vec2 maxs = currentDrawPosition + Vec2(glyphWidth, cellHeight);
+		AABB2 characterBox = AABB2(mins, maxs);
+		AABB2 boxUVs = m_fontGlyphsSpriteSheet.GetUVsForSprite(character);
+		AddVertsForAABB2D(vertexArray, characterBox, Rgba8::WHITE, boxUVs);
+		currentDrawPosition.x += glyphWidth;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetTextWidth(float cellHeight, std::string const& text, float cellAspectScale)
 {
-	return cellHeight * cellAspectScale * static_cast<float>(text.size());
+	float textWidth = 0.f;
+	for (char character : text)
+	{
+		textWidth += cellHeight * GetGlyphAspect(character) * cellAspectScale;
+	}
+	return textWidth;
 }
 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect(int glyphUnicode) const
 {
 	float glpyh = glyphUnicode;
+	glpyh;
 	return m_fontDefaultAspect;
 }

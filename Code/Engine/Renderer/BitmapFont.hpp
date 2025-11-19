@@ -29,7 +29,6 @@ protected:
 	float GetGlyphAspect(int glyphUnicode) const; // For now this will always return m_fontDefaultAspect
 
 protected:
-	Texture&	m_texture;
 	std::string	m_fontFilePathNameWithNoExtension;
 	SpriteSheet	m_fontGlyphsSpriteSheet;
 	float		m_fontDefaultAspect = 1.0f; // For basic (tier 1) fonts, set this to the aspect of the sprite sheet texture
