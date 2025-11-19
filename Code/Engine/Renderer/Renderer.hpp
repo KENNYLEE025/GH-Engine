@@ -40,13 +40,14 @@ public:
 
 public:
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
-	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
-
 	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
+
 private:
+	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
 	Texture*	CreateTextureFromFile(char const* fileDataPath);
 	Texture*	GetTextureFromFileName(char const* fileDataPath);
 	
+	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
 
 	std::vector<Texture*> m_loadedTextures;
 	std::map<std::string, BitmapFont*> m_loadedFonts;

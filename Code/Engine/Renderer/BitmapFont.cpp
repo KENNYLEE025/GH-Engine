@@ -49,7 +49,7 @@ float BitmapFont::GetTextWidth(float cellHeight, std::string const& text, float 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect(int glyphUnicode) const
 {
-	float glpyh = glyphUnicode;
+	int glpyh = glyphUnicode;
 	glpyh;
 	return m_fontDefaultAspect;
 }

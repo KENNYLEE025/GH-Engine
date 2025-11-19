@@ -20,6 +20,7 @@ Rgba8::Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueB
 {
 }
 
+
 //-----------------------------------------------------------------------------------------------
 bool Rgba8::SetFromText(char const* text)
 {

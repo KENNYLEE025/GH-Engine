@@ -16,6 +16,8 @@ public:
 	Rgba8(Rgba8 const& copyFrom);
 	explicit Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueByte, unsigned char alphaByte = 255);
 
+	Rgba8 Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd);
+
 	// Set From Text
 	bool		SetFromText(char const* text);
 

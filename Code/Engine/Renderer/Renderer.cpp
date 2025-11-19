@@ -180,19 +180,6 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 }
 
 //-----------------------------------------------------------------------------------------------
-Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
-{
-	for (Texture* texture : m_loadedTextures)
-	{
-		if (texture && texture->GetImageFilePath() == fileDataPath)
-		{
-			return texture;
-		}
-	}
-	return nullptr;
-}
-
-//-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture(Texture* texture)
 {
 	if (texture)
@@ -205,6 +192,20 @@ void Renderer::BindTexture(Texture* texture)
 		glDisable(GL_TEXTURE_2D);
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
+{
+	for (Texture* texture : m_loadedTextures)
+	{
+		if (texture && texture->GetImageFilePath() == fileDataPath)
+		{
+			return texture;
+		}
+	}
+	return nullptr;
+}
+
 
 //-----------------------------------------------------------------------------------------------
 Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
@@ -221,25 +222,35 @@ Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 	return newTexture;
 }
 
+
+
 //-----------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExtension)
 {
-	// See if we already have this bitmap font previously loaded
-	auto iterator = m_loadedFonts.find(fontFilePathWithoutExtension);
+	std::string key = fontFilePathWithoutExtension;
+	auto iterator = m_loadedFonts.find(key);
 	if (iterator != m_loadedFonts.end())
 	{
 		return iterator->second;
 	}
 
-	// Never seen this texture before; load it
-	std::string texturePath = std::string(fontFilePathWithoutExtension) + ".png";
-	std::string xmlPath = std::string(fontFilePathWithoutExtension) + ".xml";
-	
-	Texture* texture = CreateOrGetTextureFromFile(texturePath.c_str());
-	BitmapFont* newFont = new BitmapFont(xmlPath.c_str(), *texture);
-
-	m_loadedFonts[fontFilePathWithoutExtension] = newFont;
+	BitmapFont* newFont = CreateBitmapFont(fontFilePathWithoutExtension);
+	m_loadedFonts[key] = newFont;
 	return newFont;
+}
+
+BitmapFont* Renderer::CreateBitmapFont(char const* fontFilePathWithoutExtension)
+{
+	std::string base = fontFilePathWithoutExtension;
+
+	std::string texturePath = base + ".png";
+	std::string xmlPath = base + ".xml";
+
+	Texture* texture = CreateOrGetTextureFromFile(texturePath.c_str());
+
+	BitmapFont* font = new BitmapFont(fontFilePathWithoutExtension, *texture);
+
+	return font;
 }
 
 //------------------------------------------------------------------------------------------------

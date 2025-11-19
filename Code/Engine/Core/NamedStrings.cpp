@@ -39,15 +39,11 @@ bool NamedStrings::GetValue(std::string const& keyName, bool defaultValue) const
 		return defaultValue;
 	}
 	std::string const& value = found->second;
-	if (value == "true")
+	if (value == "true" || value == "True" || value == "T")
 	{
 		return true;
 	}
-	if (value == "false")
-	{
-		return false;
-	}
-	return defaultValue;
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
