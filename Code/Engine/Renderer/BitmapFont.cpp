@@ -3,6 +3,14 @@
 #include "Engine/Core/VertexUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
+BitmapFont::BitmapFont(char const* fontFilePathNameWithNoExtension, Texture& fontTexture)
+	: m_fontFilePathNameWithNoExtension(fontFilePathNameWithNoExtension)
+	, m_fontGlyphsSpriteSheet(fontTexture, IntVec2(16, 16))
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
 Texture& BitmapFont::GetTexture()
 {
 	return m_fontGlyphsSpriteSheet.GetTexture();
@@ -22,7 +30,7 @@ void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMi
 		Vec2 maxs = currentDrawPosition + Vec2(glyphWidth, cellHeight);
 		AABB2 characterBox = AABB2(mins, maxs);
 		AABB2 boxUVs = m_fontGlyphsSpriteSheet.GetUVsForSprite(character);
-		AddVertsForAABB2D(vertexArray, characterBox, Rgba8::WHITE, boxUVs);
+		AddVertsForAABB2D(vertexArray, characterBox, tint, boxUVs);
 		currentDrawPosition.x += glyphWidth;
 	}
 }

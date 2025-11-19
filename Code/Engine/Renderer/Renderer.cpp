@@ -8,6 +8,8 @@
 #include "Engine/Core/StringUtils.hpp"
 
 #include "Engine/Renderer/Texture.hpp"
+#include "Engine/Renderer/BitmapFont.hpp"
+
 #include "ThirdParty/stb/stb_image.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -208,7 +210,7 @@ void Renderer::BindTexture(Texture* texture)
 Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 {
 	// See if we already have this texture previously loaded
-	Texture* existingTexture = GetTextureFromFileName(imageFilePath); // You need to write this
+	Texture* existingTexture = GetTextureFromFileName(imageFilePath);
 	if (existingTexture)
 	{
 		return existingTexture;
@@ -217,6 +219,27 @@ Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 	// Never seen this texture before!  Let's load it.
 	Texture* newTexture = CreateTextureFromFile(imageFilePath);
 	return newTexture;
+}
+
+//-----------------------------------------------------------------------------------------------
+BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExtension)
+{
+	// See if we already have this bitmap font previously loaded
+	auto iterator = m_loadedFonts.find(fontFilePathWithoutExtension);
+	if (iterator != m_loadedFonts.end())
+	{
+		return iterator->second;
+	}
+
+	// Never seen this texture before; load it
+	std::string texturePath = std::string(fontFilePathWithoutExtension) + ".png";
+	std::string xmlPath = std::string(fontFilePathWithoutExtension) + ".xml";
+	
+	Texture* texture = CreateOrGetTextureFromFile(texturePath.c_str());
+	BitmapFont* newFont = new BitmapFont(xmlPath.c_str(), *texture);
+
+	m_loadedFonts[fontFilePathWithoutExtension] = newFont;
+	return newFont;
 }
 
 //------------------------------------------------------------------------------------------------
