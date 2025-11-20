@@ -797,3 +797,19 @@ float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
 	
 	return degreesResult;
 }
+
+//-----------------------------------------------------------------------------------------------
+float NormalizeByte(unsigned char value)
+{
+	float result = RangeMapClamped(static_cast<float>(value), 0.f, 255.f, 0.f, 1.f);
+	return result;
+
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char DenormalizeByte(float value)
+{
+	float nomralizedValue = RangeMapClamped(value, 0.f, 1.f, 0.f, 255.f);
+	unsigned char result = static_cast<unsigned char>(nomralizedValue);
+	return result;
+}

@@ -1,7 +1,7 @@
 #include "Engine/Core/Rgba8.hpp"
 
 #include "Engine/Core/StringUtils.hpp"
-
+#include "Engine/Math/MathUtils.hpp"
 //-----------------------------------------------------------------------------------------------
 Rgba8::Rgba8(Rgba8 const& copyFrom)
 	: r(copyFrom.r)
@@ -19,6 +19,17 @@ Rgba8::Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueB
 	, a(alphaByte)
 {
 }
+
+//-----------------------------------------------------------------------------------------------
+Rgba8 Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd)
+{
+	float r = Interpolate(NormalizeByte(start.r), NormalizeByte(end.r), fractionOfEnd);
+	float g = Interpolate(NormalizeByte(start.g), NormalizeByte(end.g), fractionOfEnd);
+	float b = Interpolate(NormalizeByte(start.b), NormalizeByte(end.b), fractionOfEnd);
+	float a = Interpolate(NormalizeByte(start.a), NormalizeByte(end.a), fractionOfEnd);
+	return Rgba8(DenormalizeByte(r), DenormalizeByte(g), DenormalizeByte(b), DenormalizeByte(a));
+}
+
 
 
 //-----------------------------------------------------------------------------------------------

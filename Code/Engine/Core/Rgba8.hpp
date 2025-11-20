@@ -18,6 +18,7 @@ public:
 
 	Rgba8 Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd);
 
+
 	// Set From Text
 	bool		SetFromText(char const* text);
 

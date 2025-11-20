@@ -88,3 +88,6 @@ void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 
 // Raycast Utilities
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
+
+float NormalizeByte(unsigned char value);
+unsigned char DenormalizeByte(float value);

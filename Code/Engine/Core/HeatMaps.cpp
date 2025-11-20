@@ -4,6 +4,7 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
@@ -46,7 +47,7 @@ void TileHeatMap::SetHeatValue(int tileIndex, float value)
 {
 	if (tileIndex < 0 || tileIndex >= m_dimensions.x * m_dimensions.y)
 	{
-		ERROR_AND_DIE(Stringf("HeatMap: tileIndex: %i, cannot be set to value: %.2f"), tileIndex, value);
+		//ERROR_AND_DIE(Stringf("HeatMap: tileIndex: %i, cannot be set to value: %.2f"), tileIndex, value);
 	}
 
 	m_values[tileIndex] = value;
@@ -65,10 +66,13 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 {
 	for (int tileHeatMapIndex = 0; tileHeatMapIndex < m_dimensions.x * m_dimensions.y; tileHeatMapIndex++)
 	{
-		if (tileHeatMapIndex == specialValue)
+		if (m_values[tileHeatMapIndex] == specialValue)
 		{
 			AddVertsForAABB2D(verts, totalBounds, specialColor);
+			continue;
 		}
+		float tileValue = RangeMapClamped(m_values[tileHeatMapIndex], 0.f, 1.f, valueRange.m_min, valueRange.m_max);
+
 	}
 	
 }
