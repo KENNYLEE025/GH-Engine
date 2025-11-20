@@ -21,6 +21,7 @@ public:
 	Rgba8			GetValue(std::string const& keyName, Rgba8 const& defaultValue) const;
 	Vec2			GetValue(std::string const& keyName, Vec2 const& defaultValue) const;
 	IntVec2			GetValue(std::string const& keyName, IntVec2 const& defaultValue) const;
+	char			GetValue(std::string const& keyName, char const& defaultValue) const;
 
 private:
 	std::map< std::string, std::string >	m_keyValuePairs;

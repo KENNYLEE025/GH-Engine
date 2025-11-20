@@ -72,7 +72,7 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 			continue;
 		}
 		float tileValue = RangeMapClamped(m_values[tileHeatMapIndex], 0.f, 1.f, valueRange.m_min, valueRange.m_max);
-
+		//Rgba8 color = Interpolate(lowColor, highColor, Interpolate(valueRange.m_min, valueRange.m_max));
 	}
 	
 }

@@ -127,3 +127,15 @@ IntVec2 NamedStrings::GetValue(std::string const& keyName, IntVec2 const& defaul
 	result.SetFromText(value);
 	return result;
 }
+
+char NamedStrings::GetValue(std::string const& keyName, char const& defaultValue) const
+{
+	auto found = m_keyValuePairs.find(keyName);
+	if (found == m_keyValuePairs.end())
+	{
+		return defaultValue;
+	}
+	
+	char const* result = found->second.c_str();
+	return result[0];
+}
