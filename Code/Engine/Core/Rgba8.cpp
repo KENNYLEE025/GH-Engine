@@ -30,8 +30,6 @@ Rgba8 Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd)
 	return Rgba8(DenormalizeByte(r), DenormalizeByte(g), DenormalizeByte(b), DenormalizeByte(a));
 }
 
-
-
 //-----------------------------------------------------------------------------------------------
 bool Rgba8::SetFromText(char const* text)
 {

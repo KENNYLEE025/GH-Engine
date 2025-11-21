@@ -5,6 +5,8 @@
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Core/Rgba8.hpp"
+#include 
 
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
@@ -64,15 +66,22 @@ IntVec2 TileHeatMap::GetHeatValue(int index) const
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange, Rgba8 lowColor, Rgba8 highColor, float specialValue, Rgba8 specialColor)
 {
-	for (int tileHeatMapIndex = 0; tileHeatMapIndex < m_dimensions.x * m_dimensions.y; tileHeatMapIndex++)
+	int tileCount = m_dimensions.x * m_dimensions.y;
+	for (int tileHeatMapIndex = 0; tileHeatMapIndex < tileCount; tileHeatMapIndex++)
 	{
-		if (m_values[tileHeatMapIndex] == specialValue)
+		float colorValue = m_values[tileHeatMapIndex];
+		
+		// TODO: Get tile bounds for tileHeatMapIndex
+
+		if (colorValue == specialValue)
 		{
 			AddVertsForAABB2D(verts, totalBounds, specialColor);
 			continue;
 		}
-		float tileValue = RangeMapClamped(m_values[tileHeatMapIndex], 0.f, 1.f, valueRange.m_min, valueRange.m_max);
-		//Rgba8 color = Interpolate(lowColor, highColor, Interpolate(valueRange.m_min, valueRange.m_max));
+		float tileValue = RangeMapClamped(colorValue, valueRange.m_min, valueRange.m_max, 0.f, 1.f);
+		Rgba8 color;
+		color.Interpolate(lowColor, highColor, tileValue);
+		AddVertsForAABB2D(verts, totalBounds, color);
 	}
 	
 }
