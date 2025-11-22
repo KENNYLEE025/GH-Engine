@@ -24,6 +24,7 @@ public:
 
 	bool SetFromText(char const* text);
 
+	void	operator+=(const IntVec2 vecToAdd);
 	void	operator=(const IntVec2& copyFrom);
 
 	IntVec2 operator+(const IntVec2& intVecToAdd);

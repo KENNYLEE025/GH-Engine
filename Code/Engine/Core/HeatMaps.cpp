@@ -20,7 +20,7 @@ TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::~TileHeatMap()
 {
-	delete m_values;
+	delete[] m_values;
 	m_values = nullptr;
 }
 
@@ -37,7 +37,7 @@ void TileHeatMap::SetAllValues(float value)
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::SetHeatValue(IntVec2 tileCoords, float value)
 {
-	int tileIndex = tileCoords.x + (m_dimensions.x + tileCoords.y);
+	int tileIndex = tileCoords.x + (m_dimensions.x * tileCoords.y);
 	m_values[tileIndex] = value;
 }
 

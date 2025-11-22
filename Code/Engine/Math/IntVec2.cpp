@@ -91,6 +91,13 @@ bool IntVec2::SetFromText(char const* text)
 }
 
 //-----------------------------------------------------------------------------------------------
+void IntVec2::operator+=(const IntVec2 vecToAdd)
+{
+	x += vecToAdd.x;
+	y += vecToAdd.y;
+}
+
+//-----------------------------------------------------------------------------------------------
 IntVec2 IntVec2::operator+(const IntVec2& intVecToAdd)
 {
 	return IntVec2(x + intVecToAdd.x, y + intVecToAdd.y);
