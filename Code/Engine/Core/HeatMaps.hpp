@@ -5,6 +5,8 @@
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/FloatRange.hpp"
+#include "Engine/Math/MathUtils.hpp"
+
 #include <vector>
 class TileHeatMap
 {
@@ -18,8 +20,11 @@ public:
 	IntVec2 GetHeatValue(int index) const;
 	
 	void AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange = FloatRange(0.f, 1.f), Rgba8 lowColor = Rgba8(0, 0, 0, 100), Rgba8 highColor = Rgba8(255, 255, 255, 100), float specialValue = 999999.f, Rgba8 specialColor = Rgba8(255, 0, 255));
+	void PopulateDistanceField(IntVec2 const& startCoords, TileHeatMap const& solidMap);
+	RaycastResult2D Raycast(Vec2 startPos, Vec2 forwardNormal, float maxLength, TileHeatMap const& heatMap);
+
 protected:
-	IntVec2 m_dimensions;
-	float* m_values;
+	IntVec2				m_dimensions = IntVec2::ZERO;
+	std::vector<float>	m_values;
 
 };

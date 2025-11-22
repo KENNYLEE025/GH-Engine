@@ -1,3 +1,61 @@
+#include "Engine/Core/Image.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/StringUtils.hpp"
+
 #define STB_IMAGE_IMPLEMENTATION // Exactly one .CPP (this Image.cpp) should #define this before #including stb_image.h
 #include "ThirdParty/stb/stb_image.h"
-#include "Engine/Core/Image.hpp"
+
+//-----------------------------------------------------------------------------------------------
+Image::Image(char const* imageFilePath)
+{
+	int numComponents = 0;
+	unsigned char* imageDataBytes = stbi_load(imageFilePath, &m_dimensions.x, &m_dimensions.y, &numComponents, 0);
+
+	GUARANTEE_OR_DIE(imageDataBytes != nullptr, Stringf("Failed to load image: %s", imageFilePath));
+	GUARANTEE_OR_DIE(numComponents == 3 || numComponents == 4, Stringf("Cannot load image from file %s; has %i compoennts; we only support 3 or 4", imageFilePath, numComponents));
+
+	int numTexels = m_dimensions.x * m_dimensions.y;
+	m_texelsArray.resize(numTexels);
+
+	for (int texelIndex = 0; texelIndex < numTexels; texelIndex++)
+	{
+		Rgba8& currentTexel = m_texelsArray[texelIndex];
+		currentTexel.r = imageDataBytes[(texelIndex * numComponents) + 0];
+		currentTexel.g = imageDataBytes[(texelIndex * numComponents) + 1];
+		currentTexel.b = imageDataBytes[(texelIndex * numComponents) + 2];
+		if (numComponents == 3)
+		{
+			currentTexel.a = 255;
+		}
+		else
+		{
+			currentTexel.a = imageDataBytes[(texelIndex * numComponents) + 3];
+		}
+	}
+	m_imageFilePath = imageFilePath;
+	stbi_image_free(imageDataBytes);
+}
+
+//-----------------------------------------------------------------------------------------------
+Rgba8 Image::GetColorAtTexel(IntVec2 texelCoords) const
+{
+	int texelIndex = texelCoords.y * m_dimensions.x + texelCoords.x;
+	return m_texelsArray[texelIndex];
+}
+
+//-----------------------------------------------------------------------------------------------
+void Image::SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor)
+{
+	int texelIndex = texelCoords.y * m_dimensions.x + texelCoords.x;
+	m_texelsArray[texelIndex] = newColor;
+}
+
+IntVec2 Image::GetDimensions() const
+{
+	return IntVec2(m_dimensions.x, m_dimensions.y);	
+}
+
+char const* Image::GetFilePath() const
+{
+	return m_imageFilePath.c_str();
+}
