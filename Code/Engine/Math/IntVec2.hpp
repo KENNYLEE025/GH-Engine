@@ -25,10 +25,10 @@ public:
 	bool SetFromText(char const* text);
 
 	void	operator=(const IntVec2& copyFrom);
-	IntVec2 operator+(const IntVec2& intVecToAdd);
-	IntVec2 operator-(const IntVec2& vecToSubtract);
-	IntVec2 operator*(const IntVec2& vecToMultiply);
 
+	IntVec2 operator+(const IntVec2& intVecToAdd);
+	IntVec2 operator-(const IntVec2& intVecToSubtract);
+	IntVec2 operator*(const IntVec2& intVecToMultiply);
 
 public:
 	static const IntVec2 ZERO;

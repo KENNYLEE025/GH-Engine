@@ -97,6 +97,18 @@ IntVec2 IntVec2::operator+(const IntVec2& intVecToAdd)
 }
 
 //-----------------------------------------------------------------------------------------------
+IntVec2 IntVec2::operator-(const IntVec2& intVecToSubtract)
+{
+	return IntVec2(x - intVecToSubtract.x, y - intVecToSubtract.y);
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 IntVec2::operator*(const IntVec2& intVecToSubtract)
+{
+	return IntVec2(x * intVecToSubtract.x, y * intVecToSubtract.y);
+}
+
+//-----------------------------------------------------------------------------------------------
 void IntVec2::operator=(const IntVec2& copyFrom)
 {
 	x = copyFrom.x;
