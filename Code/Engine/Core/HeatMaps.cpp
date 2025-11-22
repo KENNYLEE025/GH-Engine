@@ -9,7 +9,7 @@
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
 {
 	m_dimensions = dimensions;
-	m_values.resize(m_dimensions.x * m_dimensions.y);
+	m_values = new float[m_dimensions.x * m_dimensions.y];
 
 	for (int i = 0; i < m_dimensions.x * m_dimensions.y; i++)
 	{
@@ -20,7 +20,8 @@ TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::~TileHeatMap()
 {
-	m_values.clear();
+	delete m_values;
+	m_values = nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
