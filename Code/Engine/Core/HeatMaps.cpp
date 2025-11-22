@@ -53,14 +53,17 @@ void TileHeatMap::SetHeatValue(int tileIndex, float value)
 }
 
 //-----------------------------------------------------------------------------------------------
-IntVec2 TileHeatMap::GetHeatValue(int index) const
+float TileHeatMap::GetHeatValue(int index) const
 {
-	int xDimension = index % m_dimensions.x;
-	int yDimension = index / m_dimensions.x;
-	return IntVec2(xDimension, yDimension);
+	return m_values[index];
 }
 
-//TODO 
+//-----------------------------------------------------------------------------------------------
+IntVec2 TileHeatMap::GetDimensions() const
+{
+	return m_dimensions;
+}
+
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange, Rgba8 lowColor, Rgba8 highColor, float specialValue, Rgba8 specialColor)
 {

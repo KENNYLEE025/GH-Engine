@@ -116,4 +116,16 @@ void IntVec2::operator=(const IntVec2& copyFrom)
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IntVec2::operator==(IntVec2 const& compare) const
+{
+	return x == compare.x && y == compare.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IntVec2::operator!=(IntVec2 const& compare) const
+{
+	return x != compare.x || y != compare.y;
+}
+
+//-----------------------------------------------------------------------------------------------
 const IntVec2 IntVec2::ZERO = IntVec2(0, 0);

@@ -21,13 +21,13 @@ Rgba8::Rgba8(unsigned char redByte, unsigned char greenByte, unsigned char blueB
 }
 
 //-----------------------------------------------------------------------------------------------
-Rgba8 Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd)
+Rgba8 Rgba8::Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd)
 {
-	float r = Interpolate(NormalizeByte(start.r), NormalizeByte(end.r), fractionOfEnd);
-	float g = Interpolate(NormalizeByte(start.g), NormalizeByte(end.g), fractionOfEnd);
-	float b = Interpolate(NormalizeByte(start.b), NormalizeByte(end.b), fractionOfEnd);
-	float a = Interpolate(NormalizeByte(start.a), NormalizeByte(end.a), fractionOfEnd);
-	return Rgba8(DenormalizeByte(r), DenormalizeByte(g), DenormalizeByte(b), DenormalizeByte(a));
+	float red = ::Interpolate(NormalizeByte(start.r), NormalizeByte(end.r), fractionOfEnd);
+	float green = ::Interpolate(NormalizeByte(start.g), NormalizeByte(end.g), fractionOfEnd);
+	float blue = ::Interpolate(NormalizeByte(start.b), NormalizeByte(end.b), fractionOfEnd);
+	float alpha = ::Interpolate(NormalizeByte(start.a), NormalizeByte(end.a), fractionOfEnd);
+	return Rgba8(DenormalizeByte(red), DenormalizeByte(green), DenormalizeByte(blue), DenormalizeByte(alpha));
 }
 
 //-----------------------------------------------------------------------------------------------

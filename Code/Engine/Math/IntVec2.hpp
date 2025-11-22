@@ -30,6 +30,9 @@ public:
 	IntVec2 operator-(const IntVec2& intVecToSubtract);
 	IntVec2 operator*(const IntVec2& intVecToMultiply);
 
+	bool operator==(IntVec2 const& compare) const;
+	bool operator!=(IntVec2 const& compare) const;
+
 public:
 	static const IntVec2 ZERO;
 };

@@ -17,7 +17,8 @@ public:
 	void SetAllValues(float values);
 	void SetHeatValue(IntVec2 tileCoords, float value);
 	void SetHeatValue(int tileIndex, float value);
-	IntVec2 GetHeatValue(int index) const;
+	float GetHeatValue(int index) const;
+	IntVec2 GetDimensions() const;
 	
 	void AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange = FloatRange(0.f, 1.f), Rgba8 lowColor = Rgba8(0, 0, 0, 100), Rgba8 highColor = Rgba8(255, 255, 255, 100), float specialValue = 999999.f, Rgba8 specialColor = Rgba8(255, 0, 255));
 	// void PopulateDistanceField(IntVec2 const& startCoords, TileHeatMap const& solidMap);
