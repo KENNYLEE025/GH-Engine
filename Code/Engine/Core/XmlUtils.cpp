@@ -34,7 +34,12 @@ bool ParseXmlAttribute(XmlElement const& element, char const* attributeName, boo
 	{
 		return defaultValue;
 	}
-	return defaultValue;
+	std::string value = attributeValue;
+	if (value == "T" || value == "t" || value == "true" || value == "True")
+	{
+		return true;
+	}
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -45,7 +50,7 @@ float ParseXmlAttribute(XmlElement const& element, char const* attributeName, fl
 	{
 		return defaultValue;
 	}
-	return static_cast<float>(atof(attributeValue));
+	return (float)atof(attributeValue);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -128,6 +133,6 @@ Strings ParseXmlAttribute(XmlElement const& element, char const* attributeName, 
 	{
 		return defaultValues;
 	}
-	Strings result = result = SplitStringOnDelimiter(attributeValue, delimiter);
+	Strings result = SplitStringOnDelimiter(attributeValue, delimiter);
 	return result;
 }

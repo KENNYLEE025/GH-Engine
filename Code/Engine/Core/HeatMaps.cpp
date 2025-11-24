@@ -101,8 +101,36 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 }
 
 //-----------------------------------------------------------------------------------------------
-void TileHeatMap::PopulateDistanceField(IntVec2 const& startCoords, TileHeatMap const& solidMap)
+void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords)
 {
+	SetHeatValue(startCoords, 0.f);
+	//IntVec2 west(-1, 0);
+	//IntVec2 east(1, 0);
+	//IntVec2 north(0, 1);
+	//IntVec2 south(0, -1);
+	bool isNumberMarked = false;
+	float maxCost = 9999.f;
+	
+	int solidMapXLength = solidMap.m_dimensions.x;
+	int solidMapYLength = solidMap.m_dimensions.y;
+	for (float currentHeatValue = 1.f; currentHeatValue < maxCost; currentHeatValue += 1.f)
+	{
+		isNumberMarked = false;
+		for (int heatMapIndex = 0; heatMapIndex < solidMapXLength * solidMapYLength; heatMapIndex++)
+		{
+
+			int xHeat = heatMapIndex % solidMapXLength;
+			int yHeat = heatMapIndex / solidMapXLength;
+			IntVec2 currentHeatMapCoords = IntVec2(xHeat, yHeat);
+			if (currentHeatMapCoords == startCoords)
+			{
+				continue;
+			}
+
+			SetHeatValue(currentHeatMapCoords, maxCost);
+		}
+	}
+
 
 }
 
