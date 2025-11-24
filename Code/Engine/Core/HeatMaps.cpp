@@ -100,11 +100,12 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 	}
 }
 
-//void TileHeatMap::PopulateDistanceField(IntVec2 const& startCoords, TileHeatMap const& solidMap)
-//{
-//
-//}
-//
+//-----------------------------------------------------------------------------------------------
+void TileHeatMap::PopulateDistanceField(IntVec2 const& startCoords, TileHeatMap const& solidMap)
+{
+
+}
+
 //RaycastResult2D TileHeatMap::Raycast(Vec2 startPos, Vec2 forwardNormal, float maxLength, TileHeatMap const& heatMap)
 //{
 //	return RaycastResult2D();

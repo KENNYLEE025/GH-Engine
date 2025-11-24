@@ -37,7 +37,7 @@ Image::Image(char const* imageFilePath)
 }
 
 //-----------------------------------------------------------------------------------------------
-Rgba8 Image::GetColorAtTexel(IntVec2 texelCoords) const
+Rgba8 Image::GetTexelColor(IntVec2 texelCoords) const
 {
 	int texelIndex = texelCoords.y * m_dimensions.x + texelCoords.x;
 	return m_texelsArray[texelIndex];
@@ -50,12 +50,13 @@ void Image::SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor)
 	m_texelsArray[texelIndex] = newColor;
 }
 
+
 IntVec2 Image::GetDimensions() const
 {
 	return IntVec2(m_dimensions.x, m_dimensions.y);	
 }
 
-char const* Image::GetFilePath() const
+char const* Image::GetImageFilePath() const
 {
 	return m_imageFilePath.c_str();
 }

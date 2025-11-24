@@ -9,9 +9,9 @@ class Image
 {
 public:
 	Image(char const* imageFilePath);
-	Rgba8			GetColorAtTexel(IntVec2 texelCoords) const;
 	IntVec2			GetDimensions() const;
-	char const*		GetFilePath() const;
+	char const*		GetImageFilePath() const;
+	Rgba8			GetTexelColor(IntVec2 texelCoords) const;
 	void			SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor);
 
 
