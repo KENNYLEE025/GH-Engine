@@ -93,7 +93,7 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 		else
 		{
 			float t = RangeMapClamped(value, valueRange.m_min, valueRange.m_max, 0.f, 1.f);
-			color.Interpolate(lowColor, highColor, t);
+			color = lowColor.Interpolate(lowColor, highColor, t);
 		}
 
 		AddVertsForAABB2D(verts, tileQuadCoords, color);
