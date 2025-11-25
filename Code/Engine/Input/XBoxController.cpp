@@ -9,7 +9,6 @@
 XBoxController::XBoxController(int contollerID)
 	: m_controllerID(contollerID)
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -26,6 +26,5 @@ public:
 
 protected:
 	IntVec2				m_dimensions = IntVec2::ZERO;
-	float*	m_values;
-
+	float*				m_values = nullptr;
 };

@@ -46,6 +46,7 @@ float BitmapFont::GetTextWidth(float cellHeight, std::string const& text, float 
 	return textWidth;
 }
 
+//TODO: Add glyphUnicode functionality
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect(int glyphUnicode) const
 {

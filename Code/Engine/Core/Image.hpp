@@ -14,7 +14,6 @@ public:
 	Rgba8			GetTexelColor(IntVec2 texelCoords) const;
 	void			SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor);
 
-
 private:
 	IntVec2				m_dimensions;
 	std::vector<Rgba8>	m_texelsArray;

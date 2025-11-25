@@ -24,5 +24,5 @@ public:
 	char			GetValue(std::string const& keyName, char const& defaultValue) const;
 
 private:
-	std::map< std::string, std::string >	m_keyValuePairs;
+	std::map<std::string, std::string> m_keyValuePairs;
 };

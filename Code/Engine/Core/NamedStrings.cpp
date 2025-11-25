@@ -128,6 +128,7 @@ IntVec2 NamedStrings::GetValue(std::string const& keyName, IntVec2 const& defaul
 	return result;
 }
 
+//-----------------------------------------------------------------------------------------------
 char NamedStrings::GetValue(std::string const& keyName, char const& defaultValue) const
 {
 	auto found = m_keyValuePairs.find(keyName);

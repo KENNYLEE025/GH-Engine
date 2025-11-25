@@ -6,7 +6,6 @@
 
 struct Vertex
 {
-
 public:
 	Vec3	m_position;
 	Rgba8	m_color;
