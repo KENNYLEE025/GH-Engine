@@ -114,7 +114,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 	int solidMapYLength = solidMap.m_dimensions.y;
 	for (float heatValue = 0.f; heatValue < maxCost; heatValue += 1.f)
 	{
-		bool isNumberMarked = false;
+		//bool isNumberMarked = false;
 		int tileDimensions = solidMapXLength * solidMapYLength;
 		for (int tileIndex = 0; tileIndex < tileDimensions; tileIndex++)
 		{
