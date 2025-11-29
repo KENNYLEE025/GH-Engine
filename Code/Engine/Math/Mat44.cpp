@@ -193,25 +193,39 @@ Mat44 const Mat44::MakeXRotationDegrees(float rotationDegreesAboutX)
 //-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformVectorQuantity2D(Vec2 const& vectorQuantityXY) const
 {
-	return Vec2();
+	Vec2 result;
+	result.x = (m_values[Ix] * vectorQuantityXY.x) + (m_values[Jx] * vectorQuantityXY.y);
+	result.y = (m_values[Iy] * vectorQuantityXY.x) + (m_values[Jy] * vectorQuantityXY.y);
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec3 const Mat44::TransformVectorQuantity3D(Vec3 const& vectorQuantityXYZ) const
 {
-	return Vec3();
+	Vec3 result;
+	result.x = (m_values[Ix] * vectorQuantityXYZ.x) + (m_values[Jx] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
+	result.y = (m_values[Iy] * vectorQuantityXYZ.x) + (m_values[Jy] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
+	result.z = (m_values[Iz] * vectorQuantityXYZ.x) + (m_values[Jz] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformPosition2D(Vec2 const& positionXY) const
 {
-	return Vec2();
+	Vec2 result;
+	result.x = (m_values[Ix] * positionXY.x) + (m_values[Jx] * positionXY.y) + m_values[Tx];
+	result.y = (m_values[Iy] * positionXY.x) + (m_values[Jy] * positionXY.y) + m_values[Ty];
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec3 const Mat44::TransformPosition3D(Vec3 const& position3D) const
 {
-	return Vec3();
+	Vec3 result;
+	result.x = (m_values[Ix] * position3D.x) + (m_values[Jx] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Tx];
+	result.y = (m_values[Iy] * position3D.x) + (m_values[Jy] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Ty];
+	result.z = (m_values[Iz] * position3D.x) + (m_values[Jz] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Tz];
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
