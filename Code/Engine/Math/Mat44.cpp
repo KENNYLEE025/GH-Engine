@@ -203,8 +203,8 @@ Vec2 const Mat44::TransformVectorQuantity2D(Vec2 const& vectorQuantityXY) const
 Vec3 const Mat44::TransformVectorQuantity3D(Vec3 const& vectorQuantityXYZ) const
 {
 	Vec3 result;
-	result.x = (m_values[Ix] * vectorQuantityXYZ.x) + (m_values[Jx] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
-	result.y = (m_values[Iy] * vectorQuantityXYZ.x) + (m_values[Jy] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
+	result.x = (m_values[Ix] * vectorQuantityXYZ.x) + (m_values[Jx] * vectorQuantityXYZ.y) + (m_values[Kx] * vectorQuantityXYZ.z);
+	result.y = (m_values[Iy] * vectorQuantityXYZ.x) + (m_values[Jy] * vectorQuantityXYZ.y) + (m_values[Ky] * vectorQuantityXYZ.z);
 	result.z = (m_values[Iz] * vectorQuantityXYZ.x) + (m_values[Jz] * vectorQuantityXYZ.y) + (m_values[Kz] * vectorQuantityXYZ.z);
 	return result;
 }
@@ -222,8 +222,8 @@ Vec2 const Mat44::TransformPosition2D(Vec2 const& positionXY) const
 Vec3 const Mat44::TransformPosition3D(Vec3 const& position3D) const
 {
 	Vec3 result;
-	result.x = (m_values[Ix] * position3D.x) + (m_values[Jx] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Tx];
-	result.y = (m_values[Iy] * position3D.x) + (m_values[Jy] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Ty];
+	result.x = (m_values[Ix] * position3D.x) + (m_values[Jx] * position3D.y) + (m_values[Kx] * position3D.z) + m_values[Tx];
+	result.y = (m_values[Iy] * position3D.x) + (m_values[Jy] * position3D.y) + (m_values[Ky] * position3D.z) + m_values[Ty];
 	result.z = (m_values[Iz] * position3D.x) + (m_values[Jz] * position3D.y) + (m_values[Kz] * position3D.z) + m_values[Tz];
 	return result;
 }
@@ -231,7 +231,12 @@ Vec3 const Mat44::TransformPosition3D(Vec3 const& position3D) const
 //-----------------------------------------------------------------------------------------------
 Vec4 const Mat44::TransformHomogeneous3D(Vec4 const& homogeneousPoint3D) const
 {
-	return Vec4();
+	Vec4 result;
+	result.x = (m_values[Ix] * homogeneousPoint3D.x) + (m_values[Jx] * homogeneousPoint3D.y) + (m_values[Kx] * homogeneousPoint3D.z) + (m_values[Tx] * homogeneousPoint3D.w);
+	result.y = (m_values[Iy] * homogeneousPoint3D.x) + (m_values[Jy] * homogeneousPoint3D.y) + (m_values[Ky] * homogeneousPoint3D.z) + (m_values[Ty] * homogeneousPoint3D.w);
+	result.z = (m_values[Iz] * homogeneousPoint3D.x) + (m_values[Jz] * homogeneousPoint3D.y) + (m_values[Kz] * homogeneousPoint3D.z) + (m_values[Tz] * homogeneousPoint3D.w);
+	result.w = (m_values[Iw] * homogeneousPoint3D.x) + (m_values[Jw] * homogeneousPoint3D.y) + (m_values[Kw] * homogeneousPoint3D.z) + (m_values[Tw] * homogeneousPoint3D.w);
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
