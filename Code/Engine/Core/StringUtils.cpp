@@ -47,7 +47,7 @@ Strings SplitStringOnDelimiter(std::string const& originalString, char delimiter
 	Strings modifiedString;
 	int previousSubstringIndex = 0;
 	int substringLength = 0;
-	for (int i = 0; i < originalString.size(); i++)
+	for (int i = 0; i < (int)originalString.size(); i++)
 	{
 		if (originalString.at(i) == delimiterToSplitOn)
 		{

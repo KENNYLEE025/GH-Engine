@@ -9,6 +9,7 @@ Engine::Engine(EngineConfig const& config)
 	g_engine = this;
 
 	// Create all engine subsystems
+	//m_events = new EventSystem(config.m_eventsConfig);
 	m_window	= new Window(config.m_windowConfig);
 	m_renderer	= new Renderer(config.m_renderConfig);
 	m_input		= new InputSystem(config.m_inputConfig);
