@@ -438,49 +438,106 @@ void Mat44::SetIJKT4D(Vec4 const& iBasis4D, Vec4 const& jBasis4D, Vec4 const& kB
 //-----------------------------------------------------------------------------------------------
 void Mat44::Append(Mat44 const& appendThis)
 {
+	// Make a local copy of the current matrix so we can compute result = original * appendThis
+	float originalMatrix[16];
+	for (int i = 0; i < 16; ++i)
+	{
+		originalMatrix[i] = m_values[i];
+	}
+
+	float oldIx = originalMatrix[Ix];
+	float oldIy = originalMatrix[Iy]; 
+	float oldIz = originalMatrix[Iz]; 
+	float oldIw = originalMatrix[Iw];
+	float oldJx = originalMatrix[Jx]; 
+	float oldJy = originalMatrix[Jy]; 
+	float oldJz = originalMatrix[Jz]; 
+	float oldJw = originalMatrix[Jw];
+	float oldKx = originalMatrix[Kx]; 
+	float oldKy = originalMatrix[Ky]; 
+	float oldKz = originalMatrix[Kz]; 
+	float oldKw = originalMatrix[Kw];
+	float oldTx = originalMatrix[Tx]; 
+	float oldTy = originalMatrix[Ty];	
+	float oldTz = originalMatrix[Tz]; 
+	float oldTw = originalMatrix[Tw];
+	
+	// I
+	m_values[Ix] = oldIx * appendThis.m_values[Ix] + oldJx * appendThis.m_values[Iy] + oldKx * appendThis.m_values[Iz] + oldTx * appendThis.m_values[Iw];
+	m_values[Iy] = oldIy * appendThis.m_values[Ix] + oldJy * appendThis.m_values[Iy] + oldKy * appendThis.m_values[Iz] + oldTy * appendThis.m_values[Iw];
+	m_values[Iz] = oldIz * appendThis.m_values[Ix] + oldJz * appendThis.m_values[Iy] + oldKz * appendThis.m_values[Iz] + oldTz * appendThis.m_values[Iw];
+	m_values[Iw] = oldIw * appendThis.m_values[Ix] + oldJw * appendThis.m_values[Iy] + oldKw * appendThis.m_values[Iz] + oldTw * appendThis.m_values[Iw];
+
+	// J
+	m_values[Jx] = oldIx * appendThis.m_values[Jx] + oldJx * appendThis.m_values[Jy] + oldKx * appendThis.m_values[Jz] + oldTx * appendThis.m_values[Jw];
+	m_values[Jy] = oldIy * appendThis.m_values[Jx] + oldJy * appendThis.m_values[Jy] + oldKy * appendThis.m_values[Jz] + oldTy * appendThis.m_values[Jw];
+	m_values[Jz] = oldIz * appendThis.m_values[Jx] + oldJz * appendThis.m_values[Jy] + oldKz * appendThis.m_values[Jz] + oldTz * appendThis.m_values[Jw];
+	m_values[Jw] = oldIw * appendThis.m_values[Jx] + oldJw * appendThis.m_values[Jy] + oldKw * appendThis.m_values[Jz] + oldTw * appendThis.m_values[Jw];
+																														 
+	// K		   									 								   									 
+	m_values[Kx] = oldIx * appendThis.m_values[Kx] + oldJx * appendThis.m_values[Ky] + oldKx * appendThis.m_values[Kz] + oldTx * appendThis.m_values[Kw];
+	m_values[Ky] = oldIy * appendThis.m_values[Kx] + oldJy * appendThis.m_values[Ky] + oldKy * appendThis.m_values[Kz] + oldTy * appendThis.m_values[Kw];
+	m_values[Kz] = oldIz * appendThis.m_values[Kx] + oldJz * appendThis.m_values[Ky] + oldKz * appendThis.m_values[Kz] + oldTz * appendThis.m_values[Kw];
+	m_values[Kw] = oldIw * appendThis.m_values[Kx] + oldJw * appendThis.m_values[Ky] + oldKw * appendThis.m_values[Kz] + oldTw * appendThis.m_values[Kw];
+																					   									 
+	// T 		   																	   									 
+	m_values[Tx] = oldIx * appendThis.m_values[Tx] + oldJx * appendThis.m_values[Ty] + oldKx * appendThis.m_values[Tz] + oldTx * appendThis.m_values[Tw];
+	m_values[Ty] = oldIy * appendThis.m_values[Tx] + oldJy * appendThis.m_values[Ty] + oldKy * appendThis.m_values[Tz] + oldTy * appendThis.m_values[Tw];
+	m_values[Tz] = oldIz * appendThis.m_values[Tx] + oldJz * appendThis.m_values[Ty] + oldKz * appendThis.m_values[Tz] + oldTz * appendThis.m_values[Tw];
+	m_values[Tw] = oldIw * appendThis.m_values[Tx] + oldJw * appendThis.m_values[Ty] + oldKw * appendThis.m_values[Tz] + oldTw * appendThis.m_values[Tw];
+
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendZRotation(float degreesRotationAboutZ)
 {
+	this->Append(MakeZRotationDegrees(degreesRotationAboutZ));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendYRotation(float degreesRotationAboutY)
 {
+	this->Append(MakeYRotationDegrees(degreesRotationAboutY));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendXRotation(float degreesRotationAboutX)
 {
+	this->Append(MakeXRotationDegrees(degreesRotationAboutX));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendTranslation2D(Vec2 const& translationXY)
 {
+	this->Append(MakeTranslation2D(translationXY));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendTranslation3D(Vec3 const& translationXYZ)
 {
+	this->Append(MakeTranslation3D(translationXYZ));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleUniform2D(float uniformScaleXY)
 {
+	this->Append(MakeUniformScale2D(uniformScaleXY));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleUniform3D(float uniformScaleXYZ)
 {
+	this->Append(MakeUniformScale3D(uniformScaleXYZ));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleNonUniform2D(Vec2 const& nonUniformScaleXY)
 {
+	this->Append(MakeNonUniformScale2D(nonUniformScaleXY));
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleNonUniform3D(Vec3 const& nonUniformScaleXYZ)
 {
+	this->Append(MakeNonUniformScale3D(nonUniformScaleXYZ));
 }
