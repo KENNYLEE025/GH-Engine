@@ -1,6 +1,10 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+
+#include <vector>
+#include <string>
 
 //-----------------------------------------------------------------------------------------------
 BitmapFont::BitmapFont(char const* fontFilePathNameWithNoExtension, Texture& fontTexture)
@@ -32,6 +36,59 @@ void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMi
 		AABB2 boxUVs = m_fontGlyphsSpriteSheet.GetUVsForSprite(character);
 		AddVertsForAABB2D(vertexArray, characterBox, tint, boxUVs);
 		currentDrawPosition.x += glyphWidth;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint, float cellAspectScale, Vec2 alignment, TextBoxMode mode, int maxGlyphsToDraw)
+{
+	char newLine = '\n';
+	std::vector<std::string > modifiedStrings;
+	int newLineStartIndex = 0;
+	int currentStringIndex = 0;
+
+	// --- Split strings by new line characters
+	while (currentStringIndex < (int)text.size())
+	{
+		if (text[newLineStartIndex] == '\n')
+		{
+			modifiedStrings.push_back(text.substr(newLineStartIndex, currentStringIndex - newLineStartIndex));
+			newLineStartIndex = currentStringIndex + 1;
+		}
+		currentStringIndex++;
+	}
+	if (currentStringIndex <= (int)text.size())
+	{
+		modifiedStrings.push_back(text.substr(newLineStartIndex, currentStringIndex - newLineStartIndex));
+	}
+
+	// --- Calculate block size
+	float totalHeight = cellHeight * static_cast<float>(modifiedStrings.size());
+	float maxWidth = 0.f;
+	std::vector<float> longestLineWidth;
+	for (int lineCount = 0; lineCount < (int)modifiedStrings.size(); lineCount++)
+	{
+		std::string& line = modifiedStrings[lineCount];
+		float currentLineWidth = static_cast<float>(line.size()) * cellHeight * cellAspectScale;
+		longestLineWidth.push_back(currentLineWidth);
+		if (currentLineWidth > maxWidth)
+		{
+			maxWidth = currentLineWidth;
+		}
+	}
+
+	float textBoxScale = 1.f;
+	if (mode == SHRINK_TO_FIT)
+	{
+
+	}
+	else if (mode == OVERRUN)
+	{
+
+	}
+	else
+	{
+		ERROR_AND_DIE("Cannot add verts for text in box 2D with specified mode");
 	}
 }
 
