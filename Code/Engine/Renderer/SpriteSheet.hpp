@@ -15,7 +15,12 @@ public:
 	Texture&	GetTexture() const;
 	SpriteDefinition const& GetSpriteDefinition(int index);
 
+	int GetNumSprites() const;
+	int GetSpritesPerRow() const;
+	int GetSpritesPerColumn() const;
+
 private:
 	Texture&						m_texture;
 	std::vector<SpriteDefinition>	m_spriteDefs;
+	IntVec2							m_spriteGridDimensions;
 };

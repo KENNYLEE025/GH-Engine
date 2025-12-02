@@ -3,6 +3,7 @@
 //-------------------------------------------------------------------------
 SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 	: m_texture(texture)
+	, m_spriteGridDimensions(spriteGridLayout)
 {
 	int numSprites = spriteGridLayout.x * spriteGridLayout.y;
 	m_spriteDefs.resize(numSprites);
@@ -35,9 +36,28 @@ AABB2 SpriteSheet::GetUVsForSprite(int spriteIndex) const
 	return m_spriteDefs[spriteIndex].m_UVs;
 }
 
+//-------------------------------------------------------------------------
 SpriteDefinition const& SpriteSheet::GetSpriteDefinition(int index)
 {
 	return m_spriteDefs[index];
+}
+
+//-------------------------------------------------------------------------
+int SpriteSheet::GetNumSprites() const
+{
+	return (int)m_spriteDefs.size();
+}
+
+//-------------------------------------------------------------------------
+int SpriteSheet::GetSpritesPerRow() const
+{
+	return m_spriteGridDimensions.x;
+}
+
+//-------------------------------------------------------------------------
+int SpriteSheet::GetSpritesPerColumn() const
+{
+	return m_spriteGridDimensions.y;
 }
 
 //-------------------------------------------------------------------------
