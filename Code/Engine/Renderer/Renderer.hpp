@@ -13,12 +13,20 @@ class BitmapFont;
 
 #include <stdint.h>
 
+//------------------------------------------------------------------------------------------------
+enum class BlendMode
+{
+	ALPHA,
+	ADDITIVE,
+};
 
+//------------------------------------------------------------------------------------------------
 struct RendererConfig
 {
 	bool m_isEnabled = true;
 };
 
+//------------------------------------------------------------------------------------------------
 class Renderer
 {
 public:
@@ -37,6 +45,8 @@ public:
 
 	void		DrawVertexArray(int numVertexes, Vertex const* vertexes);
 	void		BindTexture(Texture* textureOrNull);
+
+	void		SetBlendMode(BlendMode blendMode);
 
 public:
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);

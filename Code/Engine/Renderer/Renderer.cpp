@@ -239,6 +239,7 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 	return newFont;
 }
 
+//------------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateBitmapFont(char const* fontFilePathWithoutExtension)
 {
 	std::string base = fontFilePathWithoutExtension;
@@ -272,4 +273,21 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 	stbi_image_free(texelData);
 
 	return newTexture;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetBlendMode(BlendMode blendMode)
+{
+	if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
+	{
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	}
+	else if (blendMode == BlendMode::ADDITIVE)
+	{
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	}
+	else
+	{
+		ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
+	}
 }
