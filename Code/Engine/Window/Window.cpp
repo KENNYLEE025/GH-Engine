@@ -65,7 +65,6 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		case WM_KEYDOWN:
 		{
 			unsigned char keyCode = (unsigned char)wParam;
-			DebuggerPrintf("key pressed, = %i\n", keyCode);
 			g_engine->m_input->HandleKeyPressed(keyCode);
 			break;
 		}
@@ -74,7 +73,6 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		case WM_KEYUP:
 		{
 			unsigned char keyCode = (unsigned char)wParam;
-			DebuggerPrintf("key released, = %i\n", keyCode);
 			g_engine->m_input->HandleKeyReleased(keyCode);
 			break;
 		}

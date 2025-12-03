@@ -22,16 +22,15 @@ private:
 
 public:
 	// Bind Texture for Drawing
-	Texture& GetTexture();
+	Texture&	GetTexture();
 
 	// Same for Terrain textures
-	void AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f);
-	void AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f, Vec2 alignment = Vec2(.5f, .5f), TextBoxMode mode = TextBoxMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999);
+	void		AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f);
+	void		AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f, Vec2 alignment = Vec2(.5f, .5f), TextBoxMode mode = TextBoxMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999);
 
 protected:
-	float GetTextWidth(float cellHeight, std::string const& text, float cellAspectScale = 1.f);
-	float GetGlyphAspect(int glyphUnicode) const; // For now this will always return m_fontDefaultAspect
-
+	float		GetTextWidth(float cellHeight, std::string const& text, float cellAspectScale = 1.f);
+	float		GetGlyphAspect(int glyphUnicode) const; // For now this will always return m_fontDefaultAspect
 
 protected:
 	std::string	m_fontFilePathNameWithNoExtension;

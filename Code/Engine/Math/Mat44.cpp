@@ -440,28 +440,34 @@ void Mat44::Append(Mat44 const& appendThis)
 {
 	// Make a local copy of the current matrix so we can compute result = original * appendThis
 	float originalMatrix[16];
+
 	for (int i = 0; i < 16; ++i)
 	{
 		originalMatrix[i] = m_values[i];
 	}
 
+	// Store the old values of the original matrix to a temporary float variable
 	float oldIx = originalMatrix[Ix];
 	float oldIy = originalMatrix[Iy]; 
 	float oldIz = originalMatrix[Iz]; 
 	float oldIw = originalMatrix[Iw];
+
 	float oldJx = originalMatrix[Jx]; 
 	float oldJy = originalMatrix[Jy]; 
 	float oldJz = originalMatrix[Jz]; 
 	float oldJw = originalMatrix[Jw];
+	
 	float oldKx = originalMatrix[Kx]; 
 	float oldKy = originalMatrix[Ky]; 
 	float oldKz = originalMatrix[Kz]; 
 	float oldKw = originalMatrix[Kw];
+	
 	float oldTx = originalMatrix[Tx]; 
 	float oldTy = originalMatrix[Ty];	
 	float oldTz = originalMatrix[Tz]; 
 	float oldTw = originalMatrix[Tw];
 	
+
 	// I
 	m_values[Ix] = oldIx * appendThis.m_values[Ix] + oldJx * appendThis.m_values[Iy] + oldKx * appendThis.m_values[Iz] + oldTx * appendThis.m_values[Iw];
 	m_values[Iy] = oldIy * appendThis.m_values[Ix] + oldJy * appendThis.m_values[Iy] + oldKy * appendThis.m_values[Iz] + oldTy * appendThis.m_values[Iw];

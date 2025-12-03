@@ -11,7 +11,6 @@ BitmapFont::BitmapFont(char const* fontFilePathNameWithNoExtension, Texture& fon
 	: m_fontFilePathNameWithNoExtension(fontFilePathNameWithNoExtension)
 	, m_fontGlyphsSpriteSheet(fontTexture, IntVec2(16, 16))
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -43,33 +42,31 @@ void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMi
 void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint, float cellAspectScale, Vec2 alignment, TextBoxMode mode, int maxGlyphsToDraw)
 {
 	char newLine = '\n';
-	std::vector<std::string > modifiedStrings;
-	int newLineStartIndex = 0;
-	int currentStringIndex = 0;
+	std::vector<std::string > lines;
+	int startIndex = 0;
 
-	// --- Split strings by new line characters
-	while (currentStringIndex < (int)text.size())
+	// --- Split strings by new line characters + append last segement if no new line is present
+	for (int currentIndex = 0; currentIndex < (int)text.size(); currentIndex++)
 	{
-		if (text[newLineStartIndex] == '\n')
+		if (text[currentIndex] == '\n')
 		{
-			modifiedStrings.push_back(text.substr(newLineStartIndex, currentStringIndex - newLineStartIndex));
-			newLineStartIndex = currentStringIndex + 1;
+			lines.push_back(text.substr(startIndex, currentIndex - startIndex));
+			startIndex = currentIndex + 1;
 		}
-		currentStringIndex++;
 	}
-	if (currentStringIndex <= (int)text.size())
+	if (startIndex <= (int)text.size())
 	{
-		modifiedStrings.push_back(text.substr(newLineStartIndex, currentStringIndex - newLineStartIndex));
+		lines.push_back(text.substr(startIndex, (int)text.size() - startIndex));
 	}
 
 	// --- Calculate block size
-	float totalHeight = cellHeight * static_cast<float>(modifiedStrings.size());
+	float totalHeight = cellHeight * static_cast<float>(lines.size());
 	float maxWidth = 0.f;
 	std::vector<float> longestLineWidth;
-	for (int lineCount = 0; lineCount < (int)modifiedStrings.size(); lineCount++)
+	for (int lineCount = 0; lineCount < (int)lines.size(); lineCount++)
 	{
-		std::string& line = modifiedStrings[lineCount];
-		float currentLineWidth = static_cast<float>(line.size()) * cellHeight * cellAspectScale;
+		std::string& line = lines[lineCount];
+		float currentLineWidth = GetTextWidth(cellHeight, line, cellAspectScale);
 		longestLineWidth.push_back(currentLineWidth);
 		if (currentLineWidth > maxWidth)
 		{
@@ -77,18 +74,75 @@ void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string 
 		}
 	}
 
+	// --- Get text box dimensions
 	float textBoxScale = 1.f;
+	Vec2 boxDims = box.GetDimensions();
+	float boxWidth = boxDims.x;
+	float boxHeight = boxDims.y;
+
+	// --- Check mode
 	if (mode == SHRINK_TO_FIT)
 	{
+		float scaleX = 1.f;
+		float scaleY = 1.f;
+		if (maxWidth > 0.f) 
+		{
+			scaleX = boxWidth / maxWidth;
+		}
+		if (totalHeight > 0.f) 
+		{
+			scaleY = boxHeight / totalHeight;
+		}
 
+		if (scaleX > scaleY)
+		{
+			textBoxScale = scaleY;
+		}
+		else
+		{
+			textBoxScale = scaleX;
+		}
 	}
-	else if (mode == OVERRUN)
+	else    // Overrun
 	{
+		textBoxScale = 1.f;
+	}
 
-	}
-	else
+	float totalScaledHeight = totalHeight * textBoxScale;
+	float blockBottomY = box.m_mins.y + (boxHeight - totalScaledHeight) * alignment.y;
+	float scaledCellHeight = cellHeight * textBoxScale;
+	float currentLineBottomY = blockBottomY + totalScaledHeight - scaledCellHeight;
+
+	int glpyhsLeft = maxGlyphsToDraw;
+	for (int lineIndex = 0; lineIndex < (int)lines.size(); lineIndex++)
 	{
-		ERROR_AND_DIE("Cannot add verts for text in box 2D with specified mode");
+		if (glpyhsLeft <= 0)
+		{
+			break;
+		}
+
+		std::string currentFullLine = lines[lineIndex];
+		int numLineGlpyhs = (int)currentFullLine.size();
+		float linePixelWidth = longestLineWidth[lineIndex] * textBoxScale;
+		float xLineStart = box.m_mins.x + (boxWidth - linePixelWidth) * alignment.x;
+		int drawGlyphCount = 0;
+		if (numLineGlpyhs < glpyhsLeft)
+		{
+			drawGlyphCount = numLineGlpyhs;
+		}
+		else
+		{
+			drawGlyphCount = glpyhsLeft;
+		}
+
+		if (drawGlyphCount > 0)
+		{
+			std::string drawText = currentFullLine.substr(0, drawGlyphCount);
+			AddVertsForText2D(verts, Vec2(xLineStart, currentLineBottomY), scaledCellHeight, drawText, tint, cellAspectScale);
+			glpyhsLeft -= drawGlyphCount;
+		}
+
+		currentLineBottomY -= scaledCellHeight;
 	}
 }
 
