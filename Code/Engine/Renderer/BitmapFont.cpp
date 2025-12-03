@@ -41,14 +41,14 @@ void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMi
 //-----------------------------------------------------------------------------------------------
 void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint, float cellAspectScale, Vec2 alignment, TextBoxMode mode, int maxGlyphsToDraw)
 {
-	char newLine = '\n';
+	char newLineChar = '\n';
 	std::vector<std::string > lines;
 	int startIndex = 0;
 
 	// --- Split strings by new line characters + append last segement if no new line is present
 	for (int currentIndex = 0; currentIndex < (int)text.size(); currentIndex++)
 	{
-		if (text[currentIndex] == '\n')
+		if (text[currentIndex] == newLineChar)
 		{
 			lines.push_back(text.substr(startIndex, currentIndex - startIndex));
 			startIndex = currentIndex + 1;
