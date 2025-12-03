@@ -9,13 +9,14 @@ Engine::Engine(EngineConfig const& config)
 	g_engine = this;
 
 	// Create all engine subsystems
-	//m_events = new EventSystem(config.m_eventsConfig);
+	m_events	= new EventSystem(config.m_eventsConfig);
 	m_window	= new Window(config.m_windowConfig);
 	m_renderer	= new Renderer(config.m_renderConfig);
 	m_input		= new InputSystem(config.m_inputConfig);
 	m_audio		= new AudioSystem(config.m_audioConfig);
 
 	// Start up all engine subsystems
+	m_events->Startup();
 	m_window->Startup();
 	m_renderer->Startup();
 	m_input->Startup();
@@ -30,6 +31,7 @@ Engine::~Engine()
 	m_input->Shutdown();
 	m_renderer->Shutdown();
 	m_window->Shutdown();
+	m_events->Shutdown();
 
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
@@ -43,11 +45,15 @@ Engine::~Engine()
 	
 	delete m_window;
 	m_window = nullptr;
+
+	delete m_events;
+	m_events = nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
 void Engine::BeginFrame()
 {	
+	m_events->BeginFrame();
 	m_window->BeginFrame();
 	m_audio->BeginFrame();
 	m_renderer->BeginFrame();
@@ -61,4 +67,5 @@ void Engine::EndFrame()
 	m_renderer->EndFrame();
 	m_audio->EndFrame();
 	m_window->EndFrame();
+	m_events->EndFrame();
 }

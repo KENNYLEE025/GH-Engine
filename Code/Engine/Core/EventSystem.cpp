@@ -1,5 +1,11 @@
 #include "Engine/Core/EventSystem.hpp"
 
+EventSystem::EventSystem(EventConfig const& config)
+	: m_config(config)
+{
+	
+}
+
 //-----------------------------------------------------------------------------------------------
 void EventSystem::SubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
 {

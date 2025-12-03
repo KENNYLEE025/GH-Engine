@@ -12,12 +12,15 @@ SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 	{
 		for (int spriteX = 0; spriteX < spriteGridLayout.x; spriteX++)
 		{
+			float texelOffset = 128.f;
+			float xOffset = 1.f / (m_texture.GetDimensions().x * texelOffset);
+			float yOffset = 1.f / (m_texture.GetDimensions().y * texelOffset);
 			int spriteIndex = spriteX + (spriteY * spriteGridLayout.x);
 			SpriteDefinition& spriteDef = m_spriteDefs[spriteIndex];
-			spriteDef.m_UVs.m_mins.x = static_cast<float>(spriteX) / static_cast<float>(spriteGridLayout.x);
-			spriteDef.m_UVs.m_maxs.x = static_cast<float>(spriteX + 1) / static_cast<float>(spriteGridLayout.x);
-			spriteDef.m_UVs.m_mins.y = static_cast<float>(spriteGridLayout.y - (spriteY + 1)) / static_cast<float>(spriteGridLayout.y);
-			spriteDef.m_UVs.m_maxs.y = static_cast<float>(spriteGridLayout.y - spriteY) / static_cast<float>(spriteGridLayout.y);
+			spriteDef.m_UVs.m_mins.x = (static_cast<float>(spriteX) / static_cast<float>(spriteGridLayout.x)) + xOffset;
+			spriteDef.m_UVs.m_maxs.x = (static_cast<float>(spriteX + 1) / static_cast<float>(spriteGridLayout.x)) - xOffset;
+			spriteDef.m_UVs.m_mins.y = (static_cast<float>(spriteGridLayout.y - (spriteY + 1)) / static_cast<float>(spriteGridLayout.y)) + yOffset;
+			spriteDef.m_UVs.m_maxs.y = (static_cast<float>(spriteGridLayout.y - spriteY) / static_cast<float>(spriteGridLayout.y)) - yOffset;
 			spriteDef.m_spriteSheetIndex = spriteIndex;
 			spriteDef.m_spriteSheet = this;
 		}

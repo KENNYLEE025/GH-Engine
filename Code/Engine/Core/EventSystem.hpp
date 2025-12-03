@@ -7,10 +7,16 @@
 typedef void(*EventSystemCallbackFunctionPtr)();
 typedef std::vector<EventSystemCallbackFunctionPtr> SubscriberList;
 
+struct EventConfig
+{
+	bool m_isEnabled = true;
+};
+
 class EventSystem
 {
 public:
-	EventSystem(/*EventSystemConfig const& config*/) = default;
+	EventSystem() = default;
+	EventSystem(EventConfig const& config);
 	~EventSystem() = default;
 
 	void Startup() {}
@@ -25,4 +31,7 @@ public:
 	//std::map<std::string, std::vector<void (*)()> > m_listOfSubscribersByEventName;
 	//std::map<std::string, std::vector<EventSystemCallbackFunctionPtr> > m_listOfSubscribersByEventName;
 	std::map<std::string, SubscriberList> m_listOfSubscribersByEventName;
+
+protected:
+	EventConfig m_config;
 };
