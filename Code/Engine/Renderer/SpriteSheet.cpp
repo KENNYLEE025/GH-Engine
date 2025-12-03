@@ -12,9 +12,11 @@ SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 	{
 		for (int spriteX = 0; spriteX < spriteGridLayout.x; spriteX++)
 		{
+			// Sampling corrections
 			float texelOffset = 128.f;
 			float xOffset = 1.f / (m_texture.GetDimensions().x * texelOffset);
 			float yOffset = 1.f / (m_texture.GetDimensions().y * texelOffset);
+			
 			int spriteIndex = spriteX + (spriteY * spriteGridLayout.x);
 			SpriteDefinition& spriteDef = m_spriteDefs[spriteIndex];
 			spriteDef.m_UVs.m_mins.x = (static_cast<float>(spriteX) / static_cast<float>(spriteGridLayout.x)) + xOffset;
