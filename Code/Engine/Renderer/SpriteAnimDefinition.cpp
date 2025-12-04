@@ -37,8 +37,8 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime(float seconds) 
 	{
 	case SpriteAnimPlaybackType::ONCE:
 	{
-		float framesSinceStart = totalFrameCount * seconds;
-		if (framesSinceStart > totalFrameCount)
+		float framesSinceStart = seconds / frameDuration;
+		if (framesSinceStart >= totalFrameCount)
 		{
 			return m_spriteSheet.GetSpriteDefinition(m_endSpriteIndex);
 		}
@@ -48,12 +48,41 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime(float seconds) 
 	}
 	case SpriteAnimPlaybackType::PINGPONG:
 	{
-		break;
+		// Get frames going forward and backwards and calculate cycles
+		float forward = totalFrameCount;
+		float backward = totalFrameCount - 2.f;
+		float cycleFrameCount = forward + backward;
+		float cycleDuration = cycleFrameCount * frameDuration;
+
+		// Convert frames into cycles
+		float timeAtCycle = fmodf(seconds, cycleDuration);
+		float cycleFrame = timeAtCycle / frameDuration;
+		int currentSpriteIndex = 0;
+		if (cycleFrame < forward)
+		{
+			currentSpriteIndex = m_startSpriteIndex + static_cast<int>(cycleFrame);
+		}
+		else
+		{
+			float backwardsCycleFrame = cycleFrame - forward;
+
+			// -1 is there to not repeat the first frame going forward (e.g. 4 3 2 1 0 0 1 2 3)
+			currentSpriteIndex = m_endSpriteIndex - 1 - static_cast<int>(backwardsCycleFrame);	
+		}
+		return m_spriteSheet.GetSpriteDefinition(currentSpriteIndex);
 	}
 	case SpriteAnimPlaybackType::LOOP:
 	{
-		break;
+		float cycleDuration = (totalFrameCount * frameDuration);	// TODO Rename this to a more meaningful variable
+		float framesSinceStart = fmodf(seconds, cycleDuration) / frameDuration;
+
+		int frameIndex = static_cast<int>(framesSinceStart);
+		int currentFrame = m_startSpriteIndex + frameIndex;
+		return m_spriteSheet.GetSpriteDefinition(currentFrame);
 	}
-	default: return m_spriteSheet.GetSpriteDefinition(0);
+	default:
+	{
+		return m_spriteSheet.GetSpriteDefinition(0);
+	}
 	}
 }
