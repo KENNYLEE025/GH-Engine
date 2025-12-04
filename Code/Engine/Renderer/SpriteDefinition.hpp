@@ -12,7 +12,6 @@ class SpriteDefinition
 public:
 	SpriteDefinition() = default;
 	AABB2 GetUVs() const;
-	SpriteSheet const& GetSpriteSheet() const;
 
 protected:
 	SpriteSheet const* m_spriteSheet = nullptr;

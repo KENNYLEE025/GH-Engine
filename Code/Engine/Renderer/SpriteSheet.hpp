@@ -13,7 +13,7 @@ public:
 	~SpriteSheet();
 	AABB2		GetUVsForSprite(int spriteIndex) const;
 	Texture&	GetTexture() const;
-	SpriteDefinition const& GetSpriteDefinition(int index);
+	SpriteDefinition const& GetSpriteDefinition(int index) const;
 
 	int GetNumSprites() const;
 	int GetSpritesPerRow() const;

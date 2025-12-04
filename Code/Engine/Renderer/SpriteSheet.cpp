@@ -42,7 +42,7 @@ AABB2 SpriteSheet::GetUVsForSprite(int spriteIndex) const
 }
 
 //-------------------------------------------------------------------------
-SpriteDefinition const& SpriteSheet::GetSpriteDefinition(int index)
+SpriteDefinition const& SpriteSheet::GetSpriteDefinition(int index) const
 {
 	return m_spriteDefs[index];
 }
