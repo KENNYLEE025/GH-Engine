@@ -8,7 +8,6 @@ SpriteAnimDefinition::SpriteAnimDefinition(SpriteSheet const& sheet, int startSp
 	m_endSpriteIndex = endSpriteIndex;
 	m_framesPerSecond = framesPerSecond;
 	m_playbackType = playbackType;
-	
 }
 
 //------------------------------------------------------------------------------------------------
@@ -66,14 +65,14 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime(float seconds) 
 		{
 			float backwardsCycleFrame = cycleFrame - forward;
 
-			// -1 is there to not repeat the first frame going forward (e.g. 4 3 2 1 0 0 1 2 3)
+			// -1 is there to not repeat the first frame going forward (e.g. 3 2 1 0 0 1 2 3 to 3 2 1 0 1 2 3)
 			currentSpriteIndex = m_endSpriteIndex - 1 - static_cast<int>(backwardsCycleFrame);	
 		}
 		return m_spriteSheet.GetSpriteDefinition(currentSpriteIndex);
 	}
 	case SpriteAnimPlaybackType::LOOP:
 	{
-		float cycleDuration = (totalFrameCount * frameDuration);	// TODO Rename this to a more meaningful variable
+		float cycleDuration = (totalFrameCount * frameDuration);
 		float framesSinceStart = fmodf(seconds, cycleDuration) / frameDuration;
 
 		int frameIndex = static_cast<int>(framesSinceStart);
