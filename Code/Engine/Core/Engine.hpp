@@ -5,6 +5,7 @@
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Window/Window.hpp"
 #include "Engine/Core/EventSystem.hpp"
+#include "Engine/Core/DevConsole.hpp"
 
 class Engine;
 class Window;
@@ -12,16 +13,18 @@ class Renderer;
 class InputSystem;
 class AudioSystem;
 class EventSystem;
+class DevConsole;
 
 extern Engine* g_engine;
 
 struct EngineConfig
 {
-	AudioConfig		m_audioConfig;
-	EventConfig		m_eventsConfig;
-	InputConfig		m_inputConfig;
-	RendererConfig	m_renderConfig;
-	WindowConfig	m_windowConfig;
+	AudioConfig			m_audioConfig;
+	DevConsoleConfig	m_devConsoleConfig;
+	EventConfig			m_eventsConfig;
+	InputConfig			m_inputConfig;
+	RendererConfig		m_renderConfig;
+	WindowConfig		m_windowConfig;
 };
 
 class Engine
@@ -39,6 +42,7 @@ public:
 	InputSystem*	m_input			= nullptr;
 	AudioSystem*	m_audio			= nullptr;
 	EventSystem*	m_events		= nullptr;
+	DevConsole*		m_devConsole	= nullptr;
 
 public:
 	EngineConfig	m_config;
