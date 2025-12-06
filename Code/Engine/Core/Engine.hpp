@@ -45,7 +45,7 @@ public:
 	InputSystem*	m_input			= nullptr;
 	AudioSystem*	m_audio			= nullptr;
 	EventSystem*	m_events		= nullptr;
-	DevConsole*		m_console	= nullptr;
+	DevConsole*		m_console		= nullptr;
 
 public:
 	EngineConfig	m_config;

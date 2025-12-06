@@ -12,7 +12,7 @@ Engine::Engine(EngineConfig const& config)
 	m_events		= new EventSystem(config.m_eventsConfig);
 	m_window		= new Window(config.m_windowConfig);
 	m_renderer		= new Renderer(config.m_renderConfig);
-	m_console	= new DevConsole(config.m_devConsoleConfig);
+	m_console		= new DevConsole(config.m_devConsoleConfig);
 	m_input			= new InputSystem(config.m_inputConfig);
 	m_audio			= new AudioSystem(config.m_audioConfig);
 

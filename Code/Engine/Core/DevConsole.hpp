@@ -32,17 +32,21 @@ struct DevConsoleLine
 class DevConsole
 {
 public:
+	DevConsole() = default;
 	DevConsole(DevConsoleConfig config, DevConsoleMode mode = DevConsoleMode::HIDDEN);
 	~DevConsole();
 
-	void Startup();
-	void Shutdown();
-	void BeginFrame();
-	void EndFrame();
+	void			Startup();
+	void			Shutdown();
+	void			BeginFrame();
+	void			EndFrame();
 
-	void Execute(std::string const& consoleCommandText);
-	void AddLine(Rgba8 const& color, std::string const& text);
-	void Render(AABB2 const& bounds) const;
+	void			Execute(std::string const& consoleCommandText);
+	void			AddLine(std::string const& text, Rgba8 const& color);
+	void			Render(AABB2 const& bounds) const;
+
+	void			SetMode(DevConsoleMode mode);
+	DevConsoleMode	GetMode() const;
 	
 public:
 	static const Rgba8 COLOR_ERROR;
@@ -54,8 +58,8 @@ protected:
 	void Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f) const;
 
 protected:
-	DevConsoleConfig m_config;
-	DevConsoleMode m_mode = DevConsoleMode::HIDDEN;
-	std::vector<DevConsoleLine> m_lines;	// TODO: Support a max limited number of lines
-	int m_frameNumber = 0;
+	DevConsoleConfig			m_config;
+	DevConsoleMode				m_mode			= DevConsoleMode::HIDDEN;
+	std::vector<DevConsoleLine> m_lines;		// Support a max limited number of lines
+	int							m_frameNumber	= 0;
 };
