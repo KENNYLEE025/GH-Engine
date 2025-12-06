@@ -6,13 +6,15 @@
 #include <map>
 #include <vector>
 
+//-----------------------------------------------------------------------------------------------
 typedef void(*EventSystemCallbackFunctionPtr)();
-typedef std::vector<EventSystemCallbackFunctionPtr> SubscriberList;
+
 typedef NamedStrings EventArgs;
 typedef bool (*EventCallbackFunction)(EventArgs& args); // or you may alternatively use the new C++ “using” syntax for type aliasing
+typedef std::vector<EventCallbackFunction> SubscriberList;
 
 
-
+//-----------------------------------------------------------------------------------------------
 struct EventConfig
 {
 	bool m_isEnabled = true;
@@ -29,11 +31,15 @@ public:
 	void Shutdown() {}
 	void BeginFrame() {}
 	void EndFrame() {}
+	
+	// TODO FIX IMPLMENTATION
+	void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
+	void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
 
-	void SubscribeEventCallbackFunction(std::string const& eventName, void (*callbackFunction)());
-	void UnSubscribeEventCallbackFunction(std::string const& eventName, void (*callbackFunction)());
 	void FireEvent(std::string const& eventName);
 	void FireEvent(std::string const& eventName, EventArgs& args);
+
+
 public:
 	// Both of these are the same
 	//std::map<std::string, std::vector<void (*)()> > m_listOfSubscribersByEventName;
@@ -44,8 +50,17 @@ protected:
 	EventConfig m_config;
 };
 
+//-----------------------------------------------------------------------------------------------
 // Standalone global-namespace helper functions; these foward to "the" event system if it exists
-void SubscribeEventCallbackFunction(std::string const& eventName, void (*callbackFunction)());
-void UnSubscribeEventCallbackFunction(std::string const& eventName, void (*callbackFunction)());
+
+
+// TODO IMPLEMENT
+void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
+void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
+
 void FireEvent(std::string const& eventName);
-//void FireEvent(std::string const& eventName, EventArgs& args;
+void FireEvent(std::string const& eventName, EventArgs& args);
+
+bool MyPersonalSunrise(EventArgs& args);
+bool AnotherSunriseThing(EventArgs& args);
+bool YetAnotherFunction(EventArgs& args);

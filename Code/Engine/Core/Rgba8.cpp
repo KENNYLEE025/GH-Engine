@@ -2,6 +2,7 @@
 
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
+
 //-----------------------------------------------------------------------------------------------
 Rgba8::Rgba8(Rgba8 const& copyFrom)
 	: r(copyFrom.r)

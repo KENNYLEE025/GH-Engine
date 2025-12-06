@@ -1,82 +1,106 @@
 #include "Engine/Core/EventSystem.hpp"
-
-//extern EventSystem* g_eventSystem;
+#include "Engine/Core/Engine.hpp"
 
 //-----------------------------------------------------------------------------------------------
 EventSystem::EventSystem(EventConfig const& config)
 	: m_config(config)
 {
-	
 }
 
 //-----------------------------------------------------------------------------------------------
-void EventSystem::SubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+void EventSystem::SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction)
 {
-	m_listOfSubscribersByEventName[eventName].push_back(callbackFunction);
+	m_listOfSubscribersByEventName[eventName].push_back(callBackFunction);
 }
 
 //-----------------------------------------------------------------------------------------------
-void EventSystem::UnSubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+void EventSystem::UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction)
 {
 	auto found = m_listOfSubscribersByEventName.find(eventName);
-	if (found == m_listOfSubscribersByEventName.end()) 
+	if (found == m_listOfSubscribersByEventName.end())
 	{
 		return;
 	}
 
-	std::vector<void(*)()>& subscribers = found->second;
-	subscribers.erase( std::remove(subscribers.begin(), subscribers.end(), callbackFunction), subscribers.end());
+	SubscriberList& subscribers = found->second;
+	subscribers.erase(std::remove(subscribers.begin(), subscribers.end(), callBackFunction), subscribers.end());
 }
 
 //-----------------------------------------------------------------------------------------------
 void EventSystem::FireEvent(std::string const& eventName)
 {
-	SubscriberList& subscribers = m_listOfSubscribersByEventName[eventName];
-	for (int i = 0; i < (int)subscribers.size(); i++)
-	{
-		if (subscribers[i] != nullptr)
-		{
-			subscribers[i]();
-		}
-	}
+	EventArgs args;
+	FireEvent(eventName, args);
 }
 
+//DO NOT MODIFY FUNCTION
+//-----------------------------------------------------------------------------------------------
 void EventSystem::FireEvent(std::string const& eventName, EventArgs& args)
 {
-	args;
 	SubscriberList& subscribers = m_listOfSubscribersByEventName[eventName];
 	for (int i = 0; i < (int)subscribers.size(); i++)
 	{
 		if (subscribers[i] != nullptr)
 		{
-			subscribers[i]();
+			bool wasConsumed = subscribers[i](args);
+			if (wasConsumed)
+			{
+				break;		// Do not call any other callbacks; event was consumed by this recipient
+			}
 		}
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-//void SubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
-//{
-//	if (g_eventSystem)
-//	{
-//		g_eventSystem->SubscribeEventCallbackFunction(eventName, callbackFunction);
-//	}
-//}
-//
-////-----------------------------------------------------------------------------------------------
-//void UnSubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
-//{
-//	if (g_eventSystem)
-//	{ 
-//		UnSubscribeEventCallbackFunction(eventName, callbackFunction);
-//	}
-//}
-//
-////-----------------------------------------------------------------------------------------------
-//void FireEvent(std::string const& eventName)
-//{
-//	if (g_eventSystem)
-//	{
-//		FireEvent(eventName);
-//	}
-//}
+void SubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+{
+	if (g_engine && g_engine->m_events)
+	{
+		SubscribeEventCallbackFunction(eventName, callbackFunction);
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void UnSubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+{
+	if (g_engine && g_engine->m_events)
+	{ 
+		UnSubscribeEventCallbackFunction(eventName, callbackFunction);
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void FireEvent(std::string const& eventName)
+{
+	if (g_engine && g_engine->m_events)
+	{
+		FireEvent(eventName);
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void FireEvent(std::string const& eventName, EventArgs& args)
+{
+	if (g_engine && g_engine->m_events)
+	{
+		FireEvent(eventName, args);
+	}
+}
+
+bool MyPersonalSunrise([[maybe_unused]] EventArgs& args)
+{
+	printf("My personal sunrise was called\n");
+	return false;
+}
+
+bool AnotherSunriseThing([[maybe_unused]] EventArgs& args)
+{
+	printf("Another sunrise thing was called\n");
+	return false;
+}
+
+bool YetAnotherFunction([[maybe_unused]] EventArgs& args)
+{
+	printf("Yet another function was called\n");
+	return false;
+}

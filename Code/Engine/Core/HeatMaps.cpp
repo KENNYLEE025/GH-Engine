@@ -4,6 +4,8 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/StringUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
@@ -42,17 +44,6 @@ void TileHeatMap::SetHeatValue(IntVec2 tileCoords, float value)
 }
 
 //-----------------------------------------------------------------------------------------------
-void TileHeatMap::SetHeatValue(int tileIndex, float value)
-{
-	if (tileIndex < 0 || tileIndex >= m_dimensions.x * m_dimensions.y)
-	{
-		//ERROR_AND_DIE(Stringf("HeatMap: tileIndex: %i, cannot be set to value: %.2f"), tileIndex, value);
-	}
-
-	m_values[tileIndex] = value;
-}
-
-//-----------------------------------------------------------------------------------------------
 float TileHeatMap::GetHeatValue(int index) const
 {
 	return m_values[index];
@@ -76,7 +67,6 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 	for (int tileIndex = 0; tileIndex < tileCount; tileIndex++)
 	{
 		float value = m_values[tileIndex];
-
 		int tileX = tileIndex % m_dimensions.x;
 		int tileY = tileIndex / m_dimensions.x;
 
@@ -100,6 +90,7 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 	}
 }
 
+//TODO
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords)
 {

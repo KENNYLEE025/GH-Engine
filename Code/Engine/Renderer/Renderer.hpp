@@ -1,5 +1,12 @@
 #pragma once
 
+#include <vector>
+#include <map>
+#include <string>
+
+#include <stdint.h>
+
+//------------------------------------------------------------------------------------------------
 struct Rgba8;
 struct Vertex;
 class Camera;
@@ -7,11 +14,6 @@ struct IntVec2;
 class Texture;
 class BitmapFont;
 
-#include <vector>
-#include <map>
-#include <string>
-
-#include <stdint.h>
 
 //------------------------------------------------------------------------------------------------
 enum class BlendMode

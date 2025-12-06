@@ -4,6 +4,7 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 
+//-----------------------------------------------------------------------------------------------
 struct Vertex
 {
 public:

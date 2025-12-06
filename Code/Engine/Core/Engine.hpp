@@ -7,6 +7,7 @@
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/DevConsole.hpp"
 
+//-----------------------------------------------------------------------------------------------
 class Engine;
 class Window;
 class Renderer;
@@ -15,8 +16,10 @@ class AudioSystem;
 class EventSystem;
 class DevConsole;
 
+//-----------------------------------------------------------------------------------------------
 extern Engine* g_engine;
 
+//-----------------------------------------------------------------------------------------------
 struct EngineConfig
 {
 	AudioConfig			m_audioConfig;
@@ -42,7 +45,7 @@ public:
 	InputSystem*	m_input			= nullptr;
 	AudioSystem*	m_audio			= nullptr;
 	EventSystem*	m_events		= nullptr;
-	DevConsole*		m_devConsole	= nullptr;
+	DevConsole*		m_console	= nullptr;
 
 public:
 	EngineConfig	m_config;

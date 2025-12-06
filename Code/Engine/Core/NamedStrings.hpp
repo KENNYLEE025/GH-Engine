@@ -8,7 +8,8 @@
 
 #include <map>
 
- class NamedStrings
+//-----------------------------------------------------------------------------------------------
+class NamedStrings
 {
 public:
 	void			PopulateFromXmlElementAttributes(XmlElement const& element);

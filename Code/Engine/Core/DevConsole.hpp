@@ -21,6 +21,7 @@ struct DevConsoleConfig
 	bool m_isEnabled = true;
 };
 
+//-----------------------------------------------------------------------------------------------
 struct DevConsoleLine
 {
 	std::string m_text;
@@ -55,6 +56,6 @@ protected:
 protected:
 	DevConsoleConfig m_config;
 	DevConsoleMode m_mode = DevConsoleMode::HIDDEN;
-	std::vector<DevConsoleLine> m_lines;	// TODO: SUpport a max limited number of lines
+	std::vector<DevConsoleLine> m_lines;	// TODO: Support a max limited number of lines
 	int m_frameNumber = 0;
 };
