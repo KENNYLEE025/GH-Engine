@@ -1,11 +1,9 @@
-#include "Engine/Core/HeatMaps.hpp"
+#include "Engine/Core/TileHeatMap.hpp"
 
-#include "Engine/Math/AABB2.hpp"
-#include "Engine/Core/VertexUtils.hpp"
-#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/Rgba8.hpp"
-#include "Engine/Core/ErrorWarningAssert.hpp"
-#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
@@ -40,6 +38,12 @@ void TileHeatMap::SetAllValues(float value)
 void TileHeatMap::SetHeatValue(IntVec2 tileCoords, float value)
 {
 	int tileIndex = tileCoords.x + (m_dimensions.x * tileCoords.y);
+	m_values[tileIndex] = value;
+}
+
+//-----------------------------------------------------------------------------------------------
+void TileHeatMap::SetHeatValue(int tileIndex, float value)
+{
 	m_values[tileIndex] = value;
 }
 

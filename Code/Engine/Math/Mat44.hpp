@@ -2,6 +2,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
 
+//-----------------------------------------------------------------------------------------------
 struct Mat44
 {
 	// index nicknames, [0] thru [15] float m_values[16]; // stored in "basis major" order (Ix, Iy, Iz, Iw, Jx...) - translation in [12,13,14]

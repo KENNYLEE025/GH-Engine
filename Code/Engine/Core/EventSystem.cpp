@@ -1,4 +1,5 @@
 #include "Engine/Core/EventSystem.hpp"
+
 #include "Engine/Core/Engine.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -33,7 +34,6 @@ void EventSystem::FireEvent(std::string const& eventName)
 	FireEvent(eventName, args);
 }
 
-//DO NOT MODIFY FUNCTION
 //-----------------------------------------------------------------------------------------------
 void EventSystem::FireEvent(std::string const& eventName, EventArgs& args)
 {
@@ -52,20 +52,20 @@ void EventSystem::FireEvent(std::string const& eventName, EventArgs& args)
 }
 
 //-----------------------------------------------------------------------------------------------
-void SubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction)
 {
 	if (g_engine && g_engine->m_events)
 	{
-		SubscribeEventCallbackFunction(eventName, callbackFunction);
+		SubscribeEventCallbackFunction(eventName, callBackFunction);
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-void UnSubscribeEventCallbackFunction(std::string const& eventName, void(*callbackFunction)())
+void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction)
 {
 	if (g_engine && g_engine->m_events)
-	{ 
-		UnSubscribeEventCallbackFunction(eventName, callbackFunction);
+	{
+		UnSubscribeEventCallbackFunction(eventName, callBackFunction);
 	}
 }
 
@@ -87,18 +87,22 @@ void FireEvent(std::string const& eventName, EventArgs& args)
 	}
 }
 
+// TODO The following functions are used to test Assignment 8, ensuring that the functionality of function pointers work
+//-----------------------------------------------------------------------------------------------
 bool MyPersonalSunrise([[maybe_unused]] EventArgs& args)
 {
 	printf("My personal sunrise was called\n");
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool AnotherSunriseThing([[maybe_unused]] EventArgs& args)
 {
 	printf("Another sunrise thing was called\n");
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool YetAnotherFunction([[maybe_unused]] EventArgs& args)
 {
 	printf("Yet another function was called\n");

@@ -2,6 +2,7 @@
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/XBoxController.hpp"
 
+//-----------------------------------------------------------------------------------------------
 extern unsigned char const	KEYCODE_F1;
 extern unsigned char const	KEYCODE_F2;
 extern unsigned char const	KEYCODE_F3;
@@ -22,14 +23,17 @@ extern unsigned char const	KEYCODE_LEFT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_RIGHT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_MIDDLE_MOUSE_BUTTON;
 
+//-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
 constexpr int				NUM_XBOX_CONTROLLERS = 4;
 
+//-----------------------------------------------------------------------------------------------
 struct InputConfig
 {
 	bool m_isEnabled = true;
 };
 
+//-----------------------------------------------------------------------------------------------
 class InputSystem
 {
 public:

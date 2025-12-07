@@ -33,5 +33,3 @@ public:
 	void		operator/=( const float uniformDivisor );	
 	void		operator=( Vec4 const& copyFrom );			
 };
-
-

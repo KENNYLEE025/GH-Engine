@@ -2,7 +2,6 @@
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 
-
 //-----------------------------------------------------------------------------------------------
 DevConsole::DevConsole(DevConsoleConfig	config, DevConsoleMode mode)
 	: m_config(config)

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 #include <vector>
 #include <string>

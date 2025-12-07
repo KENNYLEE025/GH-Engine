@@ -1,10 +1,11 @@
 #pragma once
+#include "Engine/Core/Vertex.hpp"
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Renderer/SpriteSheet.hpp"
-#include "Engine/Core/Vertex.hpp"
 
 #include <vector>
 
+//------------------------------------------------------------------------------------------------
 enum TextBoxMode
 {
 	SHRINK_TO_FIT,

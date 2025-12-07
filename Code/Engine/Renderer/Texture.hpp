@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Math/IntVec2.hpp"
+
 #include <string>
 
 //------------------------------------------------------------------------------------------------
@@ -14,8 +15,8 @@ private:
 	~Texture();
 
 public:
-	IntVec2				GetDimensions() const { return m_dimensions; }
-	std::string const&	GetImageFilePath() const { return m_name; }
+	IntVec2				GetDimensions() const;
+	std::string const&	GetImageFilePath() const;
 
 protected:
 	std::string			m_name;			// Can't be char const* -- store a copy, in case it was temporary

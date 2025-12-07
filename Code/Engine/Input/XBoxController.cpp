@@ -1,9 +1,11 @@
 #define WIN_32_LEAN_AND_MEAN
 #include <Windows.h>
+
 #pragma comment( lib, "xinput9_1_0" )
 #include <Xinput.h> 
-#include "Engine/Input/XBoxController.hpp"
+
 #include "Engine/Input/XBoxButtonID.hpp"
+#include "Engine/Input/XBoxController.hpp"
 
 //-----------------------------------------------------------------------------------------------
 XBoxController::XBoxController(int contollerID)
@@ -74,7 +76,6 @@ bool XBoxController::WasButtonJustReleased(XBoxButtonID buttonID) const
 //-----------------------------------------------------------------------------------------------
 void XBoxController::PollNewStatus()
 {
-
 	XINPUT_STATE xboxControllerState;
 	DWORD result = XInputGetState(m_controllerID, &xboxControllerState);
 

@@ -1,9 +1,8 @@
 #include "Engine/Math/IntVec2.hpp"
 
 #include "Engine/Core/StringUtils.hpp"
-#include <math.h>
 
-
+//-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265359f;
 
 //-----------------------------------------------------------------------------------------------
@@ -78,6 +77,7 @@ void IntVec2::RotateMinus90Degrees()
 	y = -tempX;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IntVec2::SetFromText(char const* text)
 {
 	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');

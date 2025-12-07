@@ -2,17 +2,15 @@
 
 #include "Engine/Core/NamedStrings.hpp"
 
-#include <string>
 #include <map>
+#include <string>
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
 typedef void(*EventSystemCallbackFunctionPtr)();
-
 typedef NamedStrings EventArgs;
 typedef bool (*EventCallbackFunction)(EventArgs& args); // or you may alternatively use the new C++ “using” syntax for type aliasing
 typedef std::vector<EventCallbackFunction> SubscriberList;
-
 
 //-----------------------------------------------------------------------------------------------
 struct EventConfig
@@ -41,9 +39,7 @@ public:
 
 
 public:
-	// Both of these are the same
-	//std::map<std::string, std::vector<void (*)()> > m_listOfSubscribersByEventName;
-	//std::map<std::string, std::vector<EventSystemCallbackFunctionPtr> > m_listOfSubscribersByEventName;
+	
 	std::map<std::string, SubscriberList> m_listOfSubscribersByEventName;
 
 protected:
@@ -52,9 +48,6 @@ protected:
 
 //-----------------------------------------------------------------------------------------------
 // Standalone global-namespace helper functions; these foward to "the" event system if it exists
-
-
-// TODO IMPLEMENT
 void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
 void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
 

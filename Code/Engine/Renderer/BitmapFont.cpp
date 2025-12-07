@@ -1,10 +1,10 @@
 #include "Engine/Renderer/BitmapFont.hpp"
-#include "Engine/Renderer/Texture.hpp"
-#include "Engine/Core/VertexUtils.hpp"
-#include "Engine/Core/ErrorWarningAssert.hpp"
 
-#include <vector>
+#include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Renderer/Texture.hpp"
+
 #include <string>
+#include <vector>
 
 //-----------------------------------------------------------------------------------------------
 BitmapFont::BitmapFont(char const* fontFilePathNameWithNoExtension, Texture& fontTexture)
@@ -157,11 +157,29 @@ float BitmapFont::GetTextWidth(float cellHeight, std::string const& text, float 
 	return textWidth;
 }
 
-//TODO: Add glyphUnicode functionality
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect(int glyphUnicode) const
 {
-	int glpyh = glyphUnicode;
-	glpyh;
-	return m_fontDefaultAspect;
+	int spriteIndex = glyphUnicode; int numSprites = m_fontGlyphsSpriteSheet.GetNumSprites();
+	if (spriteIndex < 0 || spriteIndex >= numSprites)
+	{
+		return m_fontDefaultAspect;
+	}
+
+	AABB2 fontUVs = m_fontGlyphsSpriteSheet.GetUVsForSprite(spriteIndex);
+	IntVec2 textureDimensions = m_fontGlyphsSpriteSheet.GetTexture().GetDimensions();
+	if (textureDimensions.x <= 0 || textureDimensions.y <= 0)
+	{
+		return m_fontDefaultAspect;
+	}
+
+	Vec2 uvSize = fontUVs.GetDimensions();
+	float pixelWidth = uvSize.x * static_cast<float>(textureDimensions.x);
+	float pixelHeight = uvSize.y * static_cast<float>(textureDimensions.y);
+	if (pixelHeight <= 0.f)
+	{
+		return m_fontDefaultAspect;
+	}
+
+	return pixelWidth / pixelHeight;
 }

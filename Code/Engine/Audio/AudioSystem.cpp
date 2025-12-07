@@ -1,5 +1,9 @@
 #include "Engine/Audio/AudioSystem.hpp"
+
+// This is the only exception where we break the Engine-Game rule
+// Note: All games (including prototypes) must require EngineBuildPreferences.hpp
 #include "Game/EngineBuildPreferences.hpp"
+
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
 

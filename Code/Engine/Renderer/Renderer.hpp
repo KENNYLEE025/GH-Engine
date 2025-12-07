@@ -1,10 +1,8 @@
 #pragma once
 
-#include <vector>
 #include <map>
 #include <string>
-
-#include <stdint.h>
+#include <vector>
 
 //------------------------------------------------------------------------------------------------
 struct Rgba8;
@@ -13,7 +11,6 @@ class Camera;
 struct IntVec2;
 class Texture;
 class BitmapFont;
-
 
 //------------------------------------------------------------------------------------------------
 enum class BlendMode
@@ -67,4 +64,3 @@ private:
 public:
 	RendererConfig m_config;
 };
-

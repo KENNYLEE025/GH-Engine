@@ -1,10 +1,9 @@
 #include "Engine/Core/VertexUtils.hpp"
 
-#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Core/ErrorWarningAssert.hpp"
-#include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/OBB2.hpp"
 
 //-------------------------------------------------------------------------
 void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY)

@@ -1,11 +1,15 @@
 #pragma once
+
 #include "Engine/Math/Vec2.hpp"
+
+//-----------------------------------------------------------------------------------------------
 struct Vec2;
 struct Vec3;
 struct IntVec2;
 struct AABB2;
 struct OBB2;
 
+//-----------------------------------------------------------------------------------------------
 struct RaycastResult2D
 {
 	bool m_didImpact = false;
@@ -14,6 +18,7 @@ struct RaycastResult2D
 	Vec2 m_impactNormal;
 };
 
+//-----------------------------------------------------------------------------------------------
 // Clamp and Linear Interpolation (Lerp) Utilities
 float	GetClamped(float value, float minValue, float maxValue);
 float	GetClampedZeroToOne(float value);
@@ -23,10 +28,12 @@ float	RangeMap(float value, float inStart, float inEnd, float outStart, float ou
 float	RangeMapClamped(float value, float inStart, float inEnd, float outStart, float outEnd);
 int		RoundDownToInt(float value);
 
+//-----------------------------------------------------------------------------------------------
 // Dot and Cross Product Utilities
 float	DotProduct2D(Vec2 const& a, Vec2 const& b);
 float	CrossProduct2D(Vec2 const& a, Vec2 const& b);
 
+//-----------------------------------------------------------------------------------------------
 // Angle Utilities
 float	ConvertDegreesToRadians(float degrees);
 float	ConvertRadiansToDegrees(float radians);
@@ -37,6 +44,7 @@ float	GetShortestAngularDispDegrees(float startDegrees, float endDegrees);
 float	GetTurnedTowardDegrees(float currentDegrees, float goaldegrees, float maxDeltaDegrees);
 float	GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b);
 
+//-----------------------------------------------------------------------------------------------
 // Basic 2D and 3D utilities
 float	GetDistance2D(Vec2 const& positionA, Vec2 const& positionB);
 float	GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB);
@@ -46,14 +54,17 @@ float	GetDistanceSquared3D(Vec3 const& positionA, Vec3 const& positionB);
 float	GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB);
 int		GetTaxicabDistance2D(IntVec2 const& pointA, IntVec2 const& pointB);
 
+//-----------------------------------------------------------------------------------------------
 // Projection Utilities
 float	GetProjectedLength2D(Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto);
 Vec2	GetProjectedVector2D(Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto);
 
+//-----------------------------------------------------------------------------------------------
 // Shape Overlap
 bool	DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB);
 bool	DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
 
+//-----------------------------------------------------------------------------------------------
 // Is Point Inside Shape
 bool	IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRadius);
 bool	IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, float sectorFwdDegrees, float sectorApertureDegrees, float sectorRadius);
@@ -65,6 +76,7 @@ bool	IsPointInsideTriangle2D(Vec2 point, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
 bool	IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end);
 bool	IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine);
 
+//-----------------------------------------------------------------------------------------------
 // Get Nearest Point on Shape
 Vec2	GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius);
 Vec2	GetNearestPointOnAABB2D(Vec2 referencePos, AABB2 const& alignedBox);
@@ -74,20 +86,24 @@ Vec2	GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end);
 Vec2	GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd, float radius);
 Vec2	GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
 
+//-----------------------------------------------------------------------------------------------
 // Push out of Shape
 bool	PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint);
 bool	PushDiscOutOfFixedDisc2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius);
 bool	PushDiscsOutOfEachOther2D(Vec2& aCenter, float aRadius, Vec2& bCenter, float bRadius);
 bool	PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox);
 
+//-----------------------------------------------------------------------------------------------
 // Transformation Utilities
 void	TransformPosition2D(Vec2& position, float uniformScale, float rotationDegrees, Vec2 const& translation);
 void	TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDegreesAboutZ, Vec2 const& translationXY);
 void	TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 
+//-----------------------------------------------------------------------------------------------
 // Raycast Utilities
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
 
+//-----------------------------------------------------------------------------------------------
 float NormalizeByte(unsigned char value);
 unsigned char DenormalizeByte(float value);

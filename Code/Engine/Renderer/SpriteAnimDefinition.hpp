@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Renderer/SpriteSheet.hpp"
+
 //------------------------------------------------------------------------------------------------
 enum class SpriteAnimPlaybackType
 {

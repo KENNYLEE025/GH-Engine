@@ -2,12 +2,13 @@
 
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
-#include "Engine/Math/OBB2.hpp"
 
 #include <cmath>
 
+//-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
 
 //-----------------------------------------------------------------------------------------------
@@ -370,7 +371,6 @@ Vec2 GetNearestPointOnInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 a
 	return nearestPoint;
 }
 
-//TODO: Verify
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
@@ -555,7 +555,6 @@ bool PushDiscsOutOfEachOther2D(Vec2& aCenter, float aRadius, Vec2& bCenter, floa
 	return true;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox)
 {
@@ -628,7 +627,6 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
 }
 
-//TODO - Comment
 //-----------------------------------------------------------------------------------------------
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius)
 {
@@ -669,7 +667,8 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 	{
 		return result;
 	}
-
+	
+	// Test VI -- If the ray's impact distance is greater than the length or less than zero
 	float adjustmentDistance = sqrt((discRadius * discRadius) - (startToCenterJ * startToCenterJ));
 	float impactDistance = startToCenterI - adjustmentDistance;
 	
@@ -683,8 +682,7 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 		return result;
 	}
 
-	
-
+	// Test VII -- Raycast success
 	result.m_didImpact = true;
 	result.m_impactDist = impactDistance;
 	result.m_impactPos = rayStart + (rayForwardNormal * result.m_impactDist);

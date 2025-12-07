@@ -1,8 +1,11 @@
 #include "Engine/Math/Vec2.hpp"
-#include "Engine/Math/MathUtils.hpp"
+
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
+
 #include <cmath>
 
+//-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
 
 //-----------------------------------------------------------------------------------------------
@@ -290,7 +293,10 @@ void Vec2::SetLength(float newLength)
 {
 	float currentLength = GetLength();
 	if (currentLength == 0.f)
+	{
 		return;
+	}
+
 	float scale = newLength / currentLength;
 	x *= scale;
 	y *= scale;
@@ -313,7 +319,10 @@ void Vec2::Normalize()
 {
 	float length = GetLength();
 	if (length == 0.f)
+	{
 		return;
+	}
+
 	x /= length;
 	y /= length;
 }
@@ -323,7 +332,10 @@ float Vec2::NormalizeAndGetPreviousLength()
 {
 	float length = GetLength();
 	if (length == 0.f)
+	{
 		return 0.f;
+	}
+
 	x /= length;
 	y /= length;
 	return length;

@@ -1,8 +1,8 @@
 #include "Engine/Core/XmlUtils.hpp"
 
-#include "Engine/Math/Vec2.hpp"
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Vec2.hpp"
 
 //-----------------------------------------------------------------------------------------------
 int ParseXmlAttribute(XmlElement const& element, char const* attributeName, int defaultValue)
@@ -23,6 +23,7 @@ char ParseXmlAttribute(XmlElement const& element, char const* attributeName, cha
 	{
 		return defaultValue;
 	}
+
 	return attributeValue[0];
 }
 
@@ -34,6 +35,7 @@ bool ParseXmlAttribute(XmlElement const& element, char const* attributeName, boo
 	{
 		return defaultValue;
 	}
+
 	std::string value = attributeValue;
 	if (value == "T" || value == "t" || value == "true" || value == "True")
 	{
@@ -133,6 +135,7 @@ Strings ParseXmlAttribute(XmlElement const& element, char const* attributeName, 
 	{
 		return defaultValues;
 	}
+
 	Strings result = SplitStringOnDelimiter(attributeValue, delimiter);
 	return result;
 }

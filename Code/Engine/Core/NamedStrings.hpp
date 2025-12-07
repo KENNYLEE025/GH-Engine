@@ -1,10 +1,9 @@
 #pragma once
 
-#include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/Rgba8.hpp"
-#include "Engine/Math/Vec2.hpp"
-#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Core/XmlUtils.hpp"
+#include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Vec2.hpp"
 
 #include <map>
 

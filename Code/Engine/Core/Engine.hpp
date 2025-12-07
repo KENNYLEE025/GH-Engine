@@ -1,11 +1,11 @@
 #pragma once
 
 #include "Engine/Audio/AudioSystem.hpp"
+#include "Engine/Core/DevConsole.hpp"
+#include "Engine/Core/EventSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Window/Window.hpp"
-#include "Engine/Core/EventSystem.hpp"
-#include "Engine/Core/DevConsole.hpp"
 
 //-----------------------------------------------------------------------------------------------
 class Engine;
@@ -30,6 +30,7 @@ struct EngineConfig
 	WindowConfig		m_windowConfig;
 };
 
+//-----------------------------------------------------------------------------------------------
 class Engine
 {
 public:

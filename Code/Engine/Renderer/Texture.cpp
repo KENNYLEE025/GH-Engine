@@ -11,3 +11,15 @@ Texture::~Texture()
 {
 
 }
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 Texture::GetDimensions() const
+{ 
+	return m_dimensions; 
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string const& Texture::GetImageFilePath() const
+{ 
+	return m_name; 
+}

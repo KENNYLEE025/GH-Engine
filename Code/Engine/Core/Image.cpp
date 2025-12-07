@@ -1,4 +1,5 @@
 #include "Engine/Core/Image.hpp"
+
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
 

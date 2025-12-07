@@ -1,8 +1,9 @@
 #pragma once
 #include "Engine/Input/AnalogJoystick.hpp"
-#include "Engine/Input/XBoxButtonID.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
+#include "Engine/Input/XBoxButtonID.hpp"
 
+//-----------------------------------------------------------------------------------------------
 class XBoxController
 {
 	friend class InputSystem;
@@ -25,7 +26,6 @@ public:
 	bool					WasButtonJustPressed(XBoxButtonID buttonID) const;
 	bool					WasButtonJustReleased(XBoxButtonID buttonID) const;
 	
-
 private:	// Typically accessed directly by InputSystem only
 	void					PollNewStatus();
 	void					Reset();

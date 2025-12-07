@@ -46,10 +46,11 @@ void Window::EndFrame()
 }
 
 //-----------------------------------------------------------------------------------------------
-// Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
-// This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
 LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessageCode, WPARAM wParam, LPARAM lParam)
 {
+	// Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
+	// This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
+
 	switch (wmMessageCode)
 	{
 		// App close requested via "X" button, or right-click "Close Window" on task bar, or "Close" from system menu, or Alt-F4

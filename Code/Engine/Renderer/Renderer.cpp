@@ -1,14 +1,13 @@
 #pragma comment(lib, "opengl32.lib")
-#include "Engine/Renderer/Renderer.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Renderer/Camera.hpp"
-#include "Engine/Core/Engine.hpp"
-#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Core/StringUtils.hpp"
-
-#include "Engine/Renderer/Texture.hpp"
+#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
+#include "Engine/Renderer/Camera.hpp"
+#include "Engine/Renderer/Renderer.hpp"
+#include "Engine/Renderer/Texture.hpp"
 
 #include "ThirdParty/stb/stb_image.h"
 
@@ -24,13 +23,11 @@ HGLRC g_openGLRenderingContext = nullptr;
 Renderer::Renderer(RendererConfig const& config)
 	:m_config(config)
 {
-	
 }
 
 //-----------------------------------------------------------------------------------------------
 Renderer::~Renderer()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -206,7 +203,6 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 	return nullptr;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 {
@@ -221,8 +217,6 @@ Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 	Texture* newTexture = CreateTextureFromFile(imageFilePath);
 	return newTexture;
 }
-
-
 
 //-----------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExtension)
