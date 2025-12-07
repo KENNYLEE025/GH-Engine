@@ -30,12 +30,23 @@ Mat44::Mat44(Vec2 const& iBasis2D, Vec2 const& jBasis2D, Vec2 const& translation
 {
 	m_values[Ix] = iBasis2D.x;
 	m_values[Iy] = iBasis2D.y;
+	m_values[Iz] = 0.f;
+	m_values[Iw] = 0.f;
 
 	m_values[Jx] = jBasis2D.x;
 	m_values[Jy] = jBasis2D.y;
+	m_values[Jz] = 0.f;
+	m_values[Jw] = 0.f;
+
+	m_values[Kx] = 0.f;
+	m_values[Ky] = 0.f;
+	m_values[Kz] = 1.f;
+	m_values[Kw] = 0.f;
 
 	m_values[Tx] = translation2D.x;
 	m_values[Ty] = translation2D.y;
+	m_values[Tz] = 0.f;
+	m_values[Tw] = 1.f;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -44,18 +55,23 @@ Mat44::Mat44(Vec3 const& iBasis3D, Vec3 const& jBasis3D, Vec3 const& kBasis3D, V
 	m_values[Ix] = iBasis3D.x;
 	m_values[Iy] = iBasis3D.y;
 	m_values[Iz] = iBasis3D.z;
+	m_values[Iw] = 0.f;
+
 
 	m_values[Jx] = jBasis3D.x;
 	m_values[Jy] = jBasis3D.y;
 	m_values[Jz] = jBasis3D.z;
+	m_values[Jw] = 0.f;
 
 	m_values[Kx] = kBasis3D.x;
 	m_values[Ky] = kBasis3D.y;
 	m_values[Kz] = kBasis3D.z;
+	m_values[Kw] = 0.f;
 
 	m_values[Tx] = translation3D.x;
 	m_values[Ty] = translation3D.y;
 	m_values[Tz] = translation3D.z;
+	m_values[Tw] = 1.f;
 }
 
 //-----------------------------------------------------------------------------------------------
