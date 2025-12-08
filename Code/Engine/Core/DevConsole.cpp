@@ -125,16 +125,31 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 	float lineHeight = 20.f;
 	float boxOffset = 10.f;
 	float xBounds = bounds.m_mins.x + boxOffset;
-	float yBounds = bounds.m_maxs.y - boxOffset;
+	float yBounds = bounds.m_mins.y + boxOffset;
+	Vec2 left = Vec2(0.f, 0.f);
 	
 	std::vector<Vertex> textVerts;
-	for (int lineCount = (int)m_lines.size() - 1; lineCount >= 0; lineCount--)
+
+	for (int lineCount = 0; lineCount < (int)m_lines.size(); lineCount++)
 	{
 		DevConsoleLine const& currentLine = m_lines[m_lines.size() - 1 - lineCount];
-		font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds), lineHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
+
+		float maxWidth = bounds.m_maxs.x - boxOffset;
+		float textWidth = font.GetTextWidth(lineHeight, currentLine.m_text, fontAspect);
+
+		float scale = 1.f;
+		if (textWidth > maxWidth)
+		{
+			scale = maxWidth / textWidth;
+		}
+
+		float modifiedCellHeight = lineHeight * scale;
+
+		font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds), modifiedCellHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
+		//font.AddVertsForTextInBox2D(textVerts, currentLine.m_text, bounds, lineHeight, currentLine.m_textColor, fontAspect, left, SHRINK_TO_FIT);
 
 		// Limit to rendering set amount of lines (no overflow for now)
-		yBounds -= lineHeight;
+		yBounds += lineHeight;
 		if (yBounds < bounds.m_mins.y)
 		{
 			break;
