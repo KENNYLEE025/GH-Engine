@@ -126,8 +126,7 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 	float boxOffset = 10.f;
 	float xBounds = bounds.m_mins.x + boxOffset;
 	float yBounds = bounds.m_mins.y + boxOffset;
-	Vec2 left = Vec2(0.f, 0.f);
-	
+
 	std::vector<Vertex> textVerts;
 
 	for (int lineCount = 0; lineCount < (int)m_lines.size(); lineCount++)
@@ -144,8 +143,9 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 		}
 
 		float modifiedCellHeight = lineHeight * scale;
+		float verticalOffset = (lineHeight - modifiedCellHeight) * 0.5f;
 
-		font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds), modifiedCellHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
+		font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds + verticalOffset), modifiedCellHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
 		//font.AddVertsForTextInBox2D(textVerts, currentLine.m_text, bounds, lineHeight, currentLine.m_textColor, fontAspect, left, SHRINK_TO_FIT);
 
 		// Limit to rendering set amount of lines (no overflow for now)
@@ -168,4 +168,3 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 		g_engine->m_renderer->DrawVertexArray((int)textVerts.size(), textVerts.data());
 	}
 }
-

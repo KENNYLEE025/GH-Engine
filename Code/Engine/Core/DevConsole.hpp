@@ -44,6 +44,7 @@ public:
 	void			Execute(std::string const& consoleCommandText);
 	void			AddLine(std::string const& text, Rgba8 const& color);
 	void			Render(AABB2 const& bounds) const;
+	void			Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f) const;
 
 	void			SetMode(DevConsoleMode mode);
 	DevConsoleMode	GetMode() const;
@@ -53,9 +54,6 @@ public:
 	static const Rgba8 COLOR_WARNING;
 	static const Rgba8 COLOR_INFO_MAJOR;
 	static const Rgba8 COLOR_INFO_MINOR;
-
-protected:
-	void Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f) const;
 
 protected:
 	DevConsoleConfig			m_config;
