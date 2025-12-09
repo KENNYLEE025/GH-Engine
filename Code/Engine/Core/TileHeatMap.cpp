@@ -94,31 +94,85 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 	}
 }
 
-//TODO
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords)
 {
-	SetHeatValue(startCoords, 0.f);
-	IntVec2 west(-1, 0);
-	IntVec2 east(1, 0);
-	IntVec2 north(0, 1);
-	IntVec2 south(0, -1);
+	// First set all values to max value
 	float maxCost = 9999.f;
 	
 	int solidMapXLength = solidMap.m_dimensions.x;
 	int solidMapYLength = solidMap.m_dimensions.y;
-	for (float heatValue = 0.f; heatValue < maxCost; heatValue += 1.f)
+	int totalTiles = solidMapXLength * solidMapYLength;
+
+	for (int i = 0; i < totalTiles; ++i)
 	{
-		//bool isNumberMarked = false;
-		int tileDimensions = solidMapXLength * solidMapYLength;
-		for (int tileIndex = 0; tileIndex < tileDimensions; tileIndex++)
+		m_values[i] = maxCost;
+	}
+
+	// Start index validation
+	int startIndex = startCoords.x + (m_dimensions.x * startCoords.y);
+	if (startIndex < 0 || startIndex >= totalTiles)
+	{
+		return;
+	}
+
+	m_values[startIndex] = 0.f;
+
+	IntVec2 cardinalDirection[4] = { IntVec2(-1, 0), IntVec2(1, 0), IntVec2(0, 1), IntVec2(0, -1) };
+
+	for (float currentHeat = 1.f; currentHeat < maxCost; currentHeat += 1.f)
+	{
+		bool isHeatValueMarked = false;
+
+		for (int tileIndex = 0; tileIndex < totalTiles; ++tileIndex)
 		{
-			// Get dimensions for 
+			if (m_values[tileIndex] != (currentHeat - 1.f))
+			{
+				continue;
+			}
+
+			int tileX = tileIndex % m_dimensions.x;
+			int tileY = tileIndex / m_dimensions.x;
+			IntVec2 currentPos = IntVec2(tileX, tileY);
+
+			for (int direction = 0; direction < 4; direction++)
+			{
+				IntVec2 adjacentCoords = currentPos + cardinalDirection[direction];
+
+				if (!IsTileInBounds(adjacentCoords))
+				{
+					continue;
+				}
+
+				int nbIndex = adjacentCoords.x + (m_dimensions.x * adjacentCoords.y);
+				if (nbIndex < 0 || nbIndex >= totalTiles)
+				{
+					continue;
+				}
+
+				if (solidMap.m_values[nbIndex] != 0.f)
+				{
+					continue;
+				}
+
+				if (m_values[nbIndex] > currentHeat)
+				{
+					m_values[nbIndex] = currentHeat;
+					isHeatValueMarked = true;
+				}
+			}
+		}
+
+		
+		if (!isHeatValueMarked)
+		{
+			break;
 		}
 	}
 }
 
-//RaycastResult2D TileHeatMap::Raycast(Vec2 startPos, Vec2 forwardNormal, float maxLength, TileHeatMap const& heatMap)
-//{
-//	return RaycastResult2D();
-//}
+//-----------------------------------------------------------------------------------------------
+bool TileHeatMap::IsTileInBounds(IntVec2 coords)
+{
+	return (coords.x < 0 || coords.x >= coords.x || coords.y < 0 || coords.y >= coords.y);
+}
