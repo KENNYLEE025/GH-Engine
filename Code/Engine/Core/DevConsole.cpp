@@ -1,4 +1,5 @@
 #include "Engine/Core/DevConsole.hpp"
+
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 
@@ -12,31 +13,26 @@ DevConsole::DevConsole(DevConsoleConfig	config, DevConsoleMode mode)
 //-----------------------------------------------------------------------------------------------
 DevConsole::~DevConsole()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Startup()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Shutdown()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::BeginFrame()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::EndFrame()
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -146,7 +142,6 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 		float verticalOffset = (lineHeight - modifiedCellHeight) * 0.5f;
 
 		font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds + verticalOffset), modifiedCellHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
-		//font.AddVertsForTextInBox2D(textVerts, currentLine.m_text, bounds, lineHeight, currentLine.m_textColor, fontAspect, left, SHRINK_TO_FIT);
 
 		// Limit to rendering set amount of lines (no overflow for now)
 		yBounds += lineHeight;
