@@ -1,8 +1,10 @@
 #pragma once
 
-#include <string>
 #include "Engine/Math/Vec2.hpp"
 
+#include <string>
+
+//-----------------------------------------------------------------------------------------------
 struct WindowConfig
 {
 	bool m_isEnabled = true;
@@ -11,6 +13,7 @@ struct WindowConfig
 
 };
 
+//-----------------------------------------------------------------------------------------------
 class Window
 {
 public:
@@ -27,7 +30,6 @@ public:
 private:
 	void CreateOSWindow();
 	void RunMessagePump();
-
 	
 public:
 	WindowConfig m_config;
