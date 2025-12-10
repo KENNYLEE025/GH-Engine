@@ -23,6 +23,7 @@ unsigned char const KEYCODE_RIGHTARROW			= VK_RIGHT;
 unsigned char const KEYCODE_LEFT_MOUSE_BUTTON	= VK_LBUTTON;
 unsigned char const KEYCODE_RIGHT_MOUSE_BUTTON	= VK_RBUTTON;
 unsigned char const KEYCODE_MIDDLE_MOUSE_BUTTON = VK_MBUTTON;
+unsigned char const KEYCODE_TILDE				= VK_OEM_3;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)

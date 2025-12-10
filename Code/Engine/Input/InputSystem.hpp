@@ -22,6 +22,7 @@ extern unsigned char const	KEYCODE_RIGHTARROW;
 extern unsigned char const	KEYCODE_LEFT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_RIGHT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_MIDDLE_MOUSE_BUTTON;
+extern unsigned char const	KEYCODE_TILDE;
 
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
