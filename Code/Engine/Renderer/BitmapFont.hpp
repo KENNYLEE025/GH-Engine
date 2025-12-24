@@ -9,7 +9,8 @@
 enum TextBoxMode
 {
 	SHRINK_TO_FIT,
-	OVERRUN
+	OVERRUN,
+	NUM_TEXTBOX_MODES
 };
 
 //------------------------------------------------------------------------------------------------
