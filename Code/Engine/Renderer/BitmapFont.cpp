@@ -1,6 +1,7 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/Texture.hpp"
 
 #include <string>
@@ -102,6 +103,8 @@ void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string 
 		{
 			textBoxScale = scaleX;
 		}
+
+		textBoxScale = GetClampedZeroToOne(textBoxScale);
 	}
 	else    // Overrun
 	{
