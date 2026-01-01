@@ -100,17 +100,15 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 	// First set all values to max value
 	float maxCost = 9999.f;
 	
-	int solidMapXLength = solidMap.m_dimensions.x;
-	int solidMapYLength = solidMap.m_dimensions.y;
-	int totalTiles = solidMapXLength * solidMapYLength;
+	int totalTiles = m_dimensions.x * m_dimensions.y;
 
-	for (int i = 0; i < totalTiles; ++i)
+	for (int i = 0; i < totalTiles; i++)
 	{
 		m_values[i] = maxCost;
 	}
 
 	// Start index validation
-	int startIndex = startCoords.x + (m_dimensions.x * startCoords.y);
+	int startIndex = GetIndexFromCoords(startCoords);
 	if (startIndex < 0 || startIndex >= totalTiles)
 	{
 		return;
@@ -162,7 +160,6 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 				}
 			}
 		}
-
 		
 		if (!isHeatValueMarked)
 		{
@@ -172,7 +169,57 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 }
 
 //-----------------------------------------------------------------------------------------------
+void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
+{
+	// --- Initialize dimensions + set all values to zero --- 
+	float const maxCost = 9999.f;
+	int totalTiles = m_dimensions.x * m_dimensions.y;
+
+	for (int i = 0; i < totalTiles; ++i)
+	{
+		m_values[i] = maxCost;
+	}
+
+	// --- Setup current and next start tiles --- 
+	std::vector<IntVec2> currentStartTile;
+	std::vector<IntVec2> nextStartTile;
+
+	currentStartTile.reserve(totalTiles);
+	nextStartTile.reserve(totalTiles);
+
+	// --- Populate current start tiles --- 
+	for (IntVec2 const& tilePosition : startCoords)
+	{
+		if (!IsTileInBounds(tilePosition))
+		{
+			continue;
+		}
+
+		int index = GetIndexFromCoords(tilePosition);
+		m_values[index] = 0.f;
+		currentStartTile.push_back(tilePosition);
+	}
+
+	IntVec2 cardinalDirections[4] = {IntVec2(-1, 0), IntVec2(1, 0), IntVec2(0, 1), IntVec2(0, -1)};
+
+}
+
+//-----------------------------------------------------------------------------------------------
 bool TileHeatMap::IsTileInBounds(IntVec2 coords)
 {
 	return (coords.x < 0 || coords.x >= coords.x || coords.y < 0 || coords.y >= coords.y);
+}
+
+//-----------------------------------------------------------------------------------------------
+int TileHeatMap::GetIndexFromCoords(IntVec2 tileIndex)
+{
+	return tileIndex.x + tileIndex.y * m_dimensions.x;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 TileHeatMap::GetCoordsFromIndex(int index)
+{
+	int x = index % m_dimensions.x;
+	int y = index / m_dimensions.x;
+	return IntVec2(x, y);
 }
