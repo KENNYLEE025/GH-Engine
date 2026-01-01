@@ -169,7 +169,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 }
 
 //-----------------------------------------------------------------------------------------------
-void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
+void TileHeatMap::PopulateDistanceField([[maybe_unused]] TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
 {
 	// --- Initialize dimensions + set all values to zero --- 
 	float const maxCost = 9999.f;
