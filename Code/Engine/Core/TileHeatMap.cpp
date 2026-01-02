@@ -242,12 +242,12 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector
 
 		currentProcessingTile.swap(nextProcessingTile);
 		currentCost += 1.f;
-		m_maxNonSolidValue = currentCost;
+		m_maxNonSolidValue = (int)currentCost;
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-float TileHeatMap::GetHeatMapMaxNonSolidValue() const
+int TileHeatMap::GetHeatMapMaxNonSolidValue() const
 {
 	return m_maxNonSolidValue;
 }

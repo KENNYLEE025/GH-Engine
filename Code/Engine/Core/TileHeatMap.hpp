@@ -24,7 +24,7 @@ public:
 
 	int			GetIndexFromCoords(IntVec2 tileIndex);
 	IntVec2		GetCoordsFromIndex(int index);
-	float		GetHeatMapMaxNonSolidValue() const;
+	int			GetHeatMapMaxNonSolidValue() const;
 	
 	void		PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords);
 	void		PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords);
@@ -34,5 +34,5 @@ public:
 protected:
 	IntVec2				m_dimensions		= IntVec2::ZERO;
 	float*				m_values			= nullptr;
-	float				m_maxNonSolidValue	= 0.f;
+	int					m_maxNonSolidValue	= 0;
 };
