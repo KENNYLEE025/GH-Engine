@@ -4,6 +4,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 //-----------------------------------------------------------------------------------------------
 TileHeatMap::TileHeatMap(IntVec2 const& dimensions)
@@ -169,7 +170,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 }
 
 //-----------------------------------------------------------------------------------------------
-void TileHeatMap::PopulateDistanceField([[maybe_unused]] TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
+void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
 {
 	// --- Initialize dimensions + set all values to zero --- 
 	float const maxCost = 9999.f;
@@ -181,11 +182,11 @@ void TileHeatMap::PopulateDistanceField([[maybe_unused]] TileHeatMap const& soli
 	}
 
 	// --- Setup current and next start tiles --- 
-	std::vector<IntVec2> currentStartTile;
-	std::vector<IntVec2> nextStartTile;
+	std::vector<IntVec2> currentProcessingTile;
+	std::vector<IntVec2> nextProcessingTile;
 
-	currentStartTile.reserve(totalTiles);
-	nextStartTile.reserve(totalTiles);
+	currentProcessingTile.reserve(totalTiles);
+	nextProcessingTile.reserve(totalTiles);
 
 	// --- Populate current start tiles --- 
 	for (IntVec2 const& tilePosition : startCoords)
@@ -197,11 +198,58 @@ void TileHeatMap::PopulateDistanceField([[maybe_unused]] TileHeatMap const& soli
 
 		int index = GetIndexFromCoords(tilePosition);
 		m_values[index] = 0.f;
-		currentStartTile.push_back(tilePosition);
+		currentProcessingTile.push_back(tilePosition);
 	}
 
+	// --- Setup direction and cost for tile processing
 	IntVec2 cardinalDirections[4] = {IntVec2(-1, 0), IntVec2(1, 0), IntVec2(0, 1), IntVec2(0, -1)};
+	float currentCost = 0.f;
 
+	// --- Process adjacent tiles ---
+	while (!currentProcessingTile.empty())
+	{
+		nextProcessingTile.clear();
+		for (IntVec2 const& currentTileToProcess : currentProcessingTile)
+		{
+			for (IntVec2 direction : cardinalDirections)
+			{
+				// Case I : Check for out of bounds
+				IntVec2 adjacentTile = currentTileToProcess + direction;
+				if (!IsTileInBounds(adjacentTile))
+				{
+					continue;
+				}
+
+				// Case II : Check for solid tiles
+				int nextIndex = GetIndexFromCoords(adjacentTile);
+				if (solidMap.m_values[nextIndex] != 0.f)
+				{
+					continue;
+				}
+
+				// Case III : Check if the adjacent tile's value is less than the new cost
+				float newCost = currentCost + 1.f;
+				if (m_values[nextIndex] <= newCost)
+				{
+					continue;
+				}
+
+				// If all cases above do not apply, process tile
+				m_values[nextIndex] = newCost;
+				nextProcessingTile.push_back(adjacentTile);
+			}
+		}
+
+		currentProcessingTile.swap(nextProcessingTile);
+		currentCost += 1.f;
+		m_maxNonSolidValue = currentCost;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+float TileHeatMap::GetHeatMapMaxNonSolidValue() const
+{
+	return m_maxNonSolidValue;
 }
 
 //-----------------------------------------------------------------------------------------------

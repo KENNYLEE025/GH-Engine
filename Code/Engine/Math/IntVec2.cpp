@@ -98,19 +98,19 @@ void IntVec2::operator+=(const IntVec2 vecToAdd)
 }
 
 //-----------------------------------------------------------------------------------------------
-IntVec2 IntVec2::operator+(const IntVec2& intVecToAdd)
+IntVec2 IntVec2::operator+(const IntVec2& intVecToAdd) const
 {
 	return IntVec2(x + intVecToAdd.x, y + intVecToAdd.y);
 }
 
 //-----------------------------------------------------------------------------------------------
-IntVec2 IntVec2::operator-(const IntVec2& intVecToSubtract)
+IntVec2 IntVec2::operator-(const IntVec2& intVecToSubtract) const
 {
 	return IntVec2(x - intVecToSubtract.x, y - intVecToSubtract.y);
 }
 
 //-----------------------------------------------------------------------------------------------
-IntVec2 IntVec2::operator*(const IntVec2& intVecToSubtract)
+IntVec2 IntVec2::operator*(const IntVec2& intVecToSubtract) const
 {
 	return IntVec2(x * intVecToSubtract.x, y * intVecToSubtract.y);
 }

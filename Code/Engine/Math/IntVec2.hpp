@@ -28,9 +28,9 @@ public:
 	void	operator+=(const IntVec2 vecToAdd);
 	void	operator=(const IntVec2& copyFrom);
 
-	IntVec2 operator+(const IntVec2& intVecToAdd);
-	IntVec2 operator-(const IntVec2& intVecToSubtract);
-	IntVec2 operator*(const IntVec2& intVecToMultiply);
+	IntVec2 operator+(const IntVec2& intVecToAdd) const;
+	IntVec2 operator-(const IntVec2& intVecToSubtract) const;
+	IntVec2 operator*(const IntVec2& intVecToMultiply) const;
 
 	bool operator==(IntVec2 const& compare) const;
 	bool operator!=(IntVec2 const& compare) const;

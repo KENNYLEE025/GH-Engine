@@ -24,6 +24,7 @@ public:
 
 	int			GetIndexFromCoords(IntVec2 tileIndex);
 	IntVec2		GetCoordsFromIndex(int index);
+	float		GetHeatMapMaxNonSolidValue() const;
 	
 	void		PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords);
 	void		PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords);
@@ -31,6 +32,7 @@ public:
 	void		AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange = FloatRange(0.f, 1.f), Rgba8 lowColor = Rgba8(0, 0, 0, 100), Rgba8 highColor = Rgba8(255, 255, 255, 100), float specialValue = 999999.f, Rgba8 specialColor = Rgba8(255, 0, 255));
 
 protected:
-	IntVec2				m_dimensions = IntVec2::ZERO;
-	float*				m_values = nullptr;
+	IntVec2				m_dimensions		= IntVec2::ZERO;
+	float*				m_values			= nullptr;
+	float				m_maxNonSolidValue	= 0.f;
 };
