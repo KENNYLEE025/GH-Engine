@@ -97,15 +97,12 @@ void TileHeatMap::AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBo
 
 //-----------------------------------------------------------------------------------------------
 void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords)
-{
-	// First set all values to max value
-	float maxCost = 9999.f;
-	
+{	
 	int totalTiles = m_dimensions.x * m_dimensions.y;
 
 	for (int i = 0; i < totalTiles; i++)
 	{
-		m_values[i] = maxCost;
+		m_values[i] = SOLID_TILE;
 	}
 
 	// Start index validation
@@ -119,7 +116,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 
 	IntVec2 cardinalDirection[4] = { IntVec2(-1, 0), IntVec2(1, 0), IntVec2(0, 1), IntVec2(0, -1) };
 
-	for (float currentHeat = 1.f; currentHeat < maxCost; currentHeat += 1.f)
+	for (float currentHeat = 1.f; currentHeat < SOLID_TILE; currentHeat += 1.f)
 	{
 		bool isHeatValueMarked = false;
 
@@ -149,7 +146,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 					continue;
 				}
 
-				if (solidMap.m_values[nbIndex] != 0.f)
+				if (solidMap.m_values[nbIndex] == SOLID_TILE)
 				{
 					continue;
 				}
@@ -173,12 +170,11 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 con
 void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords)
 {
 	// --- Initialize dimensions + set all values to zero --- 
-	float const maxCost = 9999.f;
 	int totalTiles = m_dimensions.x * m_dimensions.y;
 
-	for (int i = 0; i < totalTiles; ++i)
+	for (int i = 0; i < totalTiles; i++)
 	{
-		m_values[i] = maxCost;
+		m_values[i] = 999.f;
 	}
 
 	// --- Setup current and next start tiles --- 
@@ -222,7 +218,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector
 
 				// Case II : Check for solid tiles
 				int nextIndex = GetIndexFromCoords(adjacentTile);
-				if (solidMap.m_values[nextIndex] != 0.f)
+				if (solidMap.m_values[nextIndex] == SOLID_TILE)
 				{
 					continue;
 				}
@@ -255,7 +251,7 @@ int TileHeatMap::GetHeatMapMaxNonSolidValue() const
 //-----------------------------------------------------------------------------------------------
 bool TileHeatMap::IsTileInBounds(IntVec2 coords)
 {
-	return (coords.x < 0 || coords.x >= coords.x || coords.y < 0 || coords.y >= coords.y);
+	return (coords.x >= 0 || coords.x < m_dimensions.x || coords.y >= 0 || coords.y < m_dimensions.y);
 }
 
 //-----------------------------------------------------------------------------------------------
