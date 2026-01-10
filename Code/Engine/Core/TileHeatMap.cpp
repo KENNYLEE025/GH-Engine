@@ -251,7 +251,7 @@ int TileHeatMap::GetHeatMapMaxNonSolidValue() const
 //-----------------------------------------------------------------------------------------------
 bool TileHeatMap::IsTileInBounds(IntVec2 coords)
 {
-	return (coords.x >= 0 || coords.x < m_dimensions.x || coords.y >= 0 || coords.y < m_dimensions.y);
+	return (coords.x >= 0 && coords.x < m_dimensions.x && coords.y >= 0 && coords.y < m_dimensions.y);
 }
 
 //-----------------------------------------------------------------------------------------------
