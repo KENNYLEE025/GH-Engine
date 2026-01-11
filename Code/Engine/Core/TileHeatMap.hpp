@@ -24,8 +24,10 @@ public:
 	IntVec2		GetDimensions() const;
 	bool		IsTileInBounds(IntVec2 coords);
 
+	// Helper functions for index to tile conversions
 	int			GetIndexFromCoords(IntVec2 tileIndex);
 	IntVec2		GetCoordsFromIndex(int index);
+
 	int			GetHeatMapMaxNonSolidValue() const;
 	
 	void		PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords);
