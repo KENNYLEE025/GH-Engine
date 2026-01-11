@@ -174,7 +174,7 @@ void TileHeatMap::PopulateDistanceField(TileHeatMap const& solidMap, std::vector
 
 	for (int i = 0; i < totalTiles; i++)
 	{
-		m_values[i] = 999.f;
+		m_values[i] = SOLID_TILE;
 	}
 
 	// --- Setup current and next start tiles --- 
