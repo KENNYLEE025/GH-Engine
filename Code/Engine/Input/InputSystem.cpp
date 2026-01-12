@@ -24,6 +24,10 @@ unsigned char const KEYCODE_LEFT_MOUSE_BUTTON	= VK_LBUTTON;
 unsigned char const KEYCODE_RIGHT_MOUSE_BUTTON	= VK_RBUTTON;
 unsigned char const KEYCODE_MIDDLE_MOUSE_BUTTON = VK_MBUTTON;
 unsigned char const KEYCODE_TILDE				= VK_OEM_3;
+unsigned char const KEYCODE_PLUS				= VK_ADD;
+unsigned char const KEYCODE_MINUS				= VK_SUBTRACT;
+unsigned char const	KEYCODE_MULTIPLY			= VK_MULTIPLY;
+unsigned char const KEYCODE_DIVIDE				= VK_DIVIDE;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
