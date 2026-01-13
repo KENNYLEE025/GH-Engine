@@ -8,7 +8,8 @@
 
 #include <vector>
 
-constexpr float SOLID_TILE = 9999.f;
+constexpr float SOLID_TILE = 999999.f;
+constexpr float MAX_NON_SOLID_TILE = 100000.f;
 
 //------------------------------------------------------------------------------------------------
 class TileHeatMap
@@ -33,7 +34,7 @@ public:
 	void		PopulateDistanceField(TileHeatMap const& solidMap, IntVec2 const& startCoords);
 	void		PopulateDistanceField(TileHeatMap const& solidMap, std::vector<IntVec2> const& startCoords);
 
-	void		AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange = FloatRange(0.f, 1.f), Rgba8 lowColor = Rgba8(0, 0, 0, 100), Rgba8 highColor = Rgba8(255, 255, 255, 100), float specialValue = 999999.f, Rgba8 specialColor = Rgba8(255, 0, 255));
+	void		AddVertsForDebugDraw(std::vector<Vertex>& verts, AABB2 totalBounds, FloatRange valueRange = FloatRange(0.f, 1.f), Rgba8 lowColor = Rgba8(0, 0, 0, 100), Rgba8 highColor = Rgba8(255, 255, 255, 100), float specialValue = SOLID_TILE, Rgba8 specialColor = Rgba8(255, 0, 255));
 
 protected:
 	IntVec2				m_dimensions		= IntVec2::ZERO;
