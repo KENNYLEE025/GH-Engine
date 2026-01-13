@@ -51,7 +51,16 @@ bool Rgba8::SetFromText(char const* text)
 		return true;
 	}
 	return false;
-}	
+}
+
+//-----------------------------------------------------------------------------------------------
+Rgba8 Rgba8::InvertColor() const
+{
+	unsigned char const invertedR = 255 - r;
+	unsigned char const invertedG = 255 - g;
+	unsigned char const invertedB = 255 - b;
+	return Rgba8(invertedR, invertedG, invertedB, a);
+}
 
 //-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);

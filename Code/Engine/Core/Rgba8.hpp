@@ -20,6 +20,8 @@ public:
 	Rgba8		Interpolate(Rgba8 start, Rgba8 end, float fractionOfEnd);
 	bool		SetFromText(char const* text);
 
+	Rgba8		InvertColor() const;
+
 public:
 	static const Rgba8 RED;
 	static const Rgba8 ORANGE;
