@@ -28,7 +28,6 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-protected:
 	void* GetHwnd() const;
 	IntVec2 GetClientDimensions() const;
 
