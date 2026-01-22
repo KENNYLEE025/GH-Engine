@@ -46,6 +46,18 @@ void Window::EndFrame()
 }
 
 //-----------------------------------------------------------------------------------------------
+void* Window::GetHwnd() const
+{
+	return m_windowHandle;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 Window::GetClientDimensions() const
+{
+	return IntVec2();
+}
+
+//-----------------------------------------------------------------------------------------------
 LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessageCode, WPARAM wParam, LPARAM lParam)
 {
 	// Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
@@ -196,6 +208,10 @@ void Window::CreateOSWindow()
 	// Calculate the outer dimensions of the physical window, including frame et. al.
 	RECT windowRect = clientRect;
 	AdjustWindowRectEx(&windowRect, windowStyleFlags, FALSE, windowStyleExFlags);
+
+
+	m_windowDimensions.x = windowRect.right - windowRect.left;
+	m_windowDimensions.y = windowRect.bottom - windowRect.top;
 
 	WCHAR windowTitle[1024];
 	MultiByteToWideChar(GetACP(), 0, m_config.m_windowTitle.c_str(), -1, windowTitle, sizeof(windowTitle) / sizeof(windowTitle[0]));

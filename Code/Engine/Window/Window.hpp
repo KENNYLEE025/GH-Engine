@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/Vec2.hpp"
 
 #include <string>
@@ -27,12 +28,19 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
+protected:
+	void* GetHwnd() const;
+	IntVec2 GetClientDimensions() const;
+
 private:
 	void CreateOSWindow();
 	void RunMessagePump();
+
+	
 	
 public:
 	WindowConfig m_config;
 	void* m_displayDeviceContext = 0;
 	void* m_windowHandle = 0;
+	IntVec2 m_windowDimensions;
 };
