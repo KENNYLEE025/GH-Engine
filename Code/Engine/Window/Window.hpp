@@ -35,8 +35,6 @@ private:
 	void CreateOSWindow();
 	void RunMessagePump();
 
-	
-	
 public:
 	WindowConfig m_config;
 	void* m_displayDeviceContext = 0;
