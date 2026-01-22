@@ -63,6 +63,20 @@ Rgba8 Rgba8::InvertColor() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Rgba8::GetAsFloats(float* colorAsFloats) const
+{
+	float const floatR = static_cast<float>(r) / 255.f;
+	float const floatG = static_cast<float>(g) / 255.f;
+	float const floatB = static_cast<float>(b) / 255.f;
+	float const floatA = static_cast<float>(a) / 255.f;
+
+	colorAsFloats[0] = floatR;
+	colorAsFloats[1] = floatG;
+	colorAsFloats[2] = floatB;
+	colorAsFloats[3] = floatA;
+}
+
+//-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
 const Rgba8 Rgba8::ORANGE	= Rgba8(255, 127, 0, 255);
 const Rgba8 Rgba8::YELLOW	= Rgba8(255, 255, 0, 255);

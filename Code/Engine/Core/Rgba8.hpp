@@ -22,6 +22,8 @@ public:
 
 	Rgba8		InvertColor() const;
 
+	void		GetAsFloats(float* colorAsFloats) const;
+
 public:
 	static const Rgba8 RED;
 	static const Rgba8 ORANGE;
