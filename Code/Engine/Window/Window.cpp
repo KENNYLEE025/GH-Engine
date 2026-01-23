@@ -54,7 +54,7 @@ void* Window::GetHwnd() const
 //-----------------------------------------------------------------------------------------------
 IntVec2 Window::GetClientDimensions() const
 {
-	return IntVec2();
+	return m_windowDimensions;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -209,9 +209,8 @@ void Window::CreateOSWindow()
 	RECT windowRect = clientRect;
 	AdjustWindowRectEx(&windowRect, windowStyleFlags, FALSE, windowStyleExFlags);
 
-
-	m_windowDimensions.x = windowRect.right - windowRect.left;
-	m_windowDimensions.y = windowRect.bottom - windowRect.top;
+	m_windowDimensions.x = clientRect.right - clientRect.left;
+	m_windowDimensions.y = clientRect.bottom - clientRect.top;
 
 	WCHAR windowTitle[1024];
 	MultiByteToWideChar(GetACP(), 0, m_config.m_windowTitle.c_str(), -1, windowTitle, sizeof(windowTitle) / sizeof(windowTitle[0]));
