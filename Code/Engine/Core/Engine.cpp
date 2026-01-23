@@ -71,9 +71,9 @@ void Engine::BeginFrame()
 void Engine::EndFrame()
 {
 	if (m_events)	m_events->EndFrame();
-	if (m_window)	m_input->EndFrame();
-	if (m_renderer) m_console->EndFrame();
-	if (m_console)	m_renderer->EndFrame();
-	if (m_input)	m_window->EndFrame();
+	if (m_input)	m_input->EndFrame();
+	if (m_console)	m_console->EndFrame();
+	if (m_renderer)	m_renderer->EndFrame();
+	if (m_window)	m_window->EndFrame();
 	if (m_audio)	m_audio->EndFrame();
 }
