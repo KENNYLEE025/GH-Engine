@@ -29,12 +29,12 @@ Engine::Engine(EngineConfig const& config)
 Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
-	m_audio->Shutdown();
-	m_input->Shutdown();
-	m_console->Shutdown();
-	m_renderer->Shutdown();
-	m_window->Shutdown();
-	m_events->Shutdown();
+	if (m_audio)	m_audio->Shutdown();
+	if (m_input)	m_input->Shutdown();
+	if (m_console)	m_console->Shutdown();
+	if (m_renderer)	m_renderer->Shutdown();
+	if (m_window)	m_window->Shutdown();
+	if (m_events)	m_events->Shutdown();
 
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
