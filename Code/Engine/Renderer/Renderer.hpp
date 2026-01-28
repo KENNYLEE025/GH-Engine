@@ -1,8 +1,20 @@
 #pragma once
 
+#include "Game/EngineBuildPreferences.hpp"
+
 #include <map>
 #include <string>
 #include <vector>
+
+struct ID3D11RasterizerState;
+struct ID3D11RenderTargetView;
+struct ID3D11Device;
+struct ID3D11DeviceContext;
+struct IDXGISwapChain;
+
+#define WIN32_LEAN_AND_MEAN
+
+#define DX_SAFE_RELEASE
 
 //------------------------------------------------------------------------------------------------
 struct Rgba8;
@@ -50,6 +62,18 @@ public:
 public:
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
 	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
+
+	ID3D11RasterizerState*	m_rastersizerState = nullptr;
+	ID3D11RenderTargetView* m_renderTargetView = nullptr;
+	ID3D11Device*			m_device = nullptr;
+	ID3D11DeviceContext*	m_deviceContext = nullptr;
+	IDXGISwapChain*			m_swapChain = nullptr;
+	
+	// TODO: DECLARE ELSEWHERE
+	// ID3D11VertexShader* m_vertexShader = nullptr;
+	// ID3D11PixelShader* m_pixelShader = nullptr;
+	// ID3D11InputLayout* m_inputLayoutForVertex = nullptr;	// We are now using Vertex* instead of Vertex_PCU*
+	// ID3D11Buffer* m_vertexBuffer = nullptr;
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
