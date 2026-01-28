@@ -27,15 +27,29 @@ VertexBuffer::~VertexBuffer()
 //-----------------------------------------------------------------------------------------------
 void VertexBuffer::Create()
 {
+	if (!m_device)
+	{
+		ERROR_AND_DIE("Device is null in Create()");
+	}
+	if (m_buffer)
+	{
+		m_buffer->Release();
+		m_buffer = nullptr;
+	}
+
+	if (m_size == 0 || m_stride == 0)
+	{
+		ERROR_AND_DIE("Size and stride is 0 upon creation");
+	}
+
 	D3D11_BUFFER_DESC bufferDesc = {};
 	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	bufferDesc.ByteWidth = m_size;
+	bufferDesc.ByteWidth = static_cast<UINT>(m_size);
 	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-	// 3.	Call ID3D11Device::CreateBuffer.
 	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &m_buffer);
-	if (!SUCCEEDED(hr))
+	if (!SUCCEEDED(hr) || !m_buffer)
 	{
 		ERROR_AND_DIE("Could not create vertex buffer.");
 	}
@@ -69,5 +83,9 @@ unsigned int VertexBuffer::GetStride()
 //-----------------------------------------------------------------------------------------------
 unsigned int VertexBuffer::GetCount()
 {
+	if (m_stride == 0)
+	{
+		ERROR_AND_DIE("Stride is equal to zero");
+	}
 	return m_size / m_stride;
 }

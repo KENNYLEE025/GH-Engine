@@ -22,10 +22,6 @@
 #include <d3dcompiler.h>
 #include <dxgi.h>
 
-//#if defined(_DEBUG)
-//#define ENGINE_DEBUG_RENDER
-//#endif
-
 #if defined(ENGINE_DEBUG_RENDER)
 #include <dxgidebug.h>
 #pragma comment(lib, "dxguid.lib")
@@ -35,7 +31,7 @@ HGLRC g_openGLRenderingContext = nullptr;
 
 #include <vector>
 
-// Add this HLSL source near top of this .cpp (move from header)
+//-----------------------------------------------------------------------------------------------
 const char* g_shaderSource = R"(
     struct vs_input_t
     {
@@ -126,26 +122,54 @@ void Renderer::Startup()
 
 	backBuffer->Release();
 
+	m_immediateVBO = CreateVertexBuffer(sizeof(Vertex), sizeof(Vertex));
 
+	D3D11_RASTERIZER_DESC rasterizerDesc = {};
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = false;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rastersizerState);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state.");
+	}
+
+	m_deviceContext->RSSetState(m_rastersizerState);
+
+
+	m_defaultShader = CreateShader("Default", g_shaderSource);
+	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
+	BindShader(m_defaultShader);
+
+	m_currentShader = m_defaultShader;
 }
 
 //-----------------------------------------------------------------------------------------------+-
 void Renderer::Shutdown()
 {
+	delete m_immediateVBO;
+	m_immediateVBO = nullptr;
+
 	// Release DirectX objects
 	if (m_renderTargetView)	m_renderTargetView->Release();
 	if (m_swapChain)		m_swapChain->Release();
 	if (m_deviceContext)	m_deviceContext->Release();
 	if (m_device)			m_device->Release();
 	if (m_rastersizerState)	m_rastersizerState->Release();
-
-
 }
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginFrame()
 {
-
+	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -203,12 +227,25 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	
 }
 
+//TODO FIX
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
-	(void)camera;
 	//glLoadIdentity();
 	//glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
+	
+	Vec2 bottomLeft = camera.GetOrthoBottomLeft();
+	Vec2 topRight = camera.GetOrthoTopRight();
+	Vec2 dimensions = topRight - bottomLeft;
+
+	D3D11_VIEWPORT viewport = {};
+	viewport.TopLeftX = 0.0f;
+	viewport.TopLeftY = 0.0f;
+	viewport.Width = (float)g_engine->m_window->GetClientDimensions().x;
+	viewport.Height = (float)g_engine->m_window->GetClientDimensions().y;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	m_deviceContext->RSSetViewports(1, &viewport);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -220,9 +257,6 @@ void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 //-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
-	numVertexes;
-	vertexes;
-
 	// glBegin(GL_TRIANGLES);
 	// {
 	// 	for (int i = 0; i < numVertexes; i++)
@@ -234,6 +268,14 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	// 	}
 	// }
 	// glEnd();	//GL_TRIANGLES
+
+	unsigned int sizeInBytes = numVertexes * sizeof(Vertex);
+	CopyCPUToGPU(vertexes, sizeInBytes, m_immediateVBO);
+	m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
+	m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
+	DrawVertexBuffer(m_immediateVBO, numVertexes);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -315,6 +357,48 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 	BitmapFont* newFont = CreateBitmapFont(fontFilePathWithoutExtension);
 	m_loadedFonts[key] = newFont;
 	return newFont;
+}
+
+//------------------------------------------------------------------------------------------------
+VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride)
+{
+	VertexBuffer* vbo = new VertexBuffer(m_device, size, stride);
+	return vbo;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo)
+{
+	if (vbo->GetSize() < size)
+	{
+		vbo->Resize(size);
+	}
+
+	D3D11_MAPPED_SUBRESOURCE resource;
+	HRESULT hr = m_deviceContext->Map(vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Failed to map vertex buffer");
+	}
+
+	memcpy(resource.pData, data, size);
+	m_deviceContext->Unmap(vbo->m_buffer, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::BindVertexBuffer(VertexBuffer* vbo)
+{
+	UINT stride = vbo->m_stride;
+	UINT offset = 0;
+	ID3D11Buffer* buffer = vbo->m_buffer;
+	m_deviceContext->IASetVertexBuffers(0, 1, &buffer, &stride, &offset);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
+{
+	BindVertexBuffer(vbo);
+	m_deviceContext->Draw(vertexCount, 0);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -436,7 +520,6 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource)
 	// Add the newly created shader to our cache and return it.
 	m_loadedShaders.push_back(shader);
 	return shader;
-
 }
 
 //------------------------------------------------------------------------------------------------

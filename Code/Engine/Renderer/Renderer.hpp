@@ -1,8 +1,10 @@
 #pragma once
 
+#include "Engine/Renderer/Shader.hpp"
+#include "Engine/Renderer/VertexBuffer.hpp"
+
 #include "Game/EngineBuildPreferences.hpp"
 
-#include "Engine/Renderer/Shader.hpp"
 
 #include <map>
 #include <string>
@@ -65,10 +67,16 @@ public:
 	bool		CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target);
 	void		BindShader(Shader* shader);
 
-public:
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
 	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
 
+	VertexBuffer*	CreateVertexBuffer(const unsigned int size, unsigned int stride);
+	void			CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo);
+	void			BindVertexBuffer(VertexBuffer* vbo);
+	void			DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount);
+
+public:
+	VertexBuffer*			m_immediateVBO = nullptr;
 	ID3D11RasterizerState*	m_rastersizerState = nullptr;
 	ID3D11RenderTargetView* m_renderTargetView = nullptr;
 	ID3D11Device*			m_device = nullptr;
@@ -79,7 +87,9 @@ public:
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
+
 	Shader* m_currentShader = nullptr;
+	Shader* m_defaultShader = nullptr;
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
