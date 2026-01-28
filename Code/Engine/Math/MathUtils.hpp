@@ -31,7 +31,9 @@ int		RoundDownToInt(float value);
 //-----------------------------------------------------------------------------------------------
 // Dot and Cross Product Utilities
 float	DotProduct2D(Vec2 const& a, Vec2 const& b);
+float	DotProduct3D(Vec3 const& a, Vec3 const& b);
 float	CrossProduct2D(Vec2 const& a, Vec2 const& b);
+Vec3	CrossProduct3D(Vec3 const& a, Vec3 const& b);
 
 //-----------------------------------------------------------------------------------------------
 // Angle Utilities
@@ -105,5 +107,6 @@ void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
 
 //-----------------------------------------------------------------------------------------------
+// Bytes Conversion
 float NormalizeByte(unsigned char value);
 unsigned char DenormalizeByte(float value);

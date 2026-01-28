@@ -740,7 +740,7 @@ float RangeMapClamped(float value, float inStart, float inEnd, float outStart, f
 	return Interpolate(outStart, outEnd, fraction);
 }
 
-//-----------------------------------------------------------------------------------------------
+	
 int RoundDownToInt(float value) {
 	return static_cast<int>(floorf(value));
 }
@@ -751,9 +751,24 @@ float DotProduct2D(Vec2 const& a, Vec2 const& b) {
 }
 
 //-----------------------------------------------------------------------------------------------
+float DotProduct3D(Vec3 const& a, Vec3 const& b)
+{
+	return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+//-----------------------------------------------------------------------------------------------
 float CrossProduct2D(Vec2 const& a, Vec2 const& b) 
 {
 	return a.x * b.y - a.y * b.x;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 CrossProduct3D(Vec3 const& a, Vec3 const& b)
+{
+	float x = a.y * b.z - a.z * b.y;
+	float y = a.z * b.x - a.x * b.z;
+	float z = a.x * b.y - a.y * b.x;
+	return Vec3(x, y, z);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -801,7 +816,6 @@ float NormalizeByte(unsigned char value)
 {
 	float result = RangeMapClamped(static_cast<float>(value), 0.f, 255.f, 0.f, 1.f);
 	return result;
-
 }
 
 //-----------------------------------------------------------------------------------------------
