@@ -17,11 +17,7 @@ Vec3 EulerAngles::GetForwardDir_IFwd_JLeft_KUp() const
 	float cp = CosDegrees(m_pitchDegrees);
 	float sp = SinDegrees(m_pitchDegrees);
 
-	float x = cy * cp;
-	float y = sy * cp;
-	float z = cp * -sp;
-
-	return Vec3(x, y, z);
+	return Vec3(cy * cp, sy * cp, -sp);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -59,5 +55,6 @@ void EulerAngles::operator+=(EulerAngles const& anglesToAdd)
 EulerAngles const Interpolate(EulerAngles const& from, EulerAngles const& to, float lerpFraction)
 {
 	EulerAngles angle;
+
 	return angle;
 }
