@@ -14,9 +14,9 @@ Shader::Shader(const ShaderConfig& config)
 //-----------------------------------------------------------------------------------------------
 Shader::~Shader()
 {
-	m_vertexShader->Release();
-	m_pixelShader->Release();
-	m_inputLayout->Release();
+	if (m_vertexShader)	m_vertexShader->Release();
+	if (m_pixelShader)	m_pixelShader->Release();
+	if (m_inputLayout)	m_inputLayout->Release();
 }
 
 //-----------------------------------------------------------------------------------------------

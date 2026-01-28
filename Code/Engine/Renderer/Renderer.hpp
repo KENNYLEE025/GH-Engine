@@ -2,6 +2,8 @@
 
 #include "Game/EngineBuildPreferences.hpp"
 
+#include "Engine/Renderer/Shader.hpp"
+
 #include <map>
 #include <string>
 #include <vector>
@@ -59,6 +61,11 @@ public:
 
 	void		SetBlendMode(BlendMode blendMode);
 
+	Shader*		CreateShader(char const* shaderName, char const* shaderSource);
+	bool		CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name,
+		char const* source, char const* entryPoint, char const* target);
+	void		BindShader(Shader* shader);
+
 public:
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
 	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
@@ -69,11 +76,11 @@ public:
 	ID3D11DeviceContext*	m_deviceContext = nullptr;
 	IDXGISwapChain*			m_swapChain = nullptr;
 	
-	// TODO: DECLARE ELSEWHERE
-	// ID3D11VertexShader* m_vertexShader = nullptr;
-	// ID3D11PixelShader* m_pixelShader = nullptr;
-	// ID3D11InputLayout* m_inputLayoutForVertex = nullptr;	// We are now using Vertex* instead of Vertex_PCU*
 	// ID3D11Buffer* m_vertexBuffer = nullptr;
+
+protected:
+	std::vector<Shader*> m_loadedShaders;
+	Shader* m_currentShader = nullptr;
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);

@@ -13,7 +13,6 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-//#include <GL/gl.h>
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -36,6 +35,37 @@ HGLRC g_openGLRenderingContext = nullptr;
 
 #include <vector>
 
+// Add this HLSL source near top of this .cpp (move from header)
+const char* g_shaderSource = R"(
+    struct vs_input_t
+    {
+        float3 localPosition : POSITION;
+        float4 color : COLOR;
+        float2 uv : TEXCOORD;
+    };
+
+    struct v2p_t
+    {
+        float4 position : SV_Position;
+        float4 color : COLOR;
+        float2 uv : TEXCOORD;
+    };
+
+    v2p_t VertexMain(vs_input_t input)
+    {
+        v2p_t v2p;
+        v2p.position = float4(input.localPosition, 1);
+        v2p.color = input.color;
+        v2p.uv = input.uv;
+        return v2p;
+    }
+
+    float4 PixelMain(v2p_t input) : SV_Target0
+    {
+        return input.color;
+    }
+)";
+
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
 	:m_config(config)
@@ -51,14 +81,6 @@ Renderer::~Renderer()
 void Renderer::Startup()
 {
 	// CreateRenderingContext();
-	
-	//TODO: Verify
-	DWORD shaderFlags = D3DCOMPILE_OPTIMIZATION_LEVEL3;
-#if defined(ENGINE_DEBUG_RENDER)
-	shaderFlags = D3DCOMPILE_DEBUG;
-	shaderFlags |= D3DCOMPILE_SKIP_OPTIMIZATION;
-	shaderFlags |= D3DCOMPILE_WARNINGS_ARE_ERRORS;
-#endif
 
 	unsigned int deviceFlags = 0;
 #if defined(ENGINE_DEBUG_RENDER)
@@ -103,6 +125,8 @@ void Renderer::Startup()
 	}
 
 	backBuffer->Release();
+
+
 }
 
 //-----------------------------------------------------------------------------------------------+-
@@ -182,6 +206,7 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
+	(void)camera;
 	//glLoadIdentity();
 	//glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
 }
@@ -195,6 +220,9 @@ void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 //-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
+	numVertexes;
+	vertexes;
+
 	// glBegin(GL_TRIANGLES);
 	// {
 	// 	for (int i = 0; i < numVertexes; i++)
@@ -219,46 +247,6 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 	Texture* newTexture = new Texture();
 	newTexture->m_name = name; // NOTE: m_name must be a std::string, otherwise it may point to temporary data!
 	newTexture->m_dimensions = dimensions;
-
-	// Enable OpenGL texturing
-	//glEnable(GL_TEXTURE_2D);
-
-	// Tell OpenGL that our pixel data is single-byte aligned
-	//glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-	// Ask OpenGL for an unused texName (ID number) to use for this texture
-	//glGenTextures(1, (GLuint*)&newTexture->m_textureID);
-
-	// Tell OpenGL to bind (set) this as the currently active texture
-	//glBindTexture(GL_TEXTURE_2D, newTexture->m_textureID);
-
-	// Set texture clamp vs. wrap (repeat) default settings
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); // GL_CLAMP or GL_REPEAT
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT); // GL_CLAMP or GL_REPEAT
-
-	// Set magnification (texel > pixel) and minification (texel < pixel) filters
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // one of: GL_NEAREST, GL_LINEAR
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // one of: GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_LINEAR
-
-	// Pick the appropriate OpenGL format (RGB or RGBA) for this texel data
-	//GLenum bufferFormat = GL_RGBA; // the format our source pixel data is in; any of: GL_RGB, GL_RGBA, GL_LUMINANCE, GL_LUMINANCE_ALPHA, ...
-	//if (bytesPerTexel == 3)
-	//{
-	//	bufferFormat = GL_RGB;
-	//}
-	//GLenum internalFormat = bufferFormat; // the format we want the texture to be on the card; technically allows us to translate into a different texture format as we upload to OpenGL
-
-	// Upload the image texel data (raw pixels bytes) to OpenGL under the currently-bound OpenGL texture ID
-	//glTexImage2D(			// Upload this pixel data to our new OpenGL texture
-	//	GL_TEXTURE_2D,		// Creating this as a 2d texture
-	//	0,					// Which mipmap level to use as the "root" (0 = the highest-quality, full-res image), if mip-maps are enabled
-	//	internalFormat,		// Type of texel format we want OpenGL to use for this texture internally on the video card
-	//	dimensions.x,		// Texel-width of image; for maximum compatibility, use 2^N + 2^B, where N is some integer in the range [3,11], and B is the border thickness [0,1]
-	//	dimensions.y,		// Texel-height of image; for maximum compatibility, use 2^M + 2^B, where M is some integer in the range [3,11], and B is the border thickness [0,1]
-	//	0,					// Border size, in texels (must be 0 or 1, recommend 0)
-	//	bufferFormat,		// Pixel format describing the composition of the pixel data in buffer
-	//	GL_UNSIGNED_BYTE,	// Pixel color components are unsigned bytes (one byte per color channel/component)
-	//	texelData);		// Address of the actual pixel data bytes/buffer in system memory
 
 	m_loadedTextures.push_back(newTexture);
 	return newTexture;
@@ -289,6 +277,14 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 		}
 	}
 	return nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindShader(Shader* shader)
+{
+	m_deviceContext->VSSetShader(shader->m_vertexShader, nullptr, 0);
+	m_deviceContext->PSSetShader(shader->m_pixelShader, nullptr, 0);
+	m_deviceContext->IASetInputLayout(shader->m_inputLayout);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -372,4 +368,103 @@ void Renderer::SetBlendMode(BlendMode blendMode)
 	{
 		ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
 	}
+}
+
+//------------------------------------------------------------------------------------------------
+Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource)
+{
+	if (!m_device)
+	{
+		ERROR_AND_DIE("CreateShader called before device exists");
+	}
+	
+	// Create a new shader config and create a new shader with it.
+	ShaderConfig config;
+	config.m_name = shaderName;
+	Shader* shader = new Shader(config);
+
+	// Call CompileShaderToByteCode, passing a local std::vector of bytes, the hard-coded shader source, with the other parameters set to compile it as a vertex shader.
+	std::vector<unsigned char> vsByteCode;
+	if (!CompileShaderToByteCode(vsByteCode, shaderName, shaderSource, config.m_vertexEntryPoint.c_str(), "vs_5_0"))
+	{
+		delete shader;
+		return nullptr;
+	}
+
+	// Create a vertex shader by calling CreateVertexShader, using the vector of bytes instead of a blob.
+	HRESULT hr = m_device->CreateVertexShader(vsByteCode.data(), vsByteCode.size(), nullptr, &shader->m_vertexShader);
+	if (!SUCCEEDED(hr))
+	{
+		delete shader;
+		ERROR_AND_DIE("Failed to create vertex shader");
+	}
+
+	// Call CompileShaderToByteCode again, passing a local std::vector of bytes, the hard-coded shader source, but with the other parameters set to compile it as a pixel shader.
+	std::vector<unsigned char> psByteCode;
+	if (!CompileShaderToByteCode(psByteCode, shaderName, shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0"))
+	{
+		delete shader;
+		return nullptr;
+	}
+
+	// Create a pixel shader by calling CreatePixelShader, using the vector of bytes instead of a blob.
+	hr = m_device->CreatePixelShader(psByteCode.data(), psByteCode.size(), nullptr, &shader->m_pixelShader);
+	if (!SUCCEEDED(hr))
+	{
+		delete shader;
+		ERROR_AND_DIE("Failed to create pixel shader");
+	}
+
+	// Create an input layout and store it on the new shader we created.
+	D3D11_INPUT_ELEMENT_DESC inputElementDisc[] = 
+	{
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+			0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+		{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM,
+			0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,
+			0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+	};
+	UINT numElements = ARRAYSIZE(inputElementDisc);
+	hr = m_device->CreateInputLayout(inputElementDisc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+	if (!SUCCEEDED(hr))
+	{
+		delete shader;
+		ERROR_AND_DIE("Failed to create input layout");
+	}
+
+	// Add the newly created shader to our cache and return it.
+	m_loadedShaders.push_back(shader);
+	return shader;
+
+}
+
+//------------------------------------------------------------------------------------------------
+bool Renderer::CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target)
+{
+	DWORD shaderFlags = D3DCOMPILE_OPTIMIZATION_LEVEL3;
+#if defined(ENGINE_DEBUG_RENDER)
+	shaderFlags = D3DCOMPILE_DEBUG;
+	shaderFlags |= D3DCOMPILE_SKIP_OPTIMIZATION;
+	shaderFlags |= D3DCOMPILE_WARNINGS_ARE_ERRORS;
+#endif
+
+	ID3DBlob* shaderBlob = nullptr;
+	ID3DBlob* errorBlob = nullptr;
+
+	HRESULT hr = D3DCompile(source, strlen(source), name, nullptr, nullptr, entryPoint, target, shaderFlags, 0, &shaderBlob, &errorBlob);
+	if (!SUCCEEDED(hr))
+	{
+		if (errorBlob != NULL)
+		{
+			DebuggerPrintf((char*)errorBlob->GetBufferPointer());
+			errorBlob->Release();
+		}
+		return false;
+	}
+
+	outByteCode.resize(shaderBlob->GetBufferSize());
+	memcpy(outByteCode.data(), shaderBlob->GetBufferPointer(), shaderBlob->GetBufferSize());
+	shaderBlob->Release();
+	return true;
 }
