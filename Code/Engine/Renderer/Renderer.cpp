@@ -145,7 +145,6 @@ void Renderer::Startup()
 
 	m_deviceContext->RSSetState(m_rastersizerState);
 
-
 	m_currentShader = CreateShader("Default", g_shaderSource);
 	GUARANTEE_OR_DIE(m_currentShader, "Failed to create default shader");
 	BindShader(m_currentShader);

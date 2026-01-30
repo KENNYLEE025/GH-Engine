@@ -18,7 +18,14 @@ struct IDXGISwapChain;
 
 #define WIN32_LEAN_AND_MEAN
 
-#define DX_SAFE_RELEASE
+#define DX_SAFE_RELEASE(dxObject)\
+{\
+	if ((dxObject) != nullptr)\
+	{\
+		(dxObject)->Release();\
+		(dxObject) = nullptr;\
+	}\
+}\
 
 //------------------------------------------------------------------------------------------------
 struct Rgba8;
