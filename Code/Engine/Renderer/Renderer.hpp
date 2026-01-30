@@ -5,11 +5,11 @@
 
 #include "Game/EngineBuildPreferences.hpp"
 
-
 #include <map>
 #include <string>
 #include <vector>
 
+//------------------------------------------------------------------------------------------------
 struct ID3D11RasterizerState;
 struct ID3D11RenderTargetView;
 struct ID3D11Device;

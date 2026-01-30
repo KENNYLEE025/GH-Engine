@@ -232,7 +232,6 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	
 }
 
-//TODO FIX
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {

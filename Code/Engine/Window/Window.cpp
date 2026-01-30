@@ -68,6 +68,7 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		// App close requested via "X" button, or right-click "Close Window" on task bar, or "Close" from system menu, or Alt-F4
 		case WM_CLOSE:
 		{
+
 			//g_app->SetIsQuitting();
 			ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
 			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
