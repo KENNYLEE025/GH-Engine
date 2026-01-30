@@ -56,5 +56,15 @@ EulerAngles const Interpolate(EulerAngles const& from, EulerAngles const& to, fl
 {
 	EulerAngles angle;
 
+	float shortestYawAngularDisplacement = GetShortestAngularDispDegrees(from.m_yawDegrees, to.m_yawDegrees);
+	angle.m_yawDegrees = from.m_yawDegrees + (shortestYawAngularDisplacement * lerpFraction);
+	if (angle.m_yawDegrees < 0.f)
+	{
+		angle.m_yawDegrees += 360.f;
+	}
+
+	angle.m_pitchDegrees = Interpolate(from.m_pitchDegrees, to.m_pitchDegrees, lerpFraction);
+	angle.m_rollDegrees = Interpolate(from.m_rollDegrees, to.m_rollDegrees, lerpFraction);
+
 	return angle;
 }

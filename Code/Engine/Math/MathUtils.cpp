@@ -821,7 +821,17 @@ float NormalizeByte(unsigned char value)
 //-----------------------------------------------------------------------------------------------
 unsigned char DenormalizeByte(float value)
 {
-	float nomralizedValue = RangeMapClamped(value, 0.f, 1.f, 0.f, 255.f);
-	unsigned char result = static_cast<unsigned char>(nomralizedValue);
+	float clampedValue = GetClampedZeroToOne(value);
+	int clampedResult = static_cast<int>(floorf(clampedValue * 256.f));
+	if (clampedResult < 0)
+	{
+		clampedResult = 0;
+	}
+	if (clampedResult > 255)
+	{
+		clampedResult = 255;
+	}
+
+	unsigned char result = static_cast<unsigned char>(clampedResult);
 	return result;
 }
