@@ -89,7 +89,6 @@ protected:
 	std::vector<Shader*> m_loadedShaders;
 
 	Shader* m_currentShader = nullptr;
-	Shader* m_defaultShader = nullptr;
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);

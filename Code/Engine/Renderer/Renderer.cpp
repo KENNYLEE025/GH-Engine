@@ -71,6 +71,7 @@ Renderer::Renderer(RendererConfig const& config)
 //-----------------------------------------------------------------------------------------------
 Renderer::~Renderer()
 {
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -145,11 +146,9 @@ void Renderer::Startup()
 	m_deviceContext->RSSetState(m_rastersizerState);
 
 
-	m_defaultShader = CreateShader("Default", g_shaderSource);
-	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
-	BindShader(m_defaultShader);
-
-	m_currentShader = m_defaultShader;
+	m_currentShader = CreateShader("Default", g_shaderSource);
+	GUARANTEE_OR_DIE(m_currentShader, "Failed to create default shader");
+	BindShader(m_currentShader);
 }
 
 //-----------------------------------------------------------------------------------------------+-
@@ -158,12 +157,45 @@ void Renderer::Shutdown()
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
+	for (Shader* shader : m_loadedShaders)
+	{
+		delete shader;
+		shader = nullptr;
+	}
+	m_loadedShaders.clear();
+
+	if (m_deviceContext)
+	{
+		m_deviceContext->ClearState();
+		m_deviceContext->Flush();
+	}
+
 	// Release DirectX objects
-	if (m_renderTargetView)	m_renderTargetView->Release();
-	if (m_swapChain)		m_swapChain->Release();
-	if (m_deviceContext)	m_deviceContext->Release();
-	if (m_device)			m_device->Release();
-	if (m_rastersizerState)	m_rastersizerState->Release();
+	if (m_rastersizerState)
+	{
+		m_rastersizerState->Release();
+		m_rastersizerState = nullptr;
+	}
+	if (m_renderTargetView)
+	{
+		m_renderTargetView->Release();
+		m_renderTargetView = nullptr;
+	}
+	if (m_swapChain)
+	{
+		m_swapChain->Release();
+		m_swapChain = nullptr;
+	}
+	if (m_deviceContext)
+	{
+		m_deviceContext->Release();
+		m_deviceContext = nullptr;
+	}
+	if (m_device)
+	{
+		m_device->Release();
+		m_device = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
