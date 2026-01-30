@@ -163,38 +163,12 @@ void Renderer::Shutdown()
 	}
 	m_loadedShaders.clear();
 
-	if (m_deviceContext)
-	{
-		m_deviceContext->ClearState();
-		m_deviceContext->Flush();
-	}
-
 	// Release DirectX objects
-	if (m_rastersizerState)
-	{
-		m_rastersizerState->Release();
-		m_rastersizerState = nullptr;
-	}
-	if (m_renderTargetView)
-	{
-		m_renderTargetView->Release();
-		m_renderTargetView = nullptr;
-	}
-	if (m_swapChain)
-	{
-		m_swapChain->Release();
-		m_swapChain = nullptr;
-	}
-	if (m_deviceContext)
-	{
-		m_deviceContext->Release();
-		m_deviceContext = nullptr;
-	}
-	if (m_device)
-	{
-		m_device->Release();
-		m_device = nullptr;
-	}
+	DX_SAFE_RELEASE(m_rastersizerState);
+	DX_SAFE_RELEASE(m_renderTargetView);
+	DX_SAFE_RELEASE(m_swapChain);
+	DX_SAFE_RELEASE(m_deviceContext);
+	DX_SAFE_RELEASE(m_device);
 }
 
 //-----------------------------------------------------------------------------------------------
