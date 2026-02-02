@@ -91,11 +91,12 @@ public:
 
 	// Constant Buffer functions (DirectX 11)
 	ConstantBuffer* CreateConstantBuffer(const unsigned int size);
-	void			CopyGPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
+	void			CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
 	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
 public:
 	VertexBuffer*			m_immediateVBO = nullptr;
+
 	ID3D11RasterizerState*	m_rastersizerState = nullptr;
 	ID3D11RenderTargetView* m_renderTargetView = nullptr;
 	ID3D11Device*			m_device = nullptr;

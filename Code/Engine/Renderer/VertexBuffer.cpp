@@ -1,5 +1,6 @@
 #include "Engine/Renderer/VertexBuffer.hpp"
 
+#include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
 #include <d3d11.h>
@@ -16,12 +17,8 @@ VertexBuffer::VertexBuffer(ID3D11Device* device, unsigned int size, unsigned int
 
 //-----------------------------------------------------------------------------------------------
 VertexBuffer::~VertexBuffer()
-{
-	if (m_buffer)
-	{
-		m_buffer->Release();
-		m_buffer = nullptr;
-	}
+{	
+	DX_SAFE_RELEASE(m_buffer);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -58,11 +55,7 @@ void VertexBuffer::Create()
 //-----------------------------------------------------------------------------------------------
 void VertexBuffer::Resize(unsigned int size)
 {
-	if (m_buffer)
-	{
-		m_buffer->Release();
-		m_buffer = nullptr;
-	}
+	DX_SAFE_RELEASE(m_buffer);
 
 	m_size = size;
 	Create();

@@ -33,6 +33,20 @@ HGLRC g_openGLRenderingContext = nullptr;
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
+struct CameraConstants
+{
+	float OrthoMinX = 0;
+	float OrthoMinY = 0;
+	float OrthoMinZ = 0;
+	float OrthoMaxX = 0;
+	float OrthoMaxY = 0;
+	float OrthoMaxZ = 0;
+};
+
+//-----------------------------------------------------------------------------------------------
+static const int k_cameraConstantSlot = 2;
+
+//-----------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
 	:m_config(config)
 {
@@ -124,6 +138,20 @@ void Renderer::Startup()
 //-----------------------------------------------------------------------------------------------+-
 void Renderer::Shutdown()
 {
+
+	if (m_deviceContext)
+	{
+		m_deviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+		m_deviceContext->RSSetState(nullptr);
+		m_deviceContext->VSSetShader(nullptr, nullptr, 0);
+		m_deviceContext->PSSetShader(nullptr, nullptr, 0);
+		m_deviceContext->IASetInputLayout(nullptr);
+		m_deviceContext->IASetVertexBuffers(0, 0, nullptr, nullptr, nullptr);
+
+		m_deviceContext->ClearState();
+		m_deviceContext->Flush();
+	}
+
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
@@ -140,6 +168,20 @@ void Renderer::Shutdown()
 	DX_SAFE_RELEASE(m_swapChain);
 	DX_SAFE_RELEASE(m_deviceContext);
 	DX_SAFE_RELEASE(m_device);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	if (m_device)
+	{
+		ID3D11Debug* d3dDebug = nullptr;
+		if (SUCCEEDED(m_device->QueryInterface(__uuidof(ID3D11Debug), (void**)&d3dDebug)))
+		{
+			// D3D11_RLDO_DETAIL gives detailed report to the debug output
+			d3dDebug->ReportLiveDeviceObjects(D3D11_RLDO_DETAIL);
+			d3dDebug->Release();
+		}
+	}
+#endif
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -355,24 +397,26 @@ VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int
 //------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo)
 {
-	if (vbo->GetSize() < size)
+	if (vbo->m_size < size)
 	{
-		vbo->Resize(size);
+		DX_SAFE_RELEASE(vbo->m_buffer);
+		
+		D3D11_BUFFER_DESC bufferDesc = {};
+		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		bufferDesc.ByteWidth = static_cast<UINT>(size); // sizeof(vertices);
+		bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+		bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+		HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &(vbo->m_buffer));
+		if (!SUCCEEDED(hr))
+		{
+			ERROR_AND_DIE("Could not create vertex buffer");
+		}
+		vbo->m_size = size;
 	}
 
-	D3D11_BUFFER_DESC bufferDesc = {};
-	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	bufferDesc.ByteWidth = (UINT)size;
-	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &vbo->m_buffer);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create vertex buffer.")
-	}
-
-	D3D11_MAPPED_SUBRESOURCE resource;
-	hr = m_deviceContext->Map(vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	D3D11_MAPPED_SUBRESOURCE resource = {};
+	HRESULT hr = m_deviceContext->Map(vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("Failed to map vertex buffer");
@@ -406,20 +450,24 @@ ConstantBuffer* Renderer::CreateConstantBuffer(const unsigned int size)
 }
 
 //------------------------------------------------------------------------------------------------
-void Renderer::CopyGPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo)
+void Renderer::CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo)
 {
-	D3D11_BUFFER_DESC bufferDesc = {};
-	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	bufferDesc.ByteWidth = (UINT)size;
-	bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &cbo->m_buffer);
-	if (!SUCCEEDED(hr))
+	if (cbo->m_size < size)
 	{
-		ERROR_AND_DIE("Could not create constant buffer.")
+		D3D11_BUFFER_DESC bufferDesc = {};
+		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		bufferDesc.ByteWidth = (UINT)size;
+		bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &cbo->m_buffer);
+		if (!SUCCEEDED(hr))
+		{
+			ERROR_AND_DIE("Could not create constant buffer.")
+		}
 	}
+	
 	D3D11_MAPPED_SUBRESOURCE resource;
-	hr = m_deviceContext->Map(cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	HRESULT hr = m_deviceContext->Map(cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("Failed to map vertex buffer");
@@ -433,7 +481,7 @@ void Renderer::CopyGPUToGPU(const void* data, unsigned int size, ConstantBuffer*
 void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
 {
 	m_deviceContext->VSSetConstantBuffers(slot, 1, &cbo->m_buffer);
-	m_deviceContext->PSGetConstantBuffers(slot, 1, &cbo->m_buffer);
+	m_deviceContext->PSSetConstantBuffers(slot, 1, &cbo->m_buffer);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -586,3 +634,4 @@ bool Renderer::CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, 
 	shaderBlob->Release();
 	return true;
 }
+
