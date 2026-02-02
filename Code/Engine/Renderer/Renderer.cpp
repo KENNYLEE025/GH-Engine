@@ -360,8 +360,19 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 		vbo->Resize(size);
 	}
 
+	D3D11_BUFFER_DESC bufferDesc = {};
+	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+	bufferDesc.ByteWidth = (UINT)size;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &vbo->m_buffer);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create vertex buffer.")
+	}
+
 	D3D11_MAPPED_SUBRESOURCE resource;
-	HRESULT hr = m_deviceContext->Map(vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	hr = m_deviceContext->Map(vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("Failed to map vertex buffer");
@@ -385,6 +396,44 @@ void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
 {
 	BindVertexBuffer(vbo);
 	m_deviceContext->Draw(vertexCount, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+ConstantBuffer* Renderer::CreateConstantBuffer(const unsigned int size)
+{
+	ConstantBuffer* cbo = new ConstantBuffer(size);
+	return cbo;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::CopyGPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo)
+{
+	D3D11_BUFFER_DESC bufferDesc = {};
+	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+	bufferDesc.ByteWidth = (UINT)size;
+	bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &cbo->m_buffer);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create constant buffer.")
+	}
+	D3D11_MAPPED_SUBRESOURCE resource;
+	hr = m_deviceContext->Map(cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Failed to map vertex buffer");
+	}
+
+	memcpy(resource.pData, data, size);
+	m_deviceContext->Unmap(cbo->m_buffer, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
+{
+	m_deviceContext->VSSetConstantBuffers(slot, 1, &cbo->m_buffer);
+	m_deviceContext->PSGetConstantBuffers(slot, 1, &cbo->m_buffer);
 }
 
 //------------------------------------------------------------------------------------------------

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
-
 #include "Game/EngineBuildPreferences.hpp"
 
 #include <map>
@@ -55,32 +55,44 @@ public:
 	Renderer(RendererConfig const& config);
 	~Renderer();
 	
+	// Startup + Shutdown functionality
 	void		Startup();
 	void		Shutdown();
+
+	// Frame Rendering
 	void		BeginFrame();
 	void		EndFrame();
 
+	// Rendering functions
 	void		CreateRenderingContext();
 	void		ClearScreen(Rgba8 const& clearColor);
 	void		BeginCamera(Camera const& camera);
 	void		EndCamera(Camera const& camera);
 
+	// Drawing functions
 	void		DrawVertexArray(int numVertexes, Vertex const* vertexes);
 	void		BindTexture(Texture* textureOrNull);
-
 	void		SetBlendMode(BlendMode blendMode);
 
+	// Shader functions
 	Shader*		CreateShader(char const* shaderName, char const* shaderSource);
 	bool		CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target);
 	void		BindShader(Shader* shader);
 
+	// Texture and BitMapFont file import functions
 	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
 	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
 
+	// Vertex Buffer functions (DirectX 11)
 	VertexBuffer*	CreateVertexBuffer(const unsigned int size, unsigned int stride);
 	void			CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo);
 	void			BindVertexBuffer(VertexBuffer* vbo);
 	void			DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount);
+
+	// Constant Buffer functions (DirectX 11)
+	ConstantBuffer* CreateConstantBuffer(const unsigned int size);
+	void			CopyGPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
+	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
 public:
 	VertexBuffer*			m_immediateVBO = nullptr;
@@ -90,8 +102,6 @@ public:
 	ID3D11DeviceContext*	m_deviceContext = nullptr;
 	IDXGISwapChain*			m_swapChain = nullptr;
 	
-	// ID3D11Buffer* m_vertexBuffer = nullptr;
-
 protected:
 	std::vector<Shader*> m_loadedShaders;
 
