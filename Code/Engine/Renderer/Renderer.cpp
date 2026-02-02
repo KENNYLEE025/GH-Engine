@@ -8,6 +8,7 @@
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Renderer/Texture.hpp"
+#include "Engine/Renderer/DefaultShader.hpp"
 
 #include "ThirdParty/stb/stb_image.h"
 
@@ -30,37 +31,6 @@
 HGLRC g_openGLRenderingContext = nullptr;
 
 #include <vector>
-
-//-----------------------------------------------------------------------------------------------
-const char* g_shaderSource = R"(
-    struct vs_input_t
-    {
-        float3 localPosition : POSITION;
-        float4 color : COLOR;
-        float2 uv : TEXCOORD;
-    };
-
-    struct v2p_t
-    {
-        float4 position : SV_Position;
-        float4 color : COLOR;
-        float2 uv : TEXCOORD;
-    };
-
-    v2p_t VertexMain(vs_input_t input)
-    {
-        v2p_t v2p;
-        v2p.position = float4(input.localPosition, 1);
-        v2p.color = input.color;
-        v2p.uv = input.uv;
-        return v2p;
-    }
-
-    float4 PixelMain(v2p_t input) : SV_Target0
-    {
-        return input.color;
-    }
-)";
 
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
@@ -145,8 +115,9 @@ void Renderer::Startup()
 
 	m_deviceContext->RSSetState(m_rastersizerState);
 
-	m_currentShader = CreateShader("Default", g_shaderSource);
-	GUARANTEE_OR_DIE(m_currentShader, "Failed to create default shader");
+	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
+	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
+	m_currentShader = m_defaultShader;
 	BindShader(m_currentShader);
 }
 
@@ -328,6 +299,17 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindShader(Shader* shader)
 {
+	if (shader == nullptr)
+	{
+		shader = m_defaultShader;
+	}
+	if (shader == nullptr)
+	{
+		ERROR_AND_DIE("No shader available to bind + default shader is missing");
+	}
+
+	m_currentShader = shader;
+
 	m_deviceContext->VSSetShader(shader->m_vertexShader, nullptr, 0);
 	m_deviceContext->PSSetShader(shader->m_pixelShader, nullptr, 0);
 	m_deviceContext->IASetInputLayout(shader->m_inputLayout);
