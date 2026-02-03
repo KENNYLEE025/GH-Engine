@@ -10,11 +10,16 @@
 class Image
 {
 public:
+	Image();
 	Image(char const* imageFilePath);
-	IntVec2			GetDimensions() const;
-	char const*		GetImageFilePath() const;
-	Rgba8			GetTexelColor(IntVec2 texelCoords) const;
-	void			SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor);
+	Image(IntVec2 size, Rgba8 color);
+	~Image();
+
+	IntVec2				GetDimensions() const;
+	char const*			GetImageFilePath() const;
+	Rgba8				GetTexelColor(IntVec2 texelCoords) const;
+	void				SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor);
+	const void*			GetRawData() const;
 
 private:
 	IntVec2				m_dimensions;

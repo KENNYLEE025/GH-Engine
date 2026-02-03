@@ -6,6 +6,10 @@
 #define STB_IMAGE_IMPLEMENTATION // Exactly one .CPP (this Image.cpp) should #define this before #including stb_image.h
 #include "ThirdParty/stb/stb_image.h"
 
+Image::Image()
+{
+}
+
 //-----------------------------------------------------------------------------------------------
 Image::Image(char const* imageFilePath)
 {
@@ -38,6 +42,26 @@ Image::Image(char const* imageFilePath)
 }
 
 //-----------------------------------------------------------------------------------------------
+Image::Image(IntVec2 size, Rgba8 color)
+{
+	m_dimensions = size;
+	if (!m_texelsArray.empty())
+	{
+		m_texelsArray.clear();
+	}
+
+	for (int pixel = 0; pixel < (size.x * size.y); pixel++)
+	{
+		m_texelsArray[pixel] = color;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Image::~Image()
+{
+}
+
+//-----------------------------------------------------------------------------------------------
 Rgba8 Image::GetTexelColor(IntVec2 texelCoords) const
 {
 	int texelIndex = texelCoords.y * m_dimensions.x + texelCoords.x;
@@ -49,6 +73,16 @@ void Image::SetTexelColor(IntVec2 const& texelCoords, Rgba8 const& newColor)
 {
 	int texelIndex = texelCoords.y * m_dimensions.x + texelCoords.x;
 	m_texelsArray[texelIndex] = newColor;
+}
+
+//-----------------------------------------------------------------------------------------------
+const void* Image::GetRawData() const
+{
+	if (m_texelsArray.empty())
+	{
+		return nullptr;
+	}
+	return static_cast<const void*>(m_texelsArray.data());
 }
 
 //-----------------------------------------------------------------------------------------------
