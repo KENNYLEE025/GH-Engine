@@ -35,12 +35,14 @@ HGLRC g_openGLRenderingContext = nullptr;
 //-----------------------------------------------------------------------------------------------
 struct CameraConstants
 {
-	float OrthoMinX = 0;
-	float OrthoMinY = 0;
-	float OrthoMinZ = 0;
-	float OrthoMaxX = 0;
-	float OrthoMaxY = 0;
-	float OrthoMaxZ = 0;
+	float OrthoMinX = 0.f;
+	float OrthoMinY = 0.f;
+	float OrthoMinZ = 0.f;
+	float OrthoMaxX = 0.f;
+	float OrthoMaxY = 0.f;
+	float OrthoMaxZ = 0.f;
+	float pad0 = 0.f;
+	float pad1 = 0.f;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -133,25 +135,14 @@ void Renderer::Startup()
 	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
 	m_currentShader = m_defaultShader;
 	BindShader(m_currentShader);
+
+	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
+
 }
 
 //-----------------------------------------------------------------------------------------------+-
 void Renderer::Shutdown()
 {
-
-	if (m_deviceContext)
-	{
-		m_deviceContext->OMSetRenderTargets(0, nullptr, nullptr);
-		m_deviceContext->RSSetState(nullptr);
-		m_deviceContext->VSSetShader(nullptr, nullptr, 0);
-		m_deviceContext->PSSetShader(nullptr, nullptr, 0);
-		m_deviceContext->IASetInputLayout(nullptr);
-		m_deviceContext->IASetVertexBuffers(0, 0, nullptr, nullptr, nullptr);
-
-		m_deviceContext->ClearState();
-		m_deviceContext->Flush();
-	}
-
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
@@ -161,6 +152,14 @@ void Renderer::Shutdown()
 		shader = nullptr;
 	}
 	m_loadedShaders.clear();
+
+	if (m_cameraCBO)
+	{
+		delete m_cameraCBO;
+		m_cameraCBO = nullptr;
+	}
+
+
 
 	// Release DirectX objects
 	DX_SAFE_RELEASE(m_rastersizerState);
@@ -181,7 +180,6 @@ void Renderer::Shutdown()
 		}
 	}
 #endif
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -254,6 +252,17 @@ void Renderer::BeginCamera(Camera const& camera)
 	Vec2 bottomLeft = camera.GetOrthoBottomLeft();
 	Vec2 topRight = camera.GetOrthoTopRight();
 	Vec2 dimensions = topRight - bottomLeft;
+
+	CameraConstants cameraConstantStruct;
+	cameraConstantStruct.OrthoMinX = bottomLeft.x;
+	cameraConstantStruct.OrthoMinY = bottomLeft.y;
+	cameraConstantStruct.OrthoMinZ = 0.f;
+	cameraConstantStruct.OrthoMaxX = topRight.x;
+	cameraConstantStruct.OrthoMaxY = topRight.y;
+	cameraConstantStruct.OrthoMaxZ = 1.f;
+
+	CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
+	BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
 
 	D3D11_VIEWPORT viewport = {};
 	viewport.TopLeftX = 0.0f;
@@ -400,7 +409,6 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 	if (vbo->m_size < size)
 	{
 		DX_SAFE_RELEASE(vbo->m_buffer);
-		
 		D3D11_BUFFER_DESC bufferDesc = {};
 		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
 		bufferDesc.ByteWidth = static_cast<UINT>(size); // sizeof(vertices);
@@ -445,28 +453,28 @@ void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
 //------------------------------------------------------------------------------------------------
 ConstantBuffer* Renderer::CreateConstantBuffer(const unsigned int size)
 {
+	ID3D11Buffer* buffer = nullptr;
+	D3D11_BUFFER_DESC bufferDesc = {};
+	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+	bufferDesc.ByteWidth = (UINT)size;
+	bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+	HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &buffer);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create constant buffer");
+	}
+
 	ConstantBuffer* cbo = new ConstantBuffer(size);
+	cbo->m_buffer = buffer;
 	return cbo;
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo)
 {
-	if (cbo->m_size < size)
-	{
-		D3D11_BUFFER_DESC bufferDesc = {};
-		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-		bufferDesc.ByteWidth = (UINT)size;
-		bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-		bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-		HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &cbo->m_buffer);
-		if (!SUCCEEDED(hr))
-		{
-			ERROR_AND_DIE("Could not create constant buffer.")
-		}
-	}
-	
-	D3D11_MAPPED_SUBRESOURCE resource;
+	D3D11_MAPPED_SUBRESOURCE resource = {};
 	HRESULT hr = m_deviceContext->Map(cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	if (!SUCCEEDED(hr))
 	{

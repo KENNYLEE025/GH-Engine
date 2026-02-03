@@ -2,6 +2,18 @@
 
 // Embedded Default HLSL shader source (raw string)
 static const char* g_defaultShaderSource = R"(
+    cbuffer CameraConstants : register(b2)
+    {
+        float OrthoMinX;
+        float OrthoMinY;
+        float OrthoMinZ;      
+        float OrthoMaxX;
+        float OrthoMaxY;
+        float OrthoMaxZ;
+        float pad0;
+        float pad1;
+    };
+    
     struct vs_input_t
     {
         float3 localPosition : POSITION;
@@ -16,10 +28,28 @@ static const char* g_defaultShaderSource = R"(
         float2 uv : TEXCOORD;
     };
 
+    float RangeMap(float value, float inStart, float inEnd, float outStart, float outEnd)
+    {
+        float denom = inEnd - inStart;
+
+        // Avoid divide-by-zero
+        float fraction = (abs(denom) < 1e-6f) ? 0.0f : ((value - inStart) / denom);
+
+        return outStart + fraction * (outEnd - outStart);
+    }
+
     v2p_t VertexMain(vs_input_t input)
     {
+        float4 localPosition = float4(input.localPosition, 1);
+        
+        float4 clipPosition;
+        clipPosition.x = RangeMap(localPosition.x, OrthoMinX, OrthoMaxX, -1.0f, 1.0f);
+        clipPosition.y = RangeMap(localPosition.y, OrthoMinY, OrthoMaxY, -1.0f, 1.0f);
+        clipPosition.z = RangeMap(localPosition.z, OrthoMinZ, OrthoMaxZ, 0.0f, 1.0f);
+        clipPosition.w = localPosition.w;
+
         v2p_t v2p;
-        v2p.position = float4(input.localPosition, 1);
+        v2p.position = clipPosition;
         v2p.color = input.color;
         v2p.uv = input.uv;
         return v2p;

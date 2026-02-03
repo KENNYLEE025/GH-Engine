@@ -109,6 +109,8 @@ protected:
 	Shader* m_currentShader = nullptr;
 	Shader* m_defaultShader = nullptr;
 
+	ConstantBuffer* m_cameraCBO = nullptr;
+
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
 	Texture*	CreateTextureFromFile(char const* fileDataPath);
