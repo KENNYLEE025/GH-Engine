@@ -138,6 +138,30 @@ void Renderer::Startup()
 
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 
+	// OPAQUE STATE
+	D3D11_BLEND_DESC blendDesc = {};
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+	
+	// ALPHA STATE - Change SrcBlend and DestBlend
+	// blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	// blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+
+	// ADDITIVE STATE - Change SrcBlend and DestBlend
+	// blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	// blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)(BlendMode::OPAQUE)]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateBlendState for BlendMode::OPAQUE failed")
+	}
 }
 
 //-----------------------------------------------------------------------------------------------+-
@@ -159,7 +183,11 @@ void Renderer::Shutdown()
 		m_cameraCBO = nullptr;
 	}
 
-
+	DX_SAFE_RELEASE(m_blendState);
+	for (ID3D11BlendState* blendState : m_blendStates)
+	{
+		DX_SAFE_RELEASE(blendState);
+	}
 
 	// Release DirectX objects
 	DX_SAFE_RELEASE(m_rastersizerState);
@@ -446,6 +474,7 @@ void Renderer::BindVertexBuffer(VertexBuffer* vbo)
 //------------------------------------------------------------------------------------------------
 void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
 {
+	SetStatesIfChanged();
 	BindVertexBuffer(vbo);
 	m_deviceContext->Draw(vertexCount, 0);
 }
@@ -493,6 +522,14 @@ void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
 }
 
 //------------------------------------------------------------------------------------------------
+void Renderer::SetStatesIfChanged()
+{
+	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f};
+	UINT sampleMask = 0xffffffff;
+	m_deviceContext->OMSetBlendState(m_blendState, blendFactor, sampleMask);
+}
+
+//------------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateBitmapFont(char const* fontFilePathWithoutExtension)
 {
 	std::string base = fontFilePathWithoutExtension;
@@ -531,18 +568,20 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 //------------------------------------------------------------------------------------------------
 void Renderer::SetBlendMode(BlendMode blendMode)
 {
-	if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
-	{
-	//	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	}
-	else if (blendMode == BlendMode::ADDITIVE)
-	{
-	//	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-	}
-	else
-	{
-		ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
-	}
+	//if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
+	//{
+	//	//	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	//	
+	//}
+	//else if (blendMode == BlendMode::ADDITIVE)
+	//{
+	////	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	//}
+	//else
+	//{
+	//	ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
+	//}
+	m_desiredBlendMode = blendMode;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -642,4 +681,3 @@ bool Renderer::CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, 
 	shaderBlob->Release();
 	return true;
 }
-

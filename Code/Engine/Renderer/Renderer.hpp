@@ -28,6 +28,12 @@ struct IDXGISwapChain;
 }\
 
 //------------------------------------------------------------------------------------------------
+// #undefine OPAQUE after including the Windows or DirectX headers as they also define it
+#if defined(OPAQUE)
+#undef OPAQUE
+#endif
+
+//------------------------------------------------------------------------------------------------
 struct Rgba8;
 struct Vertex;
 class Camera;
@@ -40,6 +46,8 @@ enum class BlendMode
 {
 	ALPHA,
 	ADDITIVE,
+	OPAQUE,
+	BLEND_STATES
 };
 
 //------------------------------------------------------------------------------------------------
@@ -56,32 +64,32 @@ public:
 	~Renderer();
 	
 	// Startup + Shutdown functionality
-	void		Startup();
-	void		Shutdown();
+	void			Startup();
+	void			Shutdown();
 
 	// Frame Rendering
-	void		BeginFrame();
-	void		EndFrame();
+	void			BeginFrame();
+	void			EndFrame();
 
 	// Rendering functions
-	void		CreateRenderingContext();
-	void		ClearScreen(Rgba8 const& clearColor);
-	void		BeginCamera(Camera const& camera);
-	void		EndCamera(Camera const& camera);
+	void			CreateRenderingContext();
+	void			ClearScreen(Rgba8 const& clearColor);
+	void			BeginCamera(Camera const& camera);
+	void			EndCamera(Camera const& camera);
 
 	// Drawing functions
-	void		DrawVertexArray(int numVertexes, Vertex const* vertexes);
-	void		BindTexture(Texture* textureOrNull);
-	void		SetBlendMode(BlendMode blendMode);
+	void			DrawVertexArray(int numVertexes, Vertex const* vertexes);
+	void			BindTexture(Texture* textureOrNull);
+	void			SetBlendMode(BlendMode blendMode);
 
 	// Shader functions
-	Shader*		CreateShader(char const* shaderName, char const* shaderSource);
-	bool		CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target);
-	void		BindShader(Shader* shader);
+	Shader*			CreateShader(char const* shaderName, char const* shaderSource);
+	bool			CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target);
+	void			BindShader(Shader* shader);
 
 	// Texture and BitMapFont file import functions
-	Texture*	CreateOrGetTextureFromFile(char const* fileDataPath);
-	BitmapFont* CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
+	Texture*		CreateOrGetTextureFromFile(char const* fileDataPath);
+	BitmapFont*		CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
 
 	// Vertex Buffer functions (DirectX 11)
 	VertexBuffer*	CreateVertexBuffer(const unsigned int size, unsigned int stride);
@@ -94,15 +102,24 @@ public:
 	void			CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
 	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
-public:
-	VertexBuffer*			m_immediateVBO = nullptr;
+	void			SetStatesIfChanged();
 
-	ID3D11RasterizerState*	m_rastersizerState = nullptr;
-	ID3D11RenderTargetView* m_renderTargetView = nullptr;
-	ID3D11Device*			m_device = nullptr;
-	ID3D11DeviceContext*	m_deviceContext = nullptr;
-	IDXGISwapChain*			m_swapChain = nullptr;
+public:
+	VertexBuffer*			m_immediateVBO		= nullptr;
+
+	// Core DX11 Member Variables
+	ID3D11RasterizerState*	m_rastersizerState	= nullptr;
+	ID3D11RenderTargetView* m_renderTargetView	= nullptr;
+	ID3D11Device*			m_device			= nullptr;
+	ID3D11DeviceContext*	m_deviceContext		= nullptr;
+	IDXGISwapChain*			m_swapChain			= nullptr;
 	
+	// Blending DX11 Member Variables
+
+	ID3D11BlendState*		m_blendState		= nullptr;
+	BlendMode				m_desiredBlendMode	= BlendMode::ALPHA;
+	ID3D11BlendState*		m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
+
 protected:
 	std::vector<Shader*> m_loadedShaders;
 
