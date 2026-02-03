@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Renderer/ConstantBuffer.hpp"
+#include "Engine/Core/Image.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Game/EngineBuildPreferences.hpp"
@@ -128,10 +129,13 @@ protected:
 
 	ConstantBuffer* m_cameraCBO = nullptr;
 
+	const Texture* m_defaultTexture = nullptr;
+
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
 	Texture*	CreateTextureFromFile(char const* fileDataPath);
 	Texture*	GetTextureFromFileName(char const* fileDataPath);
+	Texture*	CreateTextureFromImage(const Image& image);
 	
 	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
 

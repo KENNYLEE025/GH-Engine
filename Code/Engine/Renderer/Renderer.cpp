@@ -162,6 +162,9 @@ void Renderer::Startup()
 	{
 		ERROR_AND_DIE("CreateBlendState for BlendMode::OPAQUE failed")
 	}
+
+	m_defaultTexture = new Texture(IntVec2(2, 2), "Default");
+	BindTexture(nullptr);
 }
 
 //-----------------------------------------------------------------------------------------------+-
@@ -351,14 +354,22 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture(Texture* texture)
 {
+	//if (texture)
+	//{
+	//	//	glEnable(GL_TEXTURE_2D);
+	//	//	glBindTexture(GL_TEXTURE_2D, texture->m_textureID);
+	//}
+	//else
+	//{
+	////	glDisable(GL_TEXTURE_2D);
+	//}
 	if (texture)
 	{
-		//	glEnable(GL_TEXTURE_2D);
-		//	glBindTexture(GL_TEXTURE_2D, texture->m_textureID);
+		m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
 	}
 	else
 	{
-	//	glDisable(GL_TEXTURE_2D);
+		m_deviceContext->PSSetShaderResources(0, 1, &m_defaultTexture->m_shaderResourceView);
 	}
 }
 
@@ -374,6 +385,41 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 	}
 	return nullptr;
 }
+
+//-----------------------------------------------------------------------------------------------
+Texture* Renderer::CreateTextureFromImage(const Image& image)
+{
+	Texture* newTexture = new Texture(image.GetDimensions(), image.GetImageFilePath());
+
+	D3D11_TEXTURE2D_DESC textureDesc = {};
+	textureDesc.Width = image.GetDimensions().x;
+	textureDesc.Height = image.GetDimensions().y;
+	textureDesc.MipLevels = 1;
+	textureDesc.ArraySize = 1;
+	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	textureDesc.SampleDesc.Count = 1;
+	textureDesc.Usage = D3D11_USAGE_IMMUTABLE;
+	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+
+	D3D11_SUBRESOURCE_DATA textureData;
+	textureData.pSysMem = image.GetRawData();
+	textureData.SysMemPitch = 4 * image.GetDimensions().x;
+
+	HRESULT hr = m_device->CreateTexture2D(&textureDesc, &textureData, &newTexture->m_texture);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE(Stringf("CreateTextureFromImage failed for image file \"%s\".", image.GetImageFilePath()));
+	}
+
+	hr = m_device->CreateShaderResourceView(newTexture->m_texture, NULL, &newTexture->m_shaderResourceView);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE(Stringf("CreateShaderResourceView failed for image file \"%s\".", image.GetImageFilePath()));
+	}
+
+	return newTexture;
+}
+
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindShader(Shader* shader)
