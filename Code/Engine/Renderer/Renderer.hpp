@@ -52,6 +52,14 @@ enum class BlendMode
 };
 
 //------------------------------------------------------------------------------------------------
+enum class SamplerMode
+{
+	POINT_CLAMP,
+	BILINEAR_CLAMP,
+	COUNT
+};
+
+//------------------------------------------------------------------------------------------------
 struct RendererConfig
 {
 	bool m_isEnabled = true;
@@ -103,7 +111,11 @@ public:
 	void			CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
 	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
+	// State change function
 	void			SetStatesIfChanged();
+
+	// Sampler functions
+	void			SetSamplerMode(SamplerMode samplerMode);
 
 public:
 	VertexBuffer*			m_immediateVBO		= nullptr;
@@ -116,10 +128,14 @@ public:
 	IDXGISwapChain*			m_swapChain			= nullptr;
 	
 	// Blending DX11 Member Variables
-
 	ID3D11BlendState*		m_blendState		= nullptr;
 	BlendMode				m_desiredBlendMode	= BlendMode::ALPHA;
 	ID3D11BlendState*		m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
+
+	// Sampling DX11 Member Variables
+	ID3D11SamplerState* m_samplerState = nullptr;
+	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	ID3D11SamplerState* m_samplerStates[(int)(SamplerMode::COUNT)];
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
@@ -130,6 +146,11 @@ protected:
 	ConstantBuffer* m_cameraCBO = nullptr;
 
 	const Texture* m_defaultTexture = nullptr;
+
+#if defined(ENGINE_DEBUG_RENDER)
+	void* m_dxgiDebug = nullptr;
+	void* m_dxgiDebugModule = nullptr;
+#endif
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);

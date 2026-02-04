@@ -14,6 +14,9 @@ static const char* g_defaultShaderSource = R"(
         float pad1;
     };
     
+    Texture2D diffuseTexture : register(t0);
+    SamplerState diffuseSampler : register(s0);
+
     struct vs_input_t
     {
         float3 localPosition : POSITION;
@@ -57,6 +60,10 @@ static const char* g_defaultShaderSource = R"(
 
     float4 PixelMain(v2p_t input) : SV_Target0
     {
+        float4 textureColor = diffuseTexture.Sample(diffuseSampler, input.uv);
+        float4 vertexColor = input.color;
+        float4 color = textureColor * vertexColor;
+        clip(color.a - 0.01f);
         return input.color;
     }
 )";
