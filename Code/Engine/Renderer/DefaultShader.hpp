@@ -64,6 +64,6 @@ static const char* g_defaultShaderSource = R"(
         float4 vertexColor = input.color;
         float4 color = textureColor * vertexColor;
         clip(color.a - 0.01f);
-        return input.color;
+        return color;
     }
 )";
