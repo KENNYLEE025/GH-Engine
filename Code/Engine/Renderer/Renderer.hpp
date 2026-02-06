@@ -60,6 +60,24 @@ enum class SamplerMode
 };
 
 //------------------------------------------------------------------------------------------------
+enum class RasterizerMode
+{
+	SOLID_CULL_BACK,
+	SOLID_CULL_NONE,
+	WIREFRAME,
+	COUNT
+};
+
+//------------------------------------------------------------------------------------------------
+enum class DepthMode
+{
+	DISABLED,
+	READ_ONLY_LESS_EQUAL,
+	READ_WRITE_LESS_EQUAL,
+	COUNT
+};
+
+//------------------------------------------------------------------------------------------------
 struct RendererConfig
 {
 	bool m_isEnabled = true;

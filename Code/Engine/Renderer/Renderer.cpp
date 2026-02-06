@@ -141,8 +141,8 @@ void Renderer::Startup()
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
 	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
 	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
 	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
 	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
@@ -269,7 +269,7 @@ void Renderer::EndFrame()
 	// HDC displayDeviceContext = reinterpret_cast<HDC>(g_engine->m_window->m_displayDeviceContext);
 	// SwapBuffers(displayDeviceContext);
 
-	HRESULT hr = m_swapChain->Present(0, 0);
+	HRESULT hr = m_swapChain->Present(1, 0);
 	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
 	{
 		ERROR_AND_DIE("Device has been lost, application will now terminate");
@@ -470,7 +470,6 @@ Texture* Renderer::CreateTextureFromImage(const Image& image)
 
 	return newTexture;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindShader(Shader* shader)

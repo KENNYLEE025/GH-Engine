@@ -1,4 +1,4 @@
-#pragma once
+    #pragma once
 
 // Embedded Default HLSL shader source (raw string)
 static const char* g_defaultShaderSource = R"(
@@ -34,10 +34,7 @@ static const char* g_defaultShaderSource = R"(
     float RangeMap(float value, float inStart, float inEnd, float outStart, float outEnd)
     {
         float denom = inEnd - inStart;
-
-        // Avoid divide-by-zero
         float fraction = (abs(denom) < 1e-6f) ? 0.0f : ((value - inStart) / denom);
-
         return outStart + fraction * (outEnd - outStart);
     }
 
@@ -60,7 +57,9 @@ static const char* g_defaultShaderSource = R"(
 
     float4 PixelMain(v2p_t input) : SV_Target0
     {
-        float4 textureColor = diffuseTexture.Sample(diffuseSampler, input.uv);
+        float2 uv = input.uv;  
+        uv.y = 1.f - input.uv.y;
+        float4 textureColor = diffuseTexture.Sample(diffuseSampler, uv);
         float4 vertexColor = input.color;
         float4 color = textureColor * vertexColor;
         clip(color.a - 0.01f);
