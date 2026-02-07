@@ -198,6 +198,17 @@ void Renderer::Startup()
 //-----------------------------------------------------------------------------------------------+-
 void Renderer::Shutdown()
 {
+	if (m_deviceContext)
+	{
+		m_deviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+		m_deviceContext->RSSetState(nullptr);
+		m_deviceContext->VSSetShader(nullptr, nullptr, 0);
+		m_deviceContext->PSSetShader(nullptr, nullptr, 0);
+		m_deviceContext->IASetInputLayout(nullptr);
+		m_deviceContext->IASetVertexBuffers(0, 0, nullptr, nullptr, nullptr);
+		m_deviceContext->ClearState();
+		m_deviceContext->Flush();
+	} 
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
@@ -208,26 +219,34 @@ void Renderer::Shutdown()
 	}
 	m_loadedShaders.clear();
 
+	for (Texture* texture : m_loadedTextures)
+	{
+		delete texture;
+	}
+	m_loadedTextures.clear();
+
 	if (m_cameraCBO)
 	{
 		delete m_cameraCBO;
 		m_cameraCBO = nullptr;
 	}
-
-	DX_SAFE_RELEASE(m_blendState);
-
-	DX_SAFE_RELEASE(m_samplerState);
-	/*for (ID3D11SamplerState* samplerState : m_samplerStates)
+	
+	for (int i = 0; i < (int)BlendMode::BLEND_STATES; i++)
 	{
-		DX_SAFE_RELEASE(samplerState);
-	}*/
+		DX_SAFE_RELEASE(m_blendStates[i]);
+	}
+
+	for (int i = 0; i < (int)SamplerMode::COUNT; i++)
+	{
+		DX_SAFE_RELEASE(m_samplerStates[i]);
+	}
 
 	// Release DirectX objects
 	DX_SAFE_RELEASE(m_rastersizerState);
 	DX_SAFE_RELEASE(m_renderTargetView);
 	DX_SAFE_RELEASE(m_swapChain);
+
 	DX_SAFE_RELEASE(m_deviceContext);
-	DX_SAFE_RELEASE(m_device);
 
 #if defined(ENGINE_DEBUG_RENDER)
 	if (m_device)
@@ -241,6 +260,7 @@ void Renderer::Shutdown()
 		}
 	}
 #endif
+	DX_SAFE_RELEASE(m_device);
 
 //#if defined(ENGINE_DEBUG_RENDER)
 //	((IDXGIDebug*)m_dxgiDebug)->ReportLiveObjects(

@@ -151,9 +151,9 @@ public:
 	ID3D11BlendState*		m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
 
 	// Sampling DX11 Member Variables
-	ID3D11SamplerState* m_samplerState = nullptr;
-	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
-	ID3D11SamplerState* m_samplerStates[(int)(SamplerMode::COUNT)];
+	ID3D11SamplerState*		m_samplerState = nullptr;
+	SamplerMode				m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	ID3D11SamplerState*		m_samplerStates[(int)(SamplerMode::COUNT)];
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
