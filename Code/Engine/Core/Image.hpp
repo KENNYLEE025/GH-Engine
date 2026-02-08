@@ -9,10 +9,11 @@
 //-----------------------------------------------------------------------------------------------
 class Image
 {
+	friend class Renderer;
 public:
 	Image();
 	Image(char const* imageFilePath);
-	Image(IntVec2 size, Rgba8 color);
+	Image(IntVec2 size, Rgba8 color);	
 	~Image();
 
 	IntVec2				GetDimensions() const;
@@ -22,7 +23,7 @@ public:
 	const void*			GetRawData() const;
 
 private:
+	std::string			m_imageFilePath;
 	IntVec2				m_dimensions;
 	std::vector<Rgba8>	m_texelsArray;
-	std::string			m_imageFilePath;
 };

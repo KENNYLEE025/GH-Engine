@@ -1,5 +1,5 @@
 #include "Engine/Renderer/ConstantBuffer.hpp"
-#include "Renderer.hpp"
+#include <d3d11.h>
 
 //-----------------------------------------------------------------------------------------------
 ConstantBuffer::ConstantBuffer(size_t size)
@@ -10,5 +10,9 @@ ConstantBuffer::ConstantBuffer(size_t size)
 //-----------------------------------------------------------------------------------------------
 ConstantBuffer::~ConstantBuffer()
 {
-	DX_SAFE_RELEASE(m_buffer);
+	if (m_buffer)
+	{
+		m_buffer->Release();
+		m_buffer = nullptr;
+	}
 }

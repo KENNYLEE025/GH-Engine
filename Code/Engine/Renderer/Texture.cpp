@@ -4,33 +4,38 @@
 
 //-----------------------------------------------------------------------------------------------
 Texture::Texture()
+	: m_dimensions(0, 0)
+	, m_name()
+	, m_texture(nullptr)
+	, m_shaderResourceView(nullptr)
 {
-
 }
 
 //-----------------------------------------------------------------------------------------------
 Texture::Texture(IntVec2 dimensions, std::string name)
+	: m_dimensions(dimensions)
+	, m_name(std::move(name))
+	, m_texture(nullptr)
+	, m_shaderResourceView(nullptr)
 {
-	m_dimensions = dimensions;
-	m_name = name;
-
 }
 
 //-----------------------------------------------------------------------------------------------
 Texture::~Texture()
 {
+	// Release COM objects (do not delete)
 	DX_SAFE_RELEASE(m_texture);
 	DX_SAFE_RELEASE(m_shaderResourceView);
 }
 
 //-----------------------------------------------------------------------------------------------
 IntVec2 Texture::GetDimensions() const
-{ 
-	return m_dimensions; 
+{
+	return m_dimensions;
 }
 
 //-----------------------------------------------------------------------------------------------
 std::string const& Texture::GetImageFilePath() const
-{ 
-	return m_name; 
+{
+	return m_name;
 }

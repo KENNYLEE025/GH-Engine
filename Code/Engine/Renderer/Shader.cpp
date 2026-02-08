@@ -1,22 +1,33 @@
 #include "Engine/Renderer/Shader.hpp"
-
-#include "Engine/Renderer/Renderer.hpp"
-
 #include <d3d11.h>
 
-
 //-----------------------------------------------------------------------------------------------
-Shader::Shader(const ShaderConfig& config)
+Shader::Shader(ShaderConfig const& config)
+	: m_config(config)
+	, m_vertexShader(nullptr)
+	, m_pixelShader(nullptr)
+	, m_inputLayout(nullptr)
 {
-	m_config = config;
 }
 
 //-----------------------------------------------------------------------------------------------
 Shader::~Shader()
 {
-	DX_SAFE_RELEASE(m_inputLayout);
-	DX_SAFE_RELEASE(m_vertexShader);
-	DX_SAFE_RELEASE(m_pixelShader);
+	if (m_inputLayout)
+	{
+		m_inputLayout->Release();
+		m_inputLayout = nullptr;
+	}
+	if (m_pixelShader)
+	{
+		m_pixelShader->Release();
+		m_pixelShader = nullptr;
+	}
+	if (m_vertexShader)
+	{
+		m_vertexShader->Release();
+		m_vertexShader = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

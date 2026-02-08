@@ -50,7 +50,9 @@ Image::Image(IntVec2 size, Rgba8 color)
 		m_texelsArray.clear();
 	}
 
-	for (int pixel = 0; pixel < (size.x * size.y); pixel++)
+	int totalSize = size.x * size.y;
+	m_texelsArray.resize(totalSize);
+	for (int pixel = 0; pixel < (totalSize); pixel++)
 	{
 		m_texelsArray[pixel] = color;
 	}
@@ -82,7 +84,7 @@ const void* Image::GetRawData() const
 	{
 		return nullptr;
 	}
-	return static_cast<const void*>(m_texelsArray.data());
+	return m_texelsArray.data();
 }
 
 //-----------------------------------------------------------------------------------------------

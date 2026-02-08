@@ -38,10 +38,10 @@ Engine::~Engine()
 
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
-	m_audio = nullptr;
+	m_input = nullptr;
 
 	delete m_audio;
-	m_input = nullptr;
+	m_audio = nullptr;
 
 	delete m_console;
 	m_console = nullptr;

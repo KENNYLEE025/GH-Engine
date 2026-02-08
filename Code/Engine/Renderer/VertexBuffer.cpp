@@ -18,7 +18,11 @@ VertexBuffer::VertexBuffer(ID3D11Device* device, unsigned int size, unsigned int
 //-----------------------------------------------------------------------------------------------
 VertexBuffer::~VertexBuffer()
 {	
-	DX_SAFE_RELEASE(m_buffer);
+	if (m_buffer)
+	{
+		m_buffer->Release();
+		m_buffer = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
