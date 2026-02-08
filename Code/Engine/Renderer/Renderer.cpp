@@ -198,24 +198,37 @@ void Renderer::Startup()
 //-----------------------------------------------------------------------------------------------+-
 void Renderer::Shutdown()
 {
+#if defined(ENGINE_DEBUG_RENDER)
+	m_dxgiDebugModule = (void*)::LoadLibraryA("dxgidebug.dll");
+	if (m_dxgiDebugModule == nullptr)
+	{
+		ERROR_AND_DIE("Could not load dxgidebug.dll");
+	}
+
+	typedef HRESULT(WINAPI* GetDebugModuleCB)(REFIID, void**);
+	((GetDebugModuleCB)::GetProcAddress((HMODULE)m_dxgiDebugModule, "DXGIGetDebugInterface"))
+		(__uuidof(IDXGIDebug), &m_dxgiDebug);
+	if (m_dxgiDebug == nullptr)
+	{
+		ERROR_AND_DIE("Could not load debug module");
+	}
+#endif
+
 	if (m_deviceContext)
 	{
-		m_deviceContext->OMSetRenderTargets(0, nullptr, nullptr);
-		m_deviceContext->RSSetState(nullptr);
-		m_deviceContext->VSSetShader(nullptr, nullptr, 0);
-		m_deviceContext->PSSetShader(nullptr, nullptr, 0);
-		m_deviceContext->IASetInputLayout(nullptr);
-		m_deviceContext->IASetVertexBuffers(0, 0, nullptr, nullptr, nullptr);
 		m_deviceContext->ClearState();
 		m_deviceContext->Flush();
 	} 
+
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
+	delete m_cameraCBO;
+	m_cameraCBO = nullptr;
+	
 	for (Shader* shader : m_loadedShaders)
 	{
 		delete shader;
-		shader = nullptr;
 	}
 	m_loadedShaders.clear();
 
@@ -225,12 +238,12 @@ void Renderer::Shutdown()
 	}
 	m_loadedTextures.clear();
 
-	if (m_cameraCBO)
+	for (auto& kv : m_loadedFonts)
 	{
-		delete m_cameraCBO;
-		m_cameraCBO = nullptr;
+		delete kv.second;
 	}
-	
+	m_loadedFonts.clear();;
+
 	for (int i = 0; i < (int)BlendMode::BLEND_STATES; i++)
 	{
 		DX_SAFE_RELEASE(m_blendStates[i]);
@@ -248,32 +261,20 @@ void Renderer::Shutdown()
 
 	DX_SAFE_RELEASE(m_deviceContext);
 
-#if defined(ENGINE_DEBUG_RENDER)
-	if (m_device)
-	{
-		ID3D11Debug* d3dDebug = nullptr;
-		if (SUCCEEDED(m_device->QueryInterface(__uuidof(ID3D11Debug), (void**)&d3dDebug)))
-		{
-			// D3D11_RLDO_DETAIL gives detailed report to the debug output
-			d3dDebug->ReportLiveDeviceObjects(D3D11_RLDO_DETAIL);
-			d3dDebug->Release();
-		}
-	}
-#endif
 	DX_SAFE_RELEASE(m_device);
 
-//#if defined(ENGINE_DEBUG_RENDER)
-//	((IDXGIDebug*)m_dxgiDebug)->ReportLiveObjects(
-//		DXGI_DEBUG_ALL,
-//		(DXGI_DEBUG_RLO_FLAGS)(DXGI_DEBUG_RLO_DETAIL | DXGI_DEBUG_RLO_IGNORE_INTERNAL)
-//	);
-//
-//	((IDXGIDebug*)m_dxgiDebug)->Release();
-//	m_dxgiDebug = nullptr;
-//
-//	::FreeLibrary((HMODULE)m_dxgiDebugModule);
-//	m_dxgiDebugModule = nullptr;
-//#endif
+#if defined(ENGINE_DEBUG_RENDER)
+	((IDXGIDebug*)m_dxgiDebug)->ReportLiveObjects(
+		DXGI_DEBUG_ALL,
+		(DXGI_DEBUG_RLO_FLAGS)(DXGI_DEBUG_RLO_DETAIL | DXGI_DEBUG_RLO_IGNORE_INTERNAL)
+	);
+
+	((IDXGIDebug*)m_dxgiDebug)->Release();
+	m_dxgiDebug = nullptr;
+
+	::FreeLibrary((HMODULE)m_dxgiDebugModule);
+	m_dxgiDebugModule = nullptr;
+#endif
 }
 
 //-----------------------------------------------------------------------------------------------
