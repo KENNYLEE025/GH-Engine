@@ -1,0 +1,179 @@
+#include "Engine/Core/Clock.hpp"
+#include "Engine/Core/Time.hpp"
+
+//-----------------------------------------------------------------------------------------------
+Clock::Clock()
+{
+	m_parent = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+Clock::Clock(Clock& parent)
+{
+	m_parent = &parent;
+}
+
+//-----------------------------------------------------------------------------------------------
+Clock::~Clock()
+{
+	if (m_parent)
+	{
+		m_parent->RemoveChild(this);
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::Reset()
+{
+	m_deltaSeconds = 0.0;
+	m_frameCount = 0;
+	m_lastUpdateTimeInSeconds = GetCurrentTimeSeconds();
+	m_totalSeconds = 0.0;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Clock::isPaused()
+{
+	return m_isPaused;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::Pause()
+{
+	m_isPaused = true;
+	m_pauseAfterFrame = false;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::Unpause()
+{
+	m_isPaused = false;
+	m_pauseAfterFrame = false;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::TogglePause()
+{
+	m_isPaused = !m_isPaused;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::SingleStepFrame()
+{
+	m_isPaused = false;
+	m_pauseAfterFrame = true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::SetTimeScale(double timeScale)
+{
+	m_timeScale = timeScale;
+}
+
+//-----------------------------------------------------------------------------------------------
+double Clock::GetTimeScale() const
+{
+	return m_timeScale;
+}
+
+//-----------------------------------------------------------------------------------------------
+double Clock::GetDeltaSeconds() const
+{
+	return m_deltaSeconds;
+}
+
+//-----------------------------------------------------------------------------------------------
+double Clock::GetTotalSeconds() const
+{
+	return m_totalSeconds;
+}
+
+//-----------------------------------------------------------------------------------------------
+double Clock::GetFrameRate() const
+{
+	if (m_deltaSeconds <= 0.0)
+	{
+		return 0.0;
+	}
+	return 1.0 / m_deltaSeconds;
+}
+
+//-----------------------------------------------------------------------------------------------
+int Clock::GetFrameCount() const
+{
+	return m_frameCount;
+}
+
+//-----------------------------------------------------------------------------------------------
+Clock& Clock::GetSystemClock()
+{
+	// TODO
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::TickSystemClock()
+{
+	// TODO
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::Tick()
+{
+	double timeNow = GetCurrentTimeSeconds();
+	m_deltaSeconds = timeNow - m_lastUpdateTimeInSeconds;
+	m_lastUpdateTimeInSeconds = timeNow;
+	
+	if (m_deltaSeconds > m_maxDeltaSeconds)
+	{
+		m_deltaSeconds = m_maxDeltaSeconds;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::Advance(double deltaSeconds)
+{
+	if (m_isPaused)
+	{
+		m_deltaSeconds = 0.0;
+	}
+	else
+	{
+		m_deltaSeconds = deltaSeconds * m_timeScale;
+	}
+
+	m_totalSeconds = m_deltaSeconds;
+	m_frameCount++;
+
+	for (Clock* childClock : m_children)
+	{
+		if (childClock)
+		{
+			childClock->Advance(deltaSeconds);
+		}
+	}
+
+	if (m_pauseAfterFrame)
+	{
+		m_isPaused = true;
+		m_pauseAfterFrame = false;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::AddChild(Clock* childClock)
+{
+	m_children.push_back(childClock);
+}
+
+//-----------------------------------------------------------------------------------------------
+void Clock::RemoveChild(Clock* childClock)
+{
+	for (Clock*& clock : m_children)
+	{
+		if (clock == childClock)
+		{
+			clock = nullptr;
+			return;
+		}
+	}
+}
