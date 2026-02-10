@@ -37,6 +37,16 @@ void EventSystem::FireEvent(std::string const& eventName)
 //-----------------------------------------------------------------------------------------------
 void EventSystem::FireEvent(std::string const& eventName, EventArgs& args)
 {
+	auto event = m_listOfSubscribersByEventName.find(eventName);
+	if (event == m_listOfSubscribersByEventName.end() || event->second.empty())
+	{
+		if (g_engine && g_engine->m_console)
+		{
+			g_engine->m_console->AddLine(Stringf("Unknown command: %s", eventName.c_str()), g_engine->m_console->COLOR_ERROR);
+		}
+		return;
+	}
+
 	SubscriberList& subscribers = m_listOfSubscribersByEventName[eventName];
 	for (int i = 0; i < (int)subscribers.size(); i++)
 	{
@@ -52,11 +62,27 @@ void EventSystem::FireEvent(std::string const& eventName, EventArgs& args)
 }
 
 //-----------------------------------------------------------------------------------------------
+std::vector<std::string> EventSystem::GetRegisteredEvents() const
+{
+	std::vector<std::string> eventNames;
+	eventNames.reserve((int)m_listOfSubscribersByEventName.size());
+	for (auto const& pair : m_listOfSubscribersByEventName)
+	{
+		if (!pair.second.empty())
+		{
+			eventNames.push_back(pair.first);
+		}
+	}
+
+	return eventNames;
+}
+
+//-----------------------------------------------------------------------------------------------
 void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction)
 {
 	if (g_engine && g_engine->m_events)
 	{
-		SubscribeEventCallbackFunction(eventName, callBackFunction);
+		g_engine->m_events->SubscribeEventCallbackFunction(eventName, callBackFunction);
 	}
 }
 
@@ -65,7 +91,7 @@ void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbac
 {
 	if (g_engine && g_engine->m_events)
 	{
-		UnSubscribeEventCallbackFunction(eventName, callBackFunction);
+		g_engine->m_events->UnSubscribeEventCallbackFunction(eventName, callBackFunction);
 	}
 }
 
@@ -74,7 +100,7 @@ void FireEvent(std::string const& eventName)
 {
 	if (g_engine && g_engine->m_events)
 	{
-		FireEvent(eventName);
+		g_engine->m_events->FireEvent(eventName);
 	}
 }
 
@@ -83,7 +109,7 @@ void FireEvent(std::string const& eventName, EventArgs& args)
 {
 	if (g_engine && g_engine->m_events)
 	{
-		FireEvent(eventName, args);
+		g_engine->m_events->FireEvent(eventName, args);
 	}
 }
 

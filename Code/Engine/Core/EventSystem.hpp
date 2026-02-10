@@ -30,13 +30,13 @@ public:
 	void BeginFrame() {}
 	void EndFrame() {}
 	
-	// TODO FIX IMPLMENTATION
 	void SubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
 	void UnSubscribeEventCallbackFunction(std::string const& eventName, EventCallbackFunction callBackFunction);
 
 	void FireEvent(std::string const& eventName);
 	void FireEvent(std::string const& eventName, EventArgs& args);
 
+	std::vector<std::string> GetRegisteredEvents() const;
 
 public:
 	

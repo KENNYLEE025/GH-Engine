@@ -69,8 +69,8 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		case WM_CLOSE:
 		{
 
-			//g_app->SetIsQuitting();
-			ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
+			FireEvent("Quit");
+			//ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
 			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
 		}
 
@@ -78,17 +78,29 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
-			unsigned char keyCode = (unsigned char)wParam;
-			g_engine->m_input->HandleKeyPressed(keyCode);
-			break;
+            // Replace this line:
+            // args.SetValue("KeyCode", (unsigned char)wParam);
+
+            // With this:
+			EventArgs args;
+            args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
+			FireEvent("KeyPressed", args);
+			return 0;
+			// unsigned char keyCode = (unsigned char)wParam;
+			// g_engine->m_input->HandleKeyPressed(keyCode);
+			// break;
 		}
 
 		// Raw physical keyboard "key-was-just-released" event (case-insensitive, not translated)
 		case WM_KEYUP:
 		{
-			unsigned char keyCode = (unsigned char)wParam;
-			g_engine->m_input->HandleKeyReleased(keyCode);
-			break;
+			EventArgs args;
+			args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
+			FireEvent("KeyReleased", args);
+			return 0;
+			// unsigned char keyCode = (unsigned char)wParam;
+			// g_engine->m_input->HandleKeyReleased(keyCode);
+			// break;
 		}
 
 		// --- Mouse Inputs ---

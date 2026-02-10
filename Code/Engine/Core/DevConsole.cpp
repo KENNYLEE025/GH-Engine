@@ -4,7 +4,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
-DevConsole::DevConsole(DevConsoleConfig	config, DevConsoleMode mode)
+DevConsole::DevConsole(DevConsoleConfig	const& config, DevConsoleMode mode)
 	: m_config(config)
 {
 	m_mode = mode;
@@ -107,6 +107,38 @@ DevConsoleMode DevConsole::GetMode() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void DevConsole::ToggleOpen()
+{
+	m_isOpen = !m_isOpen;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::IsOpen()
+{
+	return m_isOpen;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::Event_CharInput(EventArgs& args)
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::Command_Clear(EventArgs& args)
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::Command_Help(EventArgs& args)
+{
+	std::vector<std::string> commandList = g_engine->m_events->GetRegisteredEvents();
+	g_engine->m_console->AddLine("Available commands:", g_engine->m_console->COLOR_INFO_MAJOR);
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
 void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect) const
 {
 	if (m_mode != OPEN_FULL)
@@ -163,3 +195,11 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 		g_engine->m_renderer->DrawVertexArray((int)textVerts.size(), textVerts.data());
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+const Rgba8 DevConsole::COLOR_ERROR = Rgba8::RED;
+const Rgba8 DevConsole::COLOR_INFO_MAJOR = Rgba8::GRAY;
+const Rgba8 DevConsole::COLOR_INFO_MINOR = Rgba8(63, 63, 63, 255);
+const Rgba8 DevConsole::COLOR_WARNING = Rgba8::YELLOW;
+const Rgba8 DevConsole::INPUT_INSERTION_POINT = Rgba8::WHITE;
+const Rgba8 DevConsole::INPUT_TEXT = Rgba8::WHITE;

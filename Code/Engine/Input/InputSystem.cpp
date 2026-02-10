@@ -1,5 +1,5 @@
 #include "Engine/Input/InputSystem.hpp"
-
+#include "Engine/Core/Engine.hpp"
 #define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
 #include <windows.h>
 
@@ -15,19 +15,31 @@ unsigned char const KEYCODE_F8					= VK_F8;
 unsigned char const KEYCODE_F9					= VK_F9;
 unsigned char const KEYCODE_F10					= VK_F10;
 unsigned char const KEYCODE_F11					= VK_F11;
+unsigned char const KEYCODE_F12					= VK_F12;
+
 unsigned char const KEYCODE_ESC					= VK_ESCAPE;
+unsigned char const KEYCODE_TILDE				= VK_OEM_3;
+
 unsigned char const KEYCODE_UPARROW				= VK_UP;
 unsigned char const KEYCODE_DOWNARROW			= VK_DOWN;
 unsigned char const KEYCODE_LEFTARROW			= VK_LEFT;
 unsigned char const KEYCODE_RIGHTARROW			= VK_RIGHT;
+
 unsigned char const KEYCODE_LEFT_MOUSE_BUTTON	= VK_LBUTTON;
 unsigned char const KEYCODE_RIGHT_MOUSE_BUTTON	= VK_RBUTTON;
 unsigned char const KEYCODE_MIDDLE_MOUSE_BUTTON = VK_MBUTTON;
-unsigned char const KEYCODE_TILDE				= VK_OEM_3;
+
 unsigned char const KEYCODE_PLUS				= VK_ADD;
 unsigned char const KEYCODE_MINUS				= VK_SUBTRACT;
 unsigned char const	KEYCODE_MULTIPLY			= VK_MULTIPLY;
 unsigned char const KEYCODE_DIVIDE				= VK_DIVIDE;
+
+unsigned char const	KEYCODE_RETURN				= VK_RETURN;
+unsigned char const	KEYCODE_BACK				= VK_BACK;
+unsigned char const	KEYCODE_INSERT				= VK_INSERT;
+unsigned char const	KEYCODE_DELETE				= VK_DELETE;
+unsigned char const	KEYCODE_HOME				= VK_HOME;
+unsigned char const	KEYCODE_END					= VK_END;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
@@ -48,7 +60,7 @@ InputSystem::~InputSystem()
 //-----------------------------------------------------------------------------------------------
 void InputSystem::Startup()
 {
-
+	g_engine->m_events->SubscribeEventCallbackFunction("KeyPressed", InputSystem::Event_KeyPressed);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -109,4 +121,29 @@ bool InputSystem::wasKeyJustReleased(unsigned char keyCode) const
 XBoxController const& InputSystem::GetController(int controllerID)
 {
 	return m_controllers[controllerID];
+}
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::Event_KeyPressed(EventArgs& args)
+{
+	if (!g_engine->m_input)
+	{
+		return false;
+	}
+
+	unsigned char keyCode = (unsigned char)args.GetValue("KeyCode", -1);
+	g_engine->m_input->HandleKeyPressed(keyCode);
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::Event_KeyReleased(EventArgs& args)
+{
+	if (!g_engine->m_input)
+	{
+		return false;
+	}
+
+	unsigned char keyCode = (unsigned char)args.GetValue("KeyCode", -1);
+	g_engine->m_input->HandleKeyPressed(keyCode);
+	return true;
 }

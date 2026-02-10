@@ -2,6 +2,8 @@
 
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/XBoxController.hpp"
+#include "Engine/Core/EventSystem.hpp"
+
 
 //-----------------------------------------------------------------------------------------------
 extern unsigned char const	KEYCODE_F1;
@@ -15,19 +17,31 @@ extern unsigned char const	KEYCODE_F8;
 extern unsigned char const	KEYCODE_F9;
 extern unsigned char const	KEYCODE_F10;
 extern unsigned char const	KEYCODE_F11;
+extern unsigned char const	KEYCODE_F12;
+
 extern unsigned char const	KEYCODE_ESC;
+extern unsigned char const	KEYCODE_TILDE;
+
 extern unsigned char const	KEYCODE_UPARROW;
 extern unsigned char const	KEYCODE_DOWNARROW;
 extern unsigned char const	KEYCODE_LEFTARROW;
 extern unsigned char const	KEYCODE_RIGHTARROW;
+
 extern unsigned char const	KEYCODE_LEFT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_RIGHT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_MIDDLE_MOUSE_BUTTON;
-extern unsigned char const	KEYCODE_TILDE;
+
 extern unsigned char const	KEYCODE_PLUS;
 extern unsigned char const	KEYCODE_MINUS;
 extern unsigned char const	KEYCODE_MULTIPLY;
 extern unsigned char const	KEYCODE_DIVIDE;
+
+extern unsigned char const	KEYCODE_RETURN;
+extern unsigned char const	KEYCODE_BACK;
+extern unsigned char const	KEYCODE_INSERT;
+extern unsigned char const	KEYCODE_DELETE;
+extern unsigned char const	KEYCODE_HOME;
+extern unsigned char const	KEYCODE_END;
 
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
@@ -63,6 +77,9 @@ public:
 	
 	InputConfig m_config;
 
+public:
+	static bool Event_KeyPressed(EventArgs& args);
+	static bool Event_KeyReleased(EventArgs& args);
 protected:
 	KeyButtonState m_keyStates[NUM_KEYCODES];
 	XBoxController m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
