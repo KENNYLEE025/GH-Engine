@@ -34,10 +34,7 @@
 		}
 		if (g_engine && g_engine->m_events)
 		{
-			g_engine->m_events->SubscribeEventCallbackFunction("KeyPressed", DevConsole::Event_KeyPressed);
 			g_engine->m_events->SubscribeEventCallbackFunction("CharInput", DevConsole::Event_CharInput);
-
-			// Register built-in console commands so user can call them via the event system as well
 			g_engine->m_events->SubscribeEventCallbackFunction("help", DevConsole::Command_Help);
 			g_engine->m_events->SubscribeEventCallbackFunction("clear", DevConsole::Command_Clear);
 			//g_engine->m_events->SubscribeEventCallbackFunction("quit", DevConsole::Quit);
@@ -52,6 +49,45 @@
 	//-----------------------------------------------------------------------------------------------
 	void DevConsole::BeginFrame()
 	{
+		if (!g_engine || !g_engine->m_input)
+		{
+			return;
+		}
+		DevConsole* console = g_engine->m_console;
+
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_TILDE))
+		{
+			console->ToggleOpen();
+			return;
+		}
+		if (!console->IsOpen())
+		{
+			return;
+		}
+
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RETURN))
+		{
+			ExecuteInput();
+			ResetInsertionPointBlink();
+			return;
+		}
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+		{
+			OnEscape();
+			ResetInsertionPointBlink();
+			return;
+		}
+
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))		OnLeftArrow();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))		OnRightArrow();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_HOME))				OnHome();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_END))				OnEnd();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_BACK))				OnBackspace();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DELETE))			OnDelete();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))			OnHistoryUp();
+		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))		OnHistoryDown();
+
+		ResetInsertionPointBlink();
 	}
 
 	//-----------------------------------------------------------------------------------------------
@@ -306,36 +342,6 @@
 	//-----------------------------------------------------------------------------------------------
 	bool DevConsole::Event_KeyPressed(EventArgs& args)
 	{
-		if (!g_engine->m_input)
-		{
-			return false;
-		}
-
-		int keyCode = (unsigned char)args.GetValue("KeyCode", -1);
-		DevConsole* console = g_engine->m_console;
-		if (keyCode == KEYCODE_TILDE)
-		{
-			console->ToggleOpen();
-			return true;
-		}
-
-		if (!console->IsOpen())
-		{
-			return false;
-		}
-
-		if (keyCode == KEYCODE_RETURN)			console->ExecuteInput();
-		if (keyCode == KEYCODE_ESC)				console->OnEscape();
-		if (keyCode == KEYCODE_LEFTARROW)		console->OnLeftArrow();	
-		if (keyCode ==  KEYCODE_RIGHTARROW)		console->OnRightArrow();
-		if (keyCode == KEYCODE_HOME)			console->OnHome();
-		if (keyCode == KEYCODE_END)				console->OnEnd();
-		if (keyCode == KEYCODE_BACK)			console->OnBackspace();
-		if (keyCode == KEYCODE_DELETE)			console->OnDelete();
-		if (keyCode == KEYCODE_UPARROW)			console->OnHistoryUp();
-		if (keyCode == KEYCODE_DOWNARROW)		console->OnHistoryDown();
-		
-		console->ResetInsertionPointBlink();
 		return true;
 	}
 

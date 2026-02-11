@@ -84,7 +84,7 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
             // With this:
 			EventArgs args;
             args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
-			FireEvent("KeyPressed", args);
+			g_engine->m_events->FireEvent("KeyPressed", args);
 			return 0;
 			// unsigned char keyCode = (unsigned char)wParam;
 			// g_engine->m_input->HandleKeyPressed(keyCode);
@@ -96,7 +96,7 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		{
 			EventArgs args;
 			args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
-			FireEvent("KeyReleased", args);
+			g_engine->m_events->FireEvent("KeyReleased", args);
 			return 0;
 			// unsigned char keyCode = (unsigned char)wParam;
 			// g_engine->m_input->HandleKeyReleased(keyCode);

@@ -18,7 +18,7 @@ unsigned char const KEYCODE_F11					= VK_F11;
 unsigned char const KEYCODE_F12					= VK_F12;
 
 unsigned char const KEYCODE_ESC					= VK_ESCAPE;
-unsigned char const KEYCODE_TILDE				= VK_OEM_3;
+unsigned char const KEYCODE_TILDE				= 0xC0;
 
 unsigned char const KEYCODE_UPARROW				= VK_UP;
 unsigned char const KEYCODE_DOWNARROW			= VK_DOWN;
@@ -61,6 +61,7 @@ InputSystem::~InputSystem()
 void InputSystem::Startup()
 {
 	g_engine->m_events->SubscribeEventCallbackFunction("KeyPressed", InputSystem::Event_KeyPressed);
+	g_engine->m_events->SubscribeEventCallbackFunction("KeyReleased", InputSystem::Event_KeyReleased);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -143,6 +144,6 @@ bool InputSystem::Event_KeyReleased(EventArgs& args)
 	}
 
 	unsigned char keyCode = (unsigned char)args.GetValue("KeyCode", -1);
-	g_engine->m_input->HandleKeyPressed(keyCode);
-	return true;
+	g_engine->m_input->HandleKeyReleased(keyCode);
+	return false;
 }
