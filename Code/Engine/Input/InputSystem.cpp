@@ -122,7 +122,7 @@ XBoxController const& InputSystem::GetController(int controllerID)
 {
 	return m_controllers[controllerID];
 }
-//-----------------------------------------------------------------------------------------------
+
 bool InputSystem::Event_KeyPressed(EventArgs& args)
 {
 	if (!g_engine->m_input)
@@ -132,9 +132,8 @@ bool InputSystem::Event_KeyPressed(EventArgs& args)
 
 	unsigned char keyCode = (unsigned char)args.GetValue("KeyCode", -1);
 	g_engine->m_input->HandleKeyPressed(keyCode);
-	return true;
+	return false;
 }
-
 //-----------------------------------------------------------------------------------------------
 bool InputSystem::Event_KeyReleased(EventArgs& args)
 {

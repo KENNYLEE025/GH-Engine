@@ -5,6 +5,7 @@
 //-----------------------------------------------------------------------------------------------
 class Timer
 {
+public:
 	explicit Timer(double period, const Clock* clock = nullptr);
 
 	void Start();

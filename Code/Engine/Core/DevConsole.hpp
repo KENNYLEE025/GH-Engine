@@ -65,6 +65,19 @@ public:
 	void			ToggleOpen();
 	bool			IsOpen();
 	
+	// Dev console output
+	void			OnEscape();
+	void			OnLeftArrow();
+	void			OnRightArrow();
+	void			OnHome();
+	void			OnEnd();
+	void			OnDelete();
+	void			OnBackspace();
+	void			OnHistoryUp();
+	void			OnHistoryDown();
+	void			ResetInsertionPointBlink();
+	void			ExecuteInput();
+
 public:
 	static bool		Event_KeyPressed(EventArgs& args);
 	static bool		Event_CharInput(EventArgs& args);
