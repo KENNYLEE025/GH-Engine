@@ -28,7 +28,7 @@
 	{
 		if (!m_insertionPointBlinkTimer)
 		{
-			m_insertionPointBlinkTimer = new Timer(0.5, nullptr);
+			m_insertionPointBlinkTimer = new Timer(0.5, &g_engine->m_systemClock);
 			m_insertionPointBlinkTimer->Start();
 			m_insertionPointVisible = true;
 		}
@@ -53,11 +53,22 @@
 		{
 			return;
 		}
+
+		if (m_insertionPointBlinkTimer && m_insertionPointBlinkTimer->DecrementPeriodIfElapsed())
+		{
+			m_insertionPointVisible = !m_insertionPointVisible;
+		}
+
 		DevConsole* console = g_engine->m_console;
 
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_TILDE))
 		{
 			console->ToggleOpen();
+			if (m_mode == HIDDEN)
+			{
+				OnEscape();
+			}
+			
 			return;
 		}
 		if (!console->IsOpen())
@@ -86,8 +97,6 @@
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DELETE))			OnDelete();
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))			OnHistoryUp();
 		if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))		OnHistoryDown();
-
-		ResetInsertionPointBlink();
 	}
 
 	//-----------------------------------------------------------------------------------------------
@@ -305,8 +314,12 @@
 	//-----------------------------------------------------------------------------------------------
 	void DevConsole::ResetInsertionPointBlink()
 	{
-		m_insertionPointBlinkTimer->Start();
 		m_insertionPointVisible = true;
+
+		if (m_insertionPointBlinkTimer)
+		{
+			m_insertionPointBlinkTimer->Start();
+		}
 	}
 
 	//-----------------------------------------------------------------------------------------------

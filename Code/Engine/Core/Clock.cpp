@@ -13,6 +13,7 @@ Clock::Clock()
 Clock::Clock(Clock& parent)
 {
 	m_parent = &parent;
+	m_parent->AddChild(this);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -122,13 +123,26 @@ void Clock::TickSystemClock()
 void Clock::Tick()
 {
 	double timeNow = GetCurrentTimeSeconds();
-	m_deltaSeconds = timeNow - m_lastUpdateTimeInSeconds;
+	if (m_lastUpdateTimeInSeconds == 0.0)
+	{
+		m_lastUpdateTimeInSeconds = timeNow;
+		return;
+	}
+
+	double rawDeltaSeconds = timeNow - m_lastUpdateTimeInSeconds;
 	m_lastUpdateTimeInSeconds = timeNow;
 	
-	if (m_deltaSeconds > m_maxDeltaSeconds)
+	if (rawDeltaSeconds < 0.0)
 	{
-		m_deltaSeconds = m_maxDeltaSeconds;
+		rawDeltaSeconds = 0.0;
 	}
+
+	if (rawDeltaSeconds > m_maxDeltaSeconds)
+	{
+		rawDeltaSeconds = m_maxDeltaSeconds;
+	}
+
+	Advance(rawDeltaSeconds);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -138,19 +152,18 @@ void Clock::Advance(double deltaSeconds)
 	{
 		m_deltaSeconds = 0.0;
 	}
-	else
-	{
-		m_deltaSeconds = deltaSeconds * m_timeScale;
-	}
+	
+	double scaledDelta = deltaSeconds * m_timeScale;
 
-	m_totalSeconds = m_deltaSeconds;
+	m_deltaSeconds = scaledDelta;
+	m_totalSeconds += m_deltaSeconds;
 	m_frameCount++;
 
 	for (Clock* childClock : m_children)
 	{
 		if (childClock)
 		{
-			childClock->Advance(deltaSeconds);
+			childClock->Advance(m_deltaSeconds);
 		}
 	}
 

@@ -5,6 +5,7 @@ Engine* g_engine = nullptr;
 //-----------------------------------------------------------------------------------------------
 Engine::Engine(EngineConfig const& config)
 	: m_config(config)
+	, m_systemClock(Clock::GetSystemClock())
 {
 	g_engine = this;
 
@@ -59,6 +60,8 @@ Engine::~Engine()
 //-----------------------------------------------------------------------------------------------
 void Engine::BeginFrame()
 {	
+	Clock::TickSystemClock();
+
 	if (m_events)	m_events->BeginFrame();
 	if (m_window)	m_window->BeginFrame();
 	if (m_renderer) m_renderer->BeginFrame();

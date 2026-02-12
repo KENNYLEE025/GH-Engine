@@ -2,11 +2,11 @@
 
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/Timer.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
-#include "Engine/Core/Timer.hpp"
 #include <string>
 #include <vector>
 
@@ -96,6 +96,9 @@ public:
 	static const Rgba8 COLOR_INFO_MINOR;
 	static const Rgba8 INPUT_TEXT;
 	static const Rgba8 INPUT_INSERTION_POINT;
+
+protected:
+	double						m_nextBlinkTime = 0.0;
 
 protected:
 	DevConsoleConfig			m_config;
