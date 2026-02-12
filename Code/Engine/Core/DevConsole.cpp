@@ -517,7 +517,7 @@
 			rowBounds.m_maxs.x -= innerBoundsX;
 			rowBounds.m_mins.y += innerBoundsY;
 			rowBounds.m_maxs.y -= innerBoundsY;
-			font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, lineHeight, line.m_textColor, fontAspect, centerLeftAlignment);
+			font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, lineHeight, line.m_textColor, fontAspect, centerLeftAlignment, SHRINK_TO_FIT);
 		}
 			
 		// Draw input box
@@ -532,31 +532,51 @@
 
 		std::string inputLine = "> " + m_inputText;
 
-		font.AddVertsForTextInBox2D(textVerts, inputLine, paddedInputTextBounds, lineHeight, INPUT_TEXT, fontAspect, centerLeftAlignment);
+
+		float const boxWidth = paddedInputTextBounds.GetDimensions().x;
+		float const boxHeight = paddedInputTextBounds.GetDimensions().y;
+		float const fullWidthAtLineHeight = font.GetTextWidth(lineHeight, inputLine, fontAspect);
+
+		float shrinkScale = 1.f;
+		if (fullWidthAtLineHeight > boxWidth && fullWidthAtLineHeight > 0.f)
+		{
+			shrinkScale = boxWidth / fullWidthAtLineHeight;
+		}
+
+		float effectiveCellHeight = lineHeight * shrinkScale;
+
+		if (effectiveCellHeight > boxHeight)
+		{
+			effectiveCellHeight = boxHeight;
+		}
+
+		font.AddVertsForTextInBox2D(textVerts, inputLine, paddedInputTextBounds, effectiveCellHeight, INPUT_TEXT, fontAspect, centerLeftAlignment, OVERRUN);
 
 		// Draw cursor box
 		if (m_insertionPointVisible)
 		{
-			// Clamp insertion position
 			int cursorPos = m_insertionPointPosition;
-			if (cursorPos < 0)
-			{
-				cursorPos = 0;
-			}
+			if (cursorPos < 0) cursorPos = 0;
+			if (cursorPos > (int)m_inputText.size()) cursorPos = (int)m_inputText.size();
 
-			if (cursorPos > (int)m_inputText.size())
-			{
-				cursorPos = (int)m_inputText.size();
-			}
+			std::string const beforeCursor = "> " + m_inputText.substr(0, cursorPos);
 
-			// Cursor X = start + width of the text before insertion point
-			std::string beforeCursor = "> " + m_inputText.substr(0, cursorPos);
-			float cursorOffsetX = font.GetTextWidth(lineHeight, beforeCursor, fontAspect);
 
-			const float cursorWidth = 2.f;
-			float cursorX = paddedInputTextBounds.m_mins.x + cursorOffsetX;
+			float const beforeCursorWidth = font.GetTextWidth(effectiveCellHeight, beforeCursor, fontAspect);
+			float const renderedTextWidth = font.GetTextWidth(effectiveCellHeight, inputLine, fontAspect);
 
-			AABB2 cursorBox(Vec2(cursorX, inputBounds.m_mins.y + innerBoundsY), Vec2(cursorX + cursorWidth, inputBounds.m_maxs.y - innerBoundsY));
+			float const leftoverX = boxWidth - renderedTextWidth;
+			float const alignOffsetX = (leftoverX > 0.f) ? (leftoverX * centerLeftAlignment.x) : 0.f;
+
+			float const leftoverY = boxHeight - effectiveCellHeight;
+			float const alignOffsetY = (leftoverY > 0.f) ? (leftoverY * centerLeftAlignment.y) : 0.f;
+
+			float const cursorX = paddedInputTextBounds.m_mins.x + alignOffsetX + beforeCursorWidth;
+			float const cursorBottom = paddedInputTextBounds.m_mins.y + alignOffsetY;
+
+			float const cursorWidth = 2.f;
+
+			AABB2 cursorBox(Vec2(cursorX, cursorBottom), Vec2(cursorX + cursorWidth, cursorBottom + effectiveCellHeight));
 
 			AddVertsForAABB2D(cursorVerts, cursorBox, INPUT_INSERTION_POINT);
 		}
