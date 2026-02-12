@@ -126,7 +126,7 @@ XBoxController const& InputSystem::GetController(int controllerID)
 
 bool InputSystem::Event_KeyPressed(EventArgs& args)
 {
-	if (!g_engine->m_input)
+	if (!g_engine || !g_engine->m_input)
 	{
 		return false;
 	}
@@ -138,7 +138,7 @@ bool InputSystem::Event_KeyPressed(EventArgs& args)
 //-----------------------------------------------------------------------------------------------
 bool InputSystem::Event_KeyReleased(EventArgs& args)
 {
-	if (!g_engine->m_input)
+	if (!g_engine || !g_engine->m_input)
 	{
 		return false;
 	}

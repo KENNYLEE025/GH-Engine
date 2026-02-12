@@ -78,11 +78,16 @@ public:
 	void			ResetInsertionPointBlink();
 	void			ExecuteInput();
 
+	AABB2			GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const;
+
 public:
 	static bool		Event_KeyPressed(EventArgs& args);
+
+	// Commands
 	static bool		Event_CharInput(EventArgs& args);
 	static bool		Command_Clear(EventArgs& args);
 	static bool		Command_Help(EventArgs& args);
+	static bool		Command_Quit(EventArgs& args);
 
 public:
 	static const Rgba8 COLOR_ERROR;
