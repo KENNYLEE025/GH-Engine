@@ -37,7 +37,7 @@
 			g_engine->m_events->SubscribeEventCallbackFunction("CharInput", DevConsole::Event_CharInput);
 			g_engine->m_events->SubscribeEventCallbackFunction("help", DevConsole::Command_Help);
 			g_engine->m_events->SubscribeEventCallbackFunction("clear", DevConsole::Command_Clear);
-			//g_engine->m_events->SubscribeEventCallbackFunction("quit", DevConsole::Quit);
+			g_engine->m_events->SubscribeEventCallbackFunction("quit", DevConsole::Command_Quit);
 		}
 	}
 
@@ -314,7 +314,7 @@
 	{
 		if (m_inputText.empty())
 		{
-			OnEscape();
+			ToggleOpen();
 			return;
 		}
 
@@ -331,12 +331,20 @@
 			m_commandHistory.erase(m_commandHistory.begin());
 		}
 
-		// Reset input
+		m_historyIndex = (int)m_commandHistory.size();
 		m_inputText.clear();
 		m_insertionPointPosition = 0;
-		m_historyIndex = (int)m_commandHistory.size();
+	}
 
-		SetMode(HIDDEN);
+	//-----------------------------------------------------------------------------------------------
+	AABB2 DevConsole::GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const
+	{
+		float const rowTopY = bounds.m_maxs.y - (float)rowIndexFromTop * lineHeight;
+		float const rowBottomY = rowTopY - lineHeight;
+
+		AABB2 result = AABB2(Vec2(bounds.m_mins.x, rowBottomY), Vec2(bounds.m_maxs.x, rowTopY));
+		return result;
+
 	}
 
 	//-----------------------------------------------------------------------------------------------
@@ -362,32 +370,19 @@
 		std::string charInput = args.GetValue("Char", "");
 		if (charInput.empty())
 		{
-			charInput = args.GetValue("CharCode", "");
-		}
-		if (charInput.empty())
-		{
-			charInput = args.GetValue("Ascii", "");
-		}
-		if (charInput.empty())
-		{
 			return false;
 		}
 
-		int code = 0;
-		try
-		{
-			code = std::stoi(charInput);
-		}
-		catch (...)
+		unsigned char character = (unsigned char)charInput[0];
+		if (character < 32 || character > 126)
 		{
 			return false;
-		}
-		if (code < 32 || code > 126 || code == 126 || code == 96)
-		{
-			return false;
-		}
 
-		char c = static_cast<char>(code);
+		}
+		if (character == '`' || character == '~')
+		{
+			return false;
+		}
 
 		// Insert at insertion point
 		if (console->m_insertionPointPosition < 0)
@@ -399,7 +394,7 @@
 			console->m_insertionPointPosition = (int)console->m_inputText.size();
 		}
 
-		console->m_inputText.insert(console->m_inputText.begin() + console->m_insertionPointPosition, c);
+		console->m_inputText.insert(console->m_inputText.begin() + console->m_insertionPointPosition, (char)character);
 		console->m_insertionPointPosition++;
 
 		// Reset blink timer
@@ -441,6 +436,13 @@
 	}
 
 	//-----------------------------------------------------------------------------------------------
+	bool DevConsole::Command_Quit(EventArgs& args)
+	{
+		FireEvent("Quit");
+		return true;
+	}
+
+	//-----------------------------------------------------------------------------------------------
 	void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect) const
 	{
 		if (m_mode != OPEN_FULL)
@@ -448,66 +450,121 @@
 			return;
 		}
 
+		// Cursor blinking
 		if (m_insertionPointBlinkTimer && m_insertionPointBlinkTimer->DecrementPeriodIfElapsed())
 		{
-			const_cast<DevConsole*>(this)->m_insertionPointVisible = !const_cast<DevConsole*>(this)->m_insertionPointVisible;
+			auto* self = const_cast<DevConsole*>(this);
+			self->m_insertionPointVisible = !self->m_insertionPointVisible;
 		}
 
-		// Background rendering
-		std::vector<Vertex> debugBackgroundVerts;
-		Rgba8 debugBackgroundColor = Rgba8(0, 0, 0, 128);
-		AddVertsForAABB2D(debugBackgroundVerts, bounds, debugBackgroundColor);
-
-		float lineHeight = 20.f;
-		float boxOffset = 10.f;
-		float xBounds = bounds.m_mins.x + boxOffset;
-		float yBounds = bounds.m_mins.y + boxOffset;
-
+		// Local verts for background, text, and cursor
+		std::vector<Vertex> backgroundVerts;
 		std::vector<Vertex> textVerts;
+		std::vector<Vertex> cursorVerts;
 
-		for (int lineCount = 0; lineCount < (int)m_lines.size(); lineCount++)
+		// Background
+		AddVertsForAABB2D(backgroundVerts, bounds, Rgba8(0, 0, 0, 128));
+
+		const int visibleLineCount = (m_config.m_linesOnScreen > 0) ? m_config.m_linesOnScreen : 1;
+		const float lineHeight = bounds.GetDimensions().y / (float)visibleLineCount;
+
+		// Will be used to offset the text bounds to prevent from going at the screen
+		const float innerBoundsX = 8.f;
+		const float innerBoundsY = 2.f;
+
+		// Calculate history lines to draw
+		const int maxHistoryRows = visibleLineCount - 1;
+		const int totalHistoryLines = (int)m_lines.size();
+		int historyLinesToDraw = 0;
+		if (maxHistoryRows > 0)
 		{
-			DevConsoleLine const& currentLine = m_lines[m_lines.size() - 1 - lineCount];
-
-			float maxWidth = bounds.m_maxs.x - boxOffset;
-			float textWidth = font.GetTextWidth(lineHeight, currentLine.m_text, fontAspect);
-
-			float scale = 1.f;
-			if (textWidth > maxWidth)
+			if (totalHistoryLines < maxHistoryRows)
 			{
-				scale = maxWidth / textWidth;
+				historyLinesToDraw = totalHistoryLines;
 			}
-
-			float modifiedCellHeight = lineHeight * scale;
-			float verticalOffset = (lineHeight - modifiedCellHeight) * 0.5f;
-
-			font.AddVertsForText2D(textVerts, Vec2(xBounds, yBounds + verticalOffset), modifiedCellHeight, currentLine.m_text, currentLine.m_textColor, fontAspect);
-
-			// Limit to rendering set amount of lines (no overflow for now)
-			yBounds += lineHeight;
-			if (yBounds < bounds.m_mins.y)
+			else
 			{
-				break;
-			}
-
-			if (m_insertionPointVisible)
-			{
-				std::string beforeCursor = m_inputText.substr(0, m_insertionPointPosition);
-				float cursorX = xBounds + font.GetTextWidth(lineHeight, beforeCursor, fontAspect);
-				font.AddVertsForText2D(textVerts, Vec2(cursorX, yBounds), lineHeight, "|", INPUT_INSERTION_POINT, fontAspect);
+				historyLinesToDraw = maxHistoryRows;
 			}
 		}
 
-		g_engine->m_renderer->BindTexture(nullptr);
-		if (!debugBackgroundVerts.empty())
+		const int firstLineIndex = totalHistoryLines - historyLinesToDraw;
+		Vec2 centerLeftAlignment(0.f, 0.5f);
+
+		for (int lineIndexCount = 0; lineIndexCount < historyLinesToDraw; lineIndexCount++)
 		{
-			g_engine->m_renderer->DrawVertexArray((int)debugBackgroundVerts.size(), debugBackgroundVerts.data());
+			// Draw history lines (offset by the input text)
+			const int currentIndex = firstLineIndex + lineIndexCount;
+			DevConsoleLine const& line = m_lines[currentIndex];
+
+			// Oldest goes the top, newest goes above input row
+			const int rowIndexFromTop = (visibleLineCount - 2) - (historyLinesToDraw - 1 - lineIndexCount);
+			AABB2 rowBounds = GetRowBoundsFromTopIndex(bounds, lineHeight, rowIndexFromTop);
+			rowBounds.m_mins.x += innerBoundsX;
+			rowBounds.m_maxs.x -= innerBoundsX;
+			rowBounds.m_mins.y += innerBoundsY;
+			rowBounds.m_maxs.y -= innerBoundsY;
+			font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, lineHeight, line.m_textColor, fontAspect, centerLeftAlignment);
+		}
+			
+		// Draw input box
+		const int inputRowIndexFromTop = visibleLineCount - 1;
+		AABB2 inputBounds = GetRowBoundsFromTopIndex(bounds, lineHeight, inputRowIndexFromTop);
+
+		AABB2 paddedInputTextBounds = inputBounds;
+		paddedInputTextBounds.m_mins.x += innerBoundsX;
+		paddedInputTextBounds.m_maxs.x -= innerBoundsX;
+		paddedInputTextBounds.m_mins.y += innerBoundsY;
+		paddedInputTextBounds.m_maxs.y -= innerBoundsY;
+
+		std::string inputLine = "> " + m_inputText;
+
+		font.AddVertsForTextInBox2D(textVerts, inputLine, paddedInputTextBounds, lineHeight, INPUT_TEXT, fontAspect, centerLeftAlignment);
+
+		// Draw cursor box
+		if (m_insertionPointVisible)
+		{
+			// Clamp insertion position
+			int cursorPos = m_insertionPointPosition;
+			if (cursorPos < 0)
+			{
+				cursorPos = 0;
+			}
+
+			if (cursorPos > (int)m_inputText.size())
+			{
+				cursorPos = (int)m_inputText.size();
+			}
+
+			// Cursor X = start + width of the text before insertion point
+			std::string beforeCursor = "> " + m_inputText.substr(0, cursorPos);
+			float cursorOffsetX = font.GetTextWidth(lineHeight, beforeCursor, fontAspect);
+
+			const float cursorWidth = 2.f;
+			float cursorX = paddedInputTextBounds.m_mins.x + cursorOffsetX;
+
+			AABB2 cursorBox(Vec2(cursorX, inputBounds.m_mins.y + innerBoundsY), Vec2(cursorX + cursorWidth, inputBounds.m_maxs.y - innerBoundsY));
+
+			AddVertsForAABB2D(cursorVerts, cursorBox, INPUT_INSERTION_POINT);
+		}
+
+		// Execute draw call
+		g_engine->m_renderer->BindTexture(nullptr);
+		if (!backgroundVerts.empty())
+		{
+			g_engine->m_renderer->DrawVertexArray((int)backgroundVerts.size(), backgroundVerts.data());
 		}
 
 		if (!textVerts.empty())
 		{
 			g_engine->m_renderer->BindTexture(&font.GetTexture());
 			g_engine->m_renderer->DrawVertexArray((int)textVerts.size(), textVerts.data());
+		}
+
+		if (!cursorVerts.empty())
+		{
+			g_engine->m_renderer->BindTexture(nullptr);
+			g_engine->m_renderer->DrawVertexArray((int)cursorVerts.size(), cursorVerts.data());
 		}
 	}
 

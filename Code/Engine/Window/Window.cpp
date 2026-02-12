@@ -68,39 +68,44 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		// App close requested via "X" button, or right-click "Close Window" on task bar, or "Close" from system menu, or Alt-F4
 		case WM_CLOSE:
 		{
-
 			FireEvent("Quit");
-			//ERROR_AND_DIE("X-Out of the app is not currently supported - this is just a placeholder to close the program");
-			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
 		}
 
 		// --- Keyboard Inputs ---
+		case WM_CHAR:
+		{
+			if (g_engine && g_engine->m_events)
+			{
+				EventArgs args;
+				unsigned char character = (unsigned char)wParam;
+				args.SetValue("Char", std::string(1, (char)character));
+				g_engine->m_events->FireEvent("CharInput", args);
+			}
+			return 0;
+		}
+		
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
-            // Replace this line:
-            // args.SetValue("KeyCode", (unsigned char)wParam);
-
-            // With this:
-			EventArgs args;
-            args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
-			g_engine->m_events->FireEvent("KeyPressed", args);
+			if (g_engine && g_engine->m_events)
+			{
+				EventArgs args;
+				args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
+				g_engine->m_events->FireEvent("KeyPressed", args);
+			}
 			return 0;
-			// unsigned char keyCode = (unsigned char)wParam;
-			// g_engine->m_input->HandleKeyPressed(keyCode);
-			// break;
 		}
-
+			
 		// Raw physical keyboard "key-was-just-released" event (case-insensitive, not translated)
 		case WM_KEYUP:
 		{
-			EventArgs args;
-			args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
-			g_engine->m_events->FireEvent("KeyReleased", args);
+			if (g_engine && g_engine->m_events)
+			{
+				EventArgs args;
+				args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
+				g_engine->m_events->FireEvent("KeyReleased", args);
+			}
 			return 0;
-			// unsigned char keyCode = (unsigned char)wParam;
-			// g_engine->m_input->HandleKeyReleased(keyCode);
-			// break;
 		}
 
 		// --- Mouse Inputs ---
