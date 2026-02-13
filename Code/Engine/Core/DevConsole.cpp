@@ -86,6 +86,7 @@
 		{
 			OnEscape();
 			ResetInsertionPointBlink();
+			g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
 			return;
 		}
 
@@ -224,7 +225,7 @@
 		}
 		else
 		{
-			SetMode(HIDDEN);
+			ToggleOpen();
 		}
 	}
 
