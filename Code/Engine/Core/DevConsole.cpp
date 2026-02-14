@@ -496,6 +496,22 @@ bool DevConsole::Command_Help(EventArgs& args)
 }
 
 //-----------------------------------------------------------------------------------------------
+bool DevConsole::Command_GameSpeed(EventArgs& args)
+{
+	if (!args.HasKey("value"))
+	{
+		g_engine->m_console->AddLine("Incorrect usage: gamespeed value=<number>", DevConsole::COLOR_ERROR);
+		g_engine->m_console->AddLine("Example: gamespeed value=2", DevConsole::COLOR_INFO_MAJOR);
+		return true;
+	}
+
+	float gameSpeed = args.GetValue("value", 1.f);
+	g_engine->m_systemClock.SetTimeScale((double)gameSpeed);
+	g_engine->m_console->AddLine(Stringf("Game speed set to %.3f", gameSpeed), DevConsole::COLOR_INFO_MAJOR);
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool DevConsole::Command_Quit(EventArgs& args)
 {
 	UNUSED(args);

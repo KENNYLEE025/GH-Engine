@@ -87,6 +87,7 @@ public:
 	static bool		Event_CharInput(EventArgs& args);
 	static bool		Command_Clear(EventArgs& args);
 	static bool		Command_Help(EventArgs& args);
+	static bool		Command_GameSpeed(EventArgs& args);
 	static bool		Command_Quit(EventArgs& args);
 
 public:
