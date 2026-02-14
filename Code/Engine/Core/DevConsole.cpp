@@ -38,7 +38,7 @@ void DevConsole::Startup()
 		g_engine->m_events->SubscribeEventCallbackFunction("CharInput", DevConsole::Event_CharInput);
 		g_engine->m_events->SubscribeEventCallbackFunction("help", DevConsole::Command_Help);
 		g_engine->m_events->SubscribeEventCallbackFunction("clear", DevConsole::Command_Clear);
-		g_engine->m_events->SubscribeEventCallbackFunction("quit", DevConsole::Command_Quit);
+		g_engine->m_events->SubscribeEventCallbackFunction("Quit", DevConsole::Command_Quit);
 	}
 }
 

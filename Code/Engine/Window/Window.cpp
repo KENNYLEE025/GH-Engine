@@ -68,7 +68,7 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		// App close requested via "X" button, or right-click "Close Window" on task bar, or "Close" from system menu, or Alt-F4
 		case WM_CLOSE:
 		{
-			FireEvent("Quit");
+			FireEvent("quit");
 		}
 
 		// --- Keyboard Inputs ---
