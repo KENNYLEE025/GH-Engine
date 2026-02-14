@@ -91,14 +91,50 @@ void DevConsole::BeginFrame()
 		return;
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))		OnLeftArrow();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))		OnRightArrow();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_HOME))				OnHome();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_END))				OnEnd();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_BACK))				OnBackspace();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DELETE))			OnDelete();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))			OnHistoryUp();
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))		OnHistoryDown();
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))		
+	{ 
+		OnLeftArrow();	
+		ResetInsertionPointBlink();
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))		
+	{ 
+		OnRightArrow();	
+		ResetInsertionPointBlink();
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_HOME))
+	{
+		OnHome();
+		ResetInsertionPointBlink();
+	}
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_END))
+	{
+		OnEnd();
+		ResetInsertionPointBlink();
+	}
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_BACK))
+	{
+		OnBackspace();
+		ResetInsertionPointBlink();
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DELETE))
+	{
+		OnDelete();
+		ResetInsertionPointBlink();
+	}
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))
+	{
+		OnHistoryUp();
+		ResetInsertionPointBlink();
+	}
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))
+	{
+		OnHistoryDown();
+		ResetInsertionPointBlink();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
