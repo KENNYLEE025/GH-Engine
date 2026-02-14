@@ -11,16 +11,16 @@ public:
 	explicit Clock(Clock& parent);
 	~Clock();
 
-	void Reset();
-	bool isPaused();
-	void Pause();
-	void Unpause();
-	void TogglePause();
+	void	Reset();
+	bool	isPaused();
+	void	Pause();
+	void	Unpause();
+	void	TogglePause();
 
-	void SingleStepFrame();
+	void	SingleStepFrame();
 
-	void SetTimeScale(double timeScale);
-	double GetTimeScale() const;
+	void	SetTimeScale(double timeScale);
+	double	GetTimeScale() const;
 
 	double	GetDeltaSeconds() const;
 	double	GetTotalSeconds() const;
@@ -50,5 +50,7 @@ protected:
 	bool	m_isPaused					= false;
 	bool	m_pauseAfterFrame			= false;
 	bool	m_stempSingleFrame			= false;
+
+public:
 	double	m_maxDeltaSeconds			= 0.1;
 };

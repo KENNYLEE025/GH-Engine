@@ -5,12 +5,22 @@ Clock g_clock;
 
 //-----------------------------------------------------------------------------------------------
 Clock::Clock()
+	: m_parent(nullptr)
+	, m_children()
+	, m_isPaused(false)
+	, m_pauseAfterFrame(false)
+	, m_timeScale(1.0)
+	, m_maxDeltaSeconds(0.1)
+	, m_deltaSeconds(0.0)
+	, m_totalSeconds(0.0)
+	, m_frameCount(0)
+	, m_lastUpdateTimeInSeconds(0.0)
 {
 	m_parent = nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
-Clock::Clock(Clock& parent)
+Clock::Clock(Clock& parent) : Clock()
 {
 	m_parent = &parent;
 	m_parent->AddChild(this);
@@ -151,6 +161,16 @@ void Clock::Advance(double deltaSeconds)
 	if (m_isPaused)
 	{
 		m_deltaSeconds = 0.0;
+		if (m_pauseAfterFrame)
+		{
+			m_pauseAfterFrame = false;
+		}
+
+		for (Clock* child : m_children)
+		{
+			if (child) child->Advance(0.0);
+		}
+		return;
 	}
 	
 	double scaledDelta = deltaSeconds * m_timeScale;
