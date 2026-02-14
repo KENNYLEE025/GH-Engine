@@ -83,6 +83,7 @@ const Rgba8 Rgba8::YELLOW	= Rgba8(255, 255, 0, 255);
 const Rgba8 Rgba8::GREEN	= Rgba8(0, 127, 0, 255);
 const Rgba8 Rgba8::LIME		= Rgba8(0, 255, 255, 255);
 const Rgba8 Rgba8::CYAN		= Rgba8(0, 255, 255, 255);
+const Rgba8 Rgba8::TEAL		= Rgba8(0, 128, 128, 255);
 const Rgba8 Rgba8::BLUE		= Rgba8(0, 0, 255, 255);
 const Rgba8 Rgba8::PURPLE	= Rgba8(128, 0, 128, 255);
 const Rgba8 Rgba8::MAGENTA	= Rgba8(255, 0, 255, 255);

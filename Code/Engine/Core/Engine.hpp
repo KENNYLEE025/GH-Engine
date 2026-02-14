@@ -6,6 +6,7 @@
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Window/Window.hpp"
+#include "Engine/Core/Clock.hpp"
 
 //-----------------------------------------------------------------------------------------------
 class Engine;
@@ -47,6 +48,8 @@ public:
 	AudioSystem*	m_audio			= nullptr;
 	EventSystem*	m_events		= nullptr;
 	DevConsole*		m_console		= nullptr;
+	
+	Clock&			m_systemClock;
 
 public:
 	EngineConfig	m_config;
