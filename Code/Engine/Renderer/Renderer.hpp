@@ -43,6 +43,14 @@ class Texture;
 class BitmapFont;
 
 //------------------------------------------------------------------------------------------------
+enum class RenderingType
+{
+	OPENGL,
+	DIRECTX11,
+	NUM_RENDERING_TYPES
+};
+
+//------------------------------------------------------------------------------------------------
 enum class BlendMode
 {
 	ALPHA,
@@ -81,6 +89,7 @@ enum class DepthMode
 struct RendererConfig
 {
 	bool m_isEnabled = true;
+	RenderingType = DIRECTX11;
 };
 
 //------------------------------------------------------------------------------------------------
@@ -177,6 +186,8 @@ private:
 	Texture*	CreateTextureFromImage(const Image& image);
 	
 	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
+
+	RenderingType m_renderType;
 
 	std::vector<Texture*> m_loadedTextures;
 	std::map<std::string, BitmapFont*> m_loadedFonts;

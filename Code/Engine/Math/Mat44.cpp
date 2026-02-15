@@ -1,6 +1,7 @@
 #include "Engine/Math/Mat44.hpp"
-#include "Engine/Math/MathUtils.hpp"
 
+#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 //-----------------------------------------------------------------------------------------------
 // A 4x4 Homogeneous 2D/3D transformation matrix, stored basis-major in memory (Ix, Iy, Iz, Iw, Jx, Jy...).
 // Note: we specifically DO NOT provide an operator* overload, since doing so would require a
@@ -207,6 +208,29 @@ Mat44 const Mat44::MakeXRotationDegrees(float rotationDegreesAboutX)
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakeOrthoProjection(float left, float right, float bottom, float top, float zNear, float zFar)
+{
+	Mat44 scaledProjection;
+	scaledProjection.m_values[Ix] = 2 * (right - left);
+	scaledProjection.m_values[Jy] = 2 / (top - bottom);
+
+	zNear;
+	zFar;
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakePerspectiveProjection(float fovYDegrees, float aspect, float zNear, float zFar)
+{
+	fovYDegrees;
+	aspect;
+	zNear;
+	zFar;
+	
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformVectorQuantity2D(Vec2 const& vectorQuantityXY) const
 {
 	Vec2 result;
@@ -334,6 +358,16 @@ Vec4 const Mat44::GetTranslation4D() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::GetOrthonormalInverse() const
+{
+	if (m_values[Iw] != 0.f || m_values[Jw] != 0.f || m_values[Kw] != 0.f || m_values[Tw] != 1.f)
+	{
+		ERROR_AND_DIE("Cannot get normal inverse");
+	}
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
 void Mat44::SetTranslation2D(Vec2 const& translationXY)
 {
 	m_values[Tx] = translationXY.x;
@@ -452,6 +486,43 @@ void Mat44::SetIJKT4D(Vec4 const& iBasis4D, Vec4 const& jBasis4D, Vec4 const& kB
 }
 
 //-----------------------------------------------------------------------------------------------
+void Mat44::Transpose()
+{
+	Mat44 transposedMatrix;
+
+	transposedMatrix.m_values[Ix] = m_values[Iz];
+	transposedMatrix.m_values[Iy] = m_values[Jz];
+	transposedMatrix.m_values[Iz] = m_values[Kz];
+	transposedMatrix.m_values[Iw] = m_values[Tz];
+
+	transposedMatrix.m_values[Jx] = m_values[Iy];
+	transposedMatrix.m_values[Jy] = m_values[Jy];
+	transposedMatrix.m_values[Jz] = m_values[Ky];
+	transposedMatrix.m_values[Jw] = m_values[Ty];
+
+	transposedMatrix.m_values[Kx] = m_values[Iz];
+	transposedMatrix.m_values[Ky] = m_values[Jz];
+	transposedMatrix.m_values[Kz] = m_values[Kz];
+	transposedMatrix.m_values[Kw] = m_values[Tz];
+
+	transposedMatrix.m_values[Tx] = m_values[Iw];
+	transposedMatrix.m_values[Ty] = m_values[Jw];
+	transposedMatrix.m_values[Tz] = m_values[Kw];
+	transposedMatrix.m_values[Tw] = m_values[Tw];
+
+	for (int matrixIndex = 0; matrixIndex < 16; matrixIndex++)
+	{
+		m_values[matrixIndex] = transposedMatrix.m_values[matrixIndex];
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mat44::Orthonormalize_XFwd_YLeft_ZUp()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
 void Mat44::Append(Mat44 const& appendThis)
 {
 	// Make a local copy of the current matrix so we can compute result = original * appendThis
@@ -482,7 +553,6 @@ void Mat44::Append(Mat44 const& appendThis)
 	float oldTy = originalMatrix[Ty];	
 	float oldTz = originalMatrix[Tz]; 
 	float oldTw = originalMatrix[Tw];
-	
 
 	// I
 	m_values[Ix] = oldIx * appendThis.m_values[Ix] + oldJx * appendThis.m_values[Iy] + oldKx * appendThis.m_values[Iz] + oldTx * appendThis.m_values[Iw];
