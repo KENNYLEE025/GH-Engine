@@ -666,8 +666,8 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 
 //-----------------------------------------------------------------------------------------------
 const Rgba8 DevConsole::COLOR_ERROR = Rgba8::RED;
-const Rgba8 DevConsole::COLOR_INFO_MAJOR = Rgba8::CYAN;
-const Rgba8 DevConsole::COLOR_INFO_MINOR = Rgba8(0, 127, 127, 255);
+const Rgba8 DevConsole::COLOR_INFO_MAJOR = Rgba8::TEAL;
+const Rgba8 DevConsole::COLOR_INFO_MINOR = Rgba8::CYAN;
 const Rgba8 DevConsole::COLOR_WARNING = Rgba8::YELLOW;
 const Rgba8 DevConsole::INPUT_INSERTION_POINT = Rgba8::WHITE;
 const Rgba8 DevConsole::INPUT_TEXT = Rgba8::WHITE;
