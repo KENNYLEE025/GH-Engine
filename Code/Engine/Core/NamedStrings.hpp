@@ -23,6 +23,8 @@ public:
 	IntVec2			GetValue(std::string const& keyName, IntVec2 const& defaultValue) const;
 	char			GetValue(std::string const& keyName, char const& defaultValue) const;
 
+	bool			HasKey(std::string const& keyName) const;
+
 private:
 	std::map<std::string, std::string> m_keyValuePairs;
 };

@@ -596,7 +596,6 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 
 	std::string inputLine = "> " + m_inputText;
 
-
 	float const boxWidth = paddedInputTextBounds.GetDimensions().x;
 	float const boxHeight = paddedInputTextBounds.GetDimensions().y;
 	float const fullWidthAtLineHeight = font.GetTextWidth(lineHeight, inputLine, fontAspect);

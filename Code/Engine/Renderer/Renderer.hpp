@@ -89,7 +89,7 @@ enum class DepthMode
 struct RendererConfig
 {
 	bool m_isEnabled = true;
-	RenderingType = DIRECTX11;
+	RenderingType m_renderType = RenderingType::DIRECTX11;
 };
 
 //------------------------------------------------------------------------------------------------

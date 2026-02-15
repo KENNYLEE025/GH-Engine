@@ -140,3 +140,9 @@ char NamedStrings::GetValue(std::string const& keyName, char const& defaultValue
 	char const* result = found->second.c_str();
 	return result[0];
 }
+
+//-----------------------------------------------------------------------------------------------
+bool NamedStrings::HasKey(std::string const& keyName) const
+{
+	return m_keyValuePairs.find(keyName) != m_keyValuePairs.end();
+}

@@ -399,7 +399,6 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
 	m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
 	
-	//TODO VERIFY
 	if ((int)m_desiredSamplerMode < 0 && (int)m_desiredSamplerMode >(int)SamplerMode::COUNT)
 	{
 		m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
