@@ -6,7 +6,6 @@ Clock g_clock;
 //-----------------------------------------------------------------------------------------------
 Clock::Clock()
 	: m_parent(nullptr)
-	, m_children()
 	, m_isPaused(false)
 	, m_pauseAfterFrame(false)
 	, m_timeScale(1.0)
