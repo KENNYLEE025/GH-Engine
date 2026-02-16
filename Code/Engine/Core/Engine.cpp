@@ -9,6 +9,7 @@ Engine::Engine(EngineConfig const& config)
 {
 	g_engine = this;
 
+
 	// Create all engine subsystems
 	if (config.m_eventsConfig.m_isEnabled)		m_events		= new EventSystem(config.m_eventsConfig);
 	if (config.m_windowConfig.m_isEnabled)		m_window		= new Window(config.m_windowConfig);

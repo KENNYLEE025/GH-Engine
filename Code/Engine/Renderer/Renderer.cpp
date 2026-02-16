@@ -14,7 +14,12 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <vector>
 
+// Open GL --------------------------------------------------------------------------------------
+#include <GL/gl.h>
+
+// DirectX 11 -----------------------------------------------------------------------------------
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "d3dcompiler.lib")
@@ -29,8 +34,6 @@
 #endif
 
 HGLRC g_openGLRenderingContext = nullptr;
-
-#include <vector>
 
 //-----------------------------------------------------------------------------------------------
 struct CameraConstants
@@ -52,6 +55,7 @@ static const int k_cameraConstantSlot = 2;
 Renderer::Renderer(RendererConfig const& config)
 	:m_config(config)
 {
+	m_renderType = config.m_renderType;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -63,13 +67,33 @@ Renderer::~Renderer()
 //-----------------------------------------------------------------------------------------------
 void Renderer::Startup()
 {
-	// CreateRenderingContext();
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		Startup_OpenGL();
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		Startup_DirectX11();
+	}
+}
 
+//-----------------------------------------------------------------------------------------------+-
+void Renderer::Shutdown()
+{
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		Shutdown_DirectX11();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::Startup_DirectX11()
+{
 	unsigned int deviceFlags = 0;
 #if defined(ENGINE_DEBUG_RENDER)
 	deviceFlags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
-	
+
 	// Create device and swap chain
 	DXGI_SWAP_CHAIN_DESC swapChainDesc = {};
 	swapChainDesc.BufferDesc.Width = g_engine->m_window->GetClientDimensions().x;
@@ -148,7 +172,7 @@ void Renderer::Startup()
 	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
 	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-	
+
 	// ALPHA STATE - Change SrcBlend and DestBlend
 	// blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
 	// blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
@@ -174,7 +198,7 @@ void Renderer::Startup()
 	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
 	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
 	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	
+
 	// Change the following to create a bilinear wrap sampler state
 	// samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
 	// samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
@@ -190,13 +214,19 @@ void Renderer::Startup()
 	// Backwards Compatibility - SD1
 	m_desiredBlendMode = BlendMode::ALPHA;
 	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
-	
+
 	m_blendState = m_blendStates[(int)m_desiredBlendMode];
 	m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
 }
 
-//-----------------------------------------------------------------------------------------------+-
-void Renderer::Shutdown()
+//-----------------------------------------------------------------------------------------------
+void Renderer::Startup_OpenGL()
+{
+	CreateRenderingContext();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::Shutdown_DirectX11()
 {
 #if defined(ENGINE_DEBUG_RENDER)
 	m_dxgiDebugModule = (void*)::LoadLibraryA("dxgidebug.dll");
@@ -218,14 +248,14 @@ void Renderer::Shutdown()
 	{
 		m_deviceContext->ClearState();
 		m_deviceContext->Flush();
-	} 
+	}
 
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
-	
+
 	for (Shader* shader : m_loadedShaders)
 	{
 		delete shader;
@@ -278,22 +308,41 @@ void Renderer::Shutdown()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::Shutdown_OpenGL()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::BeginFrame()
 {
-	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::EndFrame()
 {
-	// Swap buffers A and B; A being the completed render while B draws the next render for the next frame
-	// HDC displayDeviceContext = reinterpret_cast<HDC>(g_engine->m_window->m_displayDeviceContext);
-	// SwapBuffers(displayDeviceContext);
-
-	HRESULT hr = m_swapChain->Present(1, 0);
-	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+	if (m_renderType == RenderingType::OPENGL)
 	{
-		ERROR_AND_DIE("Device has been lost, application will now terminate");
+		// Swap buffers A and B; A being the completed render while B draws the next render for the next frame
+		HDC displayDeviceContext = reinterpret_cast<HDC>(g_engine->m_window->m_displayDeviceContext);
+		SwapBuffers(displayDeviceContext);
+	}
+	
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		HRESULT hr = m_swapChain->Present(1, 0);
+		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+		{
+			ERROR_AND_DIE("Device has been lost, application will now terminate");
+		}
 	}
 }
 
@@ -321,52 +370,62 @@ void Renderer::CreateRenderingContext()
 	wglMakeCurrent(displayDeviceContext, g_openGLRenderingContext);
 
 	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
-	//glEnable(GL_BLEND);
-	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::ClearScreen(Rgba8 const& clearColor)
 {
-	//glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
-	//glClear(GL_COLOR_BUFFER_BIT);
-
-	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
-	float colorAsFloats[4];
-	clearColor.GetAsFloats(colorAsFloats);
-	m_deviceContext->ClearRenderTargetView(m_renderTargetView, colorAsFloats);
-	
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
+		glClear(GL_COLOR_BUFFER_BIT);
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+		float colorAsFloats[4];
+		clearColor.GetAsFloats(colorAsFloats);
+		m_deviceContext->ClearRenderTargetView(m_renderTargetView, colorAsFloats);
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
-	//glLoadIdentity();
-	//glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		glLoadIdentity();
+		glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		Vec2 bottomLeft = camera.GetOrthoBottomLeft();
+		Vec2 topRight = camera.GetOrthoTopRight();
+		Vec2 dimensions = topRight - bottomLeft;
+
+		CameraConstants cameraConstantStruct;
+		cameraConstantStruct.OrthoMinX = bottomLeft.x;
+		cameraConstantStruct.OrthoMinY = bottomLeft.y;
+		cameraConstantStruct.OrthoMinZ = 0.f;
+		cameraConstantStruct.OrthoMaxX = topRight.x;
+		cameraConstantStruct.OrthoMaxY = topRight.y;
+		cameraConstantStruct.OrthoMaxZ = 1.f;
+
+		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
+		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
+
+		D3D11_VIEWPORT viewport = {};
+		viewport.TopLeftX = 0.0f;
+		viewport.TopLeftY = 0.0f;
+		viewport.Width = (float)g_engine->m_window->GetClientDimensions().x;
+		viewport.Height = (float)g_engine->m_window->GetClientDimensions().y;
+		viewport.MinDepth = 0.0f;
+		viewport.MaxDepth = 1.0f;
+		m_deviceContext->RSSetViewports(1, &viewport);
+	}
 	
-	Vec2 bottomLeft = camera.GetOrthoBottomLeft();
-	Vec2 topRight = camera.GetOrthoTopRight();
-	Vec2 dimensions = topRight - bottomLeft;
-
-	CameraConstants cameraConstantStruct;
-	cameraConstantStruct.OrthoMinX = bottomLeft.x;
-	cameraConstantStruct.OrthoMinY = bottomLeft.y;
-	cameraConstantStruct.OrthoMinZ = 0.f;
-	cameraConstantStruct.OrthoMaxX = topRight.x;
-	cameraConstantStruct.OrthoMaxY = topRight.y;
-	cameraConstantStruct.OrthoMaxZ = 1.f;
-
-	CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
-	BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
-
-	D3D11_VIEWPORT viewport = {};
-	viewport.TopLeftX = 0.0f;
-	viewport.TopLeftY = 0.0f;
-	viewport.Width = (float)g_engine->m_window->GetClientDimensions().x;
-	viewport.Height = (float)g_engine->m_window->GetClientDimensions().y;
-	viewport.MinDepth = 0.0f;
-	viewport.MaxDepth = 1.0f;
-	m_deviceContext->RSSetViewports(1, &viewport);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -378,33 +437,39 @@ void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 //-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
-	// glBegin(GL_TRIANGLES);
-	// {
-	// 	for (int i = 0; i < numVertexes; i++)
-	// 	{
-	// 		Vertex const& vert = vertexes[i];
-	// 		glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);	// RGBA color as 4 unsigned bytes
-	// 		glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
-	// 		glVertex2f(vert.m_position.x, vert.m_position.y);						// 3D vertex position as 3 floats
-	// 	}
-	// }
-	// glEnd();	//GL_TRIANGLES
-	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
-
-
-	unsigned int sizeInBytes = numVertexes * sizeof(Vertex);
-	CopyCPUToGPU(vertexes, sizeInBytes, m_immediateVBO);
-	m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
-	m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
-	
-	if ((int)m_desiredSamplerMode < 0 && (int)m_desiredSamplerMode >(int)SamplerMode::COUNT)
+	if (m_renderType == RenderingType::OPENGL)
 	{
-		m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
+		glBegin(GL_TRIANGLES);
+		{
+			for (int i = 0; i < numVertexes; i++)
+			{
+				Vertex const& vert = vertexes[i];
+				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);	// RGBA color as 4 unsigned bytes
+				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
+				glVertex2f(vert.m_position.x, vert.m_position.y);						// 3D vertex position as 3 floats
+			}
+		}
+		glEnd();	//GL_TRIANGLES
+
 	}
-	m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
-	DrawVertexBuffer(m_immediateVBO, numVertexes);
+
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		unsigned int sizeInBytes = numVertexes * sizeof(Vertex);
+		CopyCPUToGPU(vertexes, sizeInBytes, m_immediateVBO);
+		m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
+		m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
+		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
+	
+		if ((int)m_desiredSamplerMode < 0 && (int)m_desiredSamplerMode >(int)SamplerMode::COUNT)
+		{
+			m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
+		}
+		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
+		DrawVertexBuffer(m_immediateVBO, numVertexes);
+		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+	}
 }
 
 //------------------------------------------------------------------------------------------------
@@ -415,31 +480,92 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 	GUARANTEE_OR_DIE(bytesPerTexel >= 3 && bytesPerTexel <= 4, Stringf("CreateTextureFromData failed for \"%s\" - unsupported BPP=%i (must be 3 or 4)", name, bytesPerTexel));
 	GUARANTEE_OR_DIE(dimensions.x > 0 && dimensions.y > 0, Stringf("CreateTextureFromData failed for \"%s\" - illegal texture dimensions (%i x %i)", name, dimensions.x, dimensions.y));
 
-	Texture* newTexture = new Texture(dimensions, name);
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		Texture* newTexture = new Texture(dimensions, name);
+		m_loadedTextures.push_back(newTexture);
+		return newTexture;
 
-	m_loadedTextures.push_back(newTexture);
-	return newTexture;
+	}
+	
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		Texture* newTexture = new Texture();
+		newTexture->m_name = name; // NOTE: m_name must be a std::string, otherwise it may point to temporary data!
+		newTexture->m_dimensions = dimensions;
+
+		// Enable OpenGL texturing
+		glEnable(GL_TEXTURE_2D);
+
+		// Tell OpenGL that our pixel data is single-byte aligned
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+		// Ask OpenGL for an unused texName (ID number) to use for this texture
+		glGenTextures(1, (GLuint*)&newTexture->m_textureID);
+
+		// Tell OpenGL to bind (set) this as the currently active texture
+		glBindTexture(GL_TEXTURE_2D, newTexture->m_textureID);
+
+		// Set texture clamp vs. wrap (repeat) default settings
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); // GL_CLAMP or GL_REPEAT
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT); // GL_CLAMP or GL_REPEAT
+
+		// Set magnification (texel > pixel) and minification (texel < pixel) filters
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // one of: GL_NEAREST, GL_LINEAR
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // one of: GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_LINEAR
+
+		// Pick the appropriate OpenGL format (RGB or RGBA) for this texel data
+		GLenum bufferFormat = GL_RGBA; // the format our source pixel data is in; any of: GL_RGB, GL_RGBA, GL_LUMINANCE, GL_LUMINANCE_ALPHA, ...
+		if (bytesPerTexel == 3)
+		{
+			bufferFormat = GL_RGB;
+		}
+		GLenum internalFormat = bufferFormat; // the format we want the texture to be on the card; technically allows us to translate into a different texture format as we upload to OpenGL
+
+		// Upload the image texel data (raw pixels bytes) to OpenGL under the currently-bound OpenGL texture ID
+		glTexImage2D(			// Upload this pixel data to our new OpenGL texture
+			GL_TEXTURE_2D,		// Creating this as a 2d texture
+			0,					// Which mipmap level to use as the "root" (0 = the highest-quality, full-res image), if mip-maps are enabled
+			internalFormat,		// Type of texel format we want OpenGL to use for this texture internally on the video card
+			dimensions.x,		// Texel-width of image; for maximum compatibility, use 2^N + 2^B, where N is some integer in the range [3,11], and B is the border thickness [0,1]
+			dimensions.y,		// Texel-height of image; for maximum compatibility, use 2^M + 2^B, where M is some integer in the range [3,11], and B is the border thickness [0,1]
+			0,					// Border size, in texels (must be 0 or 1, recommend 0)
+			bufferFormat,		// Pixel format describing the composition of the pixel data in buffer
+			GL_UNSIGNED_BYTE,	// Pixel color components are unsigned bytes (one byte per color channel/component)
+			texelData);		// Address of the actual pixel data bytes/buffer in system memory
+
+		m_loadedTextures.push_back(newTexture);
+		return newTexture;
+	}
+
+	ERROR_AND_DIE("Cannot create texture from data : invalid render type");
 }
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture(Texture* texture)
 {
-	//if (texture)
-	//{
-	//	//	glEnable(GL_TEXTURE_2D);
-	//	//	glBindTexture(GL_TEXTURE_2D, texture->m_textureID);
-	//}
-	//else
-	//{
-	////	glDisable(GL_TEXTURE_2D);
-	//}
 	if (texture)
 	{
-		m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
+		if (m_renderType == RenderingType::OPENGL)
+		{
+			glEnable(GL_TEXTURE_2D);
+			glBindTexture(GL_TEXTURE_2D, texture->m_textureID);
+		}
+		if (m_renderType == RenderingType::DIRECTX11)
+		{
+			m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
+		}
 	}
 	else
 	{
-		m_deviceContext->PSSetShaderResources(0, 1, &m_defaultTexture->m_shaderResourceView);
+		if (m_renderType == RenderingType::OPENGL)
+		{
+			glDisable(GL_TEXTURE_2D);
+		}
+		if (m_renderType == RenderingType::DIRECTX11)
+		{
+			m_deviceContext->PSSetShaderResources(0, 1, &m_defaultTexture->m_shaderResourceView);
+		}
 	}
 }
 
@@ -519,6 +645,7 @@ Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 		return existingTexture;
 	}
 
+	// Never seen this texture before!  Let's load it.
 	Texture* newTexture = CreateTextureFromFile(imageFilePath);
 	return newTexture;
 }
@@ -673,28 +800,58 @@ BitmapFont* Renderer::CreateBitmapFont(char const* fontFilePathWithoutExtension)
 //------------------------------------------------------------------------------------------------
 Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 {
-	Image image(imageFilePath);
-	Texture* newTexture = CreateTextureFromImage(image);
-	return newTexture;
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		IntVec2 dimensions = IntVec2::ZERO;		// This will be filled in for us to indicate image width & height
+		int bytesPerTexel = 0;					// ...and how many color components the image had (e.g. 3=RGB=24bit, 4=RGBA=32bit)
+
+		// Load (and decompress) the image RGB(A) bytes from a file on disk into a memory buffer (array of bytes)
+		stbi_set_flip_vertically_on_load(1); // We prefer uvTexCoords has origin (0,0) at BOTTOM LEFT
+		unsigned char* texelData = stbi_load(imageFilePath, &dimensions.x, &dimensions.y, &bytesPerTexel, 0);
+
+		// Check if the load was successful
+		GUARANTEE_OR_DIE(texelData, Stringf("Failed to load image \"%s\"", imageFilePath));
+
+		Texture* newTexture = CreateTextureFromData(imageFilePath, dimensions, bytesPerTexel, texelData);
+
+		// Free the raw image texel data now that we've sent a copy of it down to the GPU to be stored in video memory
+		stbi_image_free(texelData);
+
+		return newTexture;
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		Image image(imageFilePath);
+		Texture* newTexture = CreateTextureFromImage(image);
+		return newTexture;
+	}
+	
+	ERROR_AND_DIE("Cannot create texture from file: Rendering Type is invalid");
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::SetBlendMode(BlendMode blendMode)
 {
-	//if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
-	//{
-	//	//	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	//	
-	//}
-	//else if (blendMode == BlendMode::ADDITIVE)
-	//{
-	////	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-	//}
-	//else
-	//{
-	//	ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
-	//}
-	m_desiredBlendMode = blendMode;
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
+		{
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			
+		}
+		else if (blendMode == BlendMode::ADDITIVE)
+		{
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		}
+		else
+		{
+			ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
+		}
+	}
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_desiredBlendMode = blendMode;
+	}
 }
 
 //------------------------------------------------------------------------------------------------

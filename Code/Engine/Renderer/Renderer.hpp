@@ -103,6 +103,11 @@ public:
 	void			Startup();
 	void			Shutdown();
 
+	void			Startup_DirectX11();
+	void			Startup_OpenGL();
+	void			Shutdown_DirectX11();
+	void			Shutdown_OpenGL();
+
 	// Frame Rendering
 	void			BeginFrame();
 	void			EndFrame();
