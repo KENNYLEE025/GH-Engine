@@ -207,17 +207,20 @@ Mat44 const Mat44::MakeXRotationDegrees(float rotationDegreesAboutX)
 	return result;
 }
 
-//TODO
+
 //-----------------------------------------------------------------------------------------------
 Mat44 const Mat44::MakeOrthoProjection(float left, float right, float bottom, float top, float zNear, float zFar)
 {
-	Mat44 scaledProjection;
-	scaledProjection.m_values[Ix] = 2 * (right - left);
-	scaledProjection.m_values[Jy] = 2 / (top - bottom);
+	Mat44 orthoProjection;
+	orthoProjection.m_values[Ix] = 2.f / (right - left);
+	orthoProjection.m_values[Jy] = 2.f / (top - bottom);
+	orthoProjection.m_values[Kz] = 1.f / (zFar - zNear);
 
-	zNear;
-	zFar;
-	return Mat44();
+	orthoProjection.m_values[Tx] = -(right + left) / (right - left);
+	orthoProjection.m_values[Ty] = -(top + bottom) / (top - bottom);
+	orthoProjection.m_values[Tz] = -(zNear) / (zFar - zNear);
+
+	return orthoProjection;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -376,7 +379,22 @@ Mat44 const Mat44::GetOrthonormalInverse() const
 	{
 		ERROR_AND_DIE("Cannot get normal inverse");
 	}
-	return Mat44();
+
+	Vec3 i = GetIBasis3D();
+	Vec3 j = GetJBasis3D();
+	Vec3 k = GetKBasis3D();
+	Vec3 t = GetTranslation3D();
+
+	Vec3 inverseI = Vec3(i.x, j.x, k.x);
+	Vec3 inverseJ = Vec3(i.y, j.y, k.y);
+	Vec3 inverseK = Vec3(i.z, j.z, k.z);
+
+	Vec3 inverseT;
+	inverseT.x = -DotProduct3D(t, i);
+	inverseT.y = -DotProduct3D(t, j);
+	inverseT.z = -DotProduct3D(t, k);
+
+	return Mat44(inverseI, inverseJ, inverseK, inverseT);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -506,7 +524,7 @@ void Mat44::Transpose()
 	{
 		for (int col = 0; col < 4; col++)
 		{
-			transposedMatrix.m_values[col * 4 + row] = m_values[row * 4 * col];
+			transposedMatrix.m_values[col * 4 + row] = m_values[row * 4 + col];
 		}
 	}
 
@@ -519,23 +537,21 @@ void Mat44::Transpose()
 //-----------------------------------------------------------------------------------------------
 void Mat44::Orthonormalize_XFwd_YLeft_ZUp()
 {
-	Vec3 i = GetIBasis3D(); // X forward (primary)
-	Vec3 j = GetJBasis3D(); // Y left (secondary)
+	Vec3 i = GetIBasis3D(); 
+	Vec3 j = GetJBasis3D(); 
 
-	// 1) Normalize i
-	Vec3 normalizedI = i.GetNormalized();
+	i = i.GetNormalized();
 
-	// 2) Remove any component of j along i, then normalize j
 	j = j - (DotProduct3D(j, i) * i);
-	Vec3 normalizedJ = j.GetNormalized();
+	j = j.GetNormalized();
 
 	// 3) k is perpendicular to both (right-handed): k = i x j
 	Vec3 k = CrossProduct3D(i, j);
-	Vec3 normalizedK = k.GetNormalized(); // usually already unit, but safe
+	k = k.GetNormalized(); // usually already unit, but safe
 
 	// Keep translation
 	Vec3 t = GetTranslation3D();
-	SetIJKT3D(normalizedI, normalizedJ, normalizedK, t);
+	SetIJKT3D(i, j, k, t);
 }
 
 //-----------------------------------------------------------------------------------------------

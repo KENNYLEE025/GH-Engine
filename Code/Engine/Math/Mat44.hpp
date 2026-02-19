@@ -60,6 +60,8 @@ struct Mat44
 	void SetIJKT4D( Vec4 const& iBasis4D, Vec4 const& jBasis4D, Vec4 const& kBasis4D, Vec4 const& translation4D );		// All 16 values provided
 	void Transpose();
 	void Orthonormalize_XFwd_YLeft_ZUp();
+
+	Mat44 const CreateOrtho(float left, float right, float bottom, float top, float zNear, float zFar);
 	
 	// Append functions
 	void Append(Mat44 const& appendThis);							// multiply on right in column notation / on left in row notation
