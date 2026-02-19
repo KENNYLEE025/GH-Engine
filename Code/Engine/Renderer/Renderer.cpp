@@ -405,14 +405,11 @@ void Renderer::BeginCamera(Camera const& camera)
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		Vec2 bottomLeft = camera.GetOrthoBottomLeft();
-		Vec2 topRight = camera.GetOrthoTopRight();
-		Vec2 dimensions = topRight - bottomLeft;
-
-		CameraConstants cameraConstantStruct;
-		cameraConstantStruct.WorldToCameraTransform = camera.GetCameraToWorldTransform();
+		CameraConstants cameraConstantStruct = {};
+		cameraConstantStruct.WorldToCameraTransform = camera.GetWorldToCameraTransform();
 		cameraConstantStruct.CameraToRenderTransform = camera.GetCameraToRenderTransform();
-		cameraConstantStruct.RenderToClipTransform = camera.GetRenderToClipTransform();
+		cameraConstantStruct.RenderToClipTransform	= camera.GetRenderToClipTransform();
+
 
 		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
 		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);

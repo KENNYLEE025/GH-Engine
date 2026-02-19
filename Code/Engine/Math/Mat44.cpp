@@ -518,19 +518,19 @@ void Mat44::SetIJKT4D(Vec4 const& iBasis4D, Vec4 const& jBasis4D, Vec4 const& kB
 //-----------------------------------------------------------------------------------------------
 void Mat44::Transpose()
 {
-	Mat44 transposedMatrix;
+	float originalMatrixValues[16];
+
+	for (int matrixIndex = 0; matrixIndex < 16; matrixIndex++)
+	{
+		originalMatrixValues[matrixIndex] = m_values[matrixIndex];
+	}
 
 	for (int row = 0; row < 4; row++)
 	{
 		for (int col = 0; col < 4; col++)
 		{
-			transposedMatrix.m_values[col * 4 + row] = m_values[row * 4 + col];
+			m_values[col * 4 + row] = originalMatrixValues[row * 4 + col];
 		}
-	}
-
-	for (int i = 0; i < 16; i++)
-	{
-		m_values[i] = transposedMatrix.m_values[i];
 	}
 }
 
