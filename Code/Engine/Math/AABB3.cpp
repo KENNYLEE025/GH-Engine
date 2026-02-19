@@ -7,7 +7,6 @@ AABB3::AABB3(AABB3 const& copyFrom)
 	m_maxs = copyFrom.m_maxs;
 }
 
-
 //-----------------------------------------------------------------------------------------------
 AABB3::AABB3(float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
 {
@@ -21,3 +20,7 @@ AABB3::AABB3(Vec3 const& mins, Vec3 const& maxs)
 	m_mins = mins;
 	m_maxs = maxs;
 }
+
+//-----------------------------------------------------------------------------------------------
+AABB3 const AABB3::ORIGIN_BOX	= AABB3(Vec3(-0.5f, -0.5f, -0.5f), Vec3(0.5f, 0.5f, 0.5f));
+AABB3 const AABB3::ZERO_TO_ONE	= AABB3(Vec3(0.0f, 0.0f, 0.0f), Vec3(1.0f, 1.0f, 1.0f));

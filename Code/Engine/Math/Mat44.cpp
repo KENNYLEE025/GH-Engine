@@ -207,6 +207,7 @@ Mat44 const Mat44::MakeXRotationDegrees(float rotationDegreesAboutX)
 	return result;
 }
 
+//TODO
 //-----------------------------------------------------------------------------------------------
 Mat44 const Mat44::MakeOrthoProjection(float left, float right, float bottom, float top, float zNear, float zFar)
 {
@@ -222,12 +223,23 @@ Mat44 const Mat44::MakeOrthoProjection(float left, float right, float bottom, fl
 //-----------------------------------------------------------------------------------------------
 Mat44 const Mat44::MakePerspectiveProjection(float fovYDegrees, float aspect, float zNear, float zFar)
 {
-	fovYDegrees;
-	aspect;
-	zNear;
-	zFar;
-	
-	return Mat44();
+	Mat44 perspective;
+
+	float c = CosDegrees(fovYDegrees * 0.5f);
+	float s = SinDegrees(fovYDegrees * 0.5f);
+	float scaleY = c / s;
+	float scaleX = scaleY / aspect;
+
+	float scaleZ = zFar / (zFar - zNear);
+	float translateZ = (zNear * zFar) / (zNear - zFar);
+
+	perspective.m_values[Ix] = scaleX;
+	perspective.m_values[Jy] = scaleY;
+	perspective.m_values[Kz] = scaleZ;
+	perspective.m_values[Kw] = 1.f;
+	perspective.m_values[Tz] = translateZ;
+	perspective.m_values[Tw] = 0.f;
+	return perspective;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -490,36 +502,40 @@ void Mat44::Transpose()
 {
 	Mat44 transposedMatrix;
 
-	transposedMatrix.m_values[Ix] = m_values[Iz];
-	transposedMatrix.m_values[Iy] = m_values[Jz];
-	transposedMatrix.m_values[Iz] = m_values[Kz];
-	transposedMatrix.m_values[Iw] = m_values[Tz];
-
-	transposedMatrix.m_values[Jx] = m_values[Iy];
-	transposedMatrix.m_values[Jy] = m_values[Jy];
-	transposedMatrix.m_values[Jz] = m_values[Ky];
-	transposedMatrix.m_values[Jw] = m_values[Ty];
-
-	transposedMatrix.m_values[Kx] = m_values[Iz];
-	transposedMatrix.m_values[Ky] = m_values[Jz];
-	transposedMatrix.m_values[Kz] = m_values[Kz];
-	transposedMatrix.m_values[Kw] = m_values[Tz];
-
-	transposedMatrix.m_values[Tx] = m_values[Iw];
-	transposedMatrix.m_values[Ty] = m_values[Jw];
-	transposedMatrix.m_values[Tz] = m_values[Kw];
-	transposedMatrix.m_values[Tw] = m_values[Tw];
-
-	for (int matrixIndex = 0; matrixIndex < 16; matrixIndex++)
+	for (int row = 0; row < 4; row++)
 	{
-		m_values[matrixIndex] = transposedMatrix.m_values[matrixIndex];
+		for (int col = 0; col < 4; col++)
+		{
+			transposedMatrix.m_values[col * 4 + row] = m_values[row * 4 * col];
+		}
+	}
+
+	for (int i = 0; i < 16; i++)
+	{
+		m_values[i] = transposedMatrix.m_values[i];
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::Orthonormalize_XFwd_YLeft_ZUp()
 {
+	Vec3 i = GetIBasis3D(); // X forward (primary)
+	Vec3 j = GetJBasis3D(); // Y left (secondary)
 
+	// 1) Normalize i
+	Vec3 normalizedI = i.GetNormalized();
+
+	// 2) Remove any component of j along i, then normalize j
+	j = j - (DotProduct3D(j, i) * i);
+	Vec3 normalizedJ = j.GetNormalized();
+
+	// 3) k is perpendicular to both (right-handed): k = i x j
+	Vec3 k = CrossProduct3D(i, j);
+	Vec3 normalizedK = k.GetNormalized(); // usually already unit, but safe
+
+	// Keep translation
+	Vec3 t = GetTranslation3D();
+	SetIJKT3D(normalizedI, normalizedJ, normalizedK, t);
 }
 
 //-----------------------------------------------------------------------------------------------
