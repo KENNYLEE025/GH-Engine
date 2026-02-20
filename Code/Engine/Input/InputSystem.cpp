@@ -1,5 +1,7 @@
 #include "Engine/Input/InputSystem.hpp"
+
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
 #include <windows.h>
 
@@ -41,6 +43,11 @@ unsigned char const	KEYCODE_DELETE				= VK_DELETE;
 unsigned char const	KEYCODE_HOME				= VK_HOME;
 unsigned char const	KEYCODE_END					= VK_END;
 
+unsigned char const KEYCODE_LSHIFT				= VK_LSHIFT;
+unsigned char const KEYCODE_RSHIFT				= VK_RSHIFT;
+unsigned char const KEYCODE_LCONTROL			= VK_LCONTROL;
+unsigned char const KEYCODE_RCONTROL			= VK_RCONTROL;
+
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
 	:m_config(config)
@@ -76,6 +83,11 @@ void InputSystem::BeginFrame()
 	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
 	{
 		m_controllers[controllerIndex].PollNewStatus();
+	}
+
+	if (m_cursorState.m_cursorMode == CursorMode::FPS)
+	{
+		
 	}
 }
 
@@ -124,6 +136,40 @@ XBoxController const& InputSystem::GetController(int controllerID)
 	return m_controllers[controllerID];
 }
 
+void InputSystem::SetCursorMode(CursorMode cursorMode)
+{
+	m_cursorState.m_cursorMode = cursorMode;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 InputSystem::GetCursorClientDelta() const
+{
+	float cursorClientDeltaX = (float)m_cursorState.m_cursorClientDelta.x;
+	float cursorClientDeltaY = (float)m_cursorState.m_cursorClientDelta.y;
+	return Vec2(cursorClientDeltaX, cursorClientDeltaY);
+
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 InputSystem::GetCursorClientPosition() const
+{
+	float cursorClientPositionX = (float)m_cursorState.m_cursorClientPosition.x;
+	float cursorClientPositionY = (float)m_cursorState.m_cursorClientPosition.y;
+	return Vec2(cursorClientPositionX, cursorClientPositionY);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 InputSystem::GetCursorNormalizedPosition() const
+{
+	Vec2 cursorClientPosition = GetCursorClientPosition();
+	float clampedWindowX = (float)g_engine->m_window->GetClientDimensions().x;
+	float clampedWindowY = (float)g_engine->m_window->GetClientDimensions().y;
+	float normalizedX = RangeMapClamped(cursorClientPosition.x, 0.f, clampedWindowX, 0.f, 1.f);
+	float normalizedY = RangeMapClamped(cursorClientPosition.y, 0.f, clampedWindowY, 0.f, 1.f);
+	return Vec2(normalizedX, normalizedY);
+}
+
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::Event_KeyPressed(EventArgs& args)
 {
 	if (!g_engine || !g_engine->m_input)

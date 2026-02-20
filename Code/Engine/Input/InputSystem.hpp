@@ -42,6 +42,9 @@ extern unsigned char const	KEYCODE_DELETE;
 extern unsigned char const	KEYCODE_HOME;
 extern unsigned char const	KEYCODE_END;
 
+extern unsigned char const	KEYCODE_LSHIFT;
+extern unsigned char const	KEYCODE_RSHIFT;
+
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
 constexpr int				NUM_XBOX_CONTROLLERS = 4;
@@ -50,6 +53,19 @@ constexpr int				NUM_XBOX_CONTROLLERS = 4;
 struct InputConfig
 {
 	bool m_isEnabled = true;
+};
+
+enum class CursorMode
+{
+	POINTER,
+	FPS,
+};
+
+struct CursorState
+{
+	IntVec2		m_cursorClientDelta;
+	IntVec2		m_cursorClientPosition;
+	CursorMode	m_cursorMode			= CursorMode::POINTER;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -76,10 +92,17 @@ public:
 	
 	InputConfig m_config;
 
+	void SetCursorMode(CursorMode cursorMode);
+	Vec2 GetCursorClientDelta() const;
+	Vec2 GetCursorClientPosition() const;
+	Vec2 GetCursorNormalizedPosition() const;
+
 public:
 	static bool Event_KeyPressed(EventArgs& args);
 	static bool Event_KeyReleased(EventArgs& args);
+
 protected:
-	KeyButtonState m_keyStates[NUM_KEYCODES];
-	XBoxController m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
+	KeyButtonState	m_keyStates[NUM_KEYCODES];
+	XBoxController	m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
+	CursorState		m_cursorState;
 };
