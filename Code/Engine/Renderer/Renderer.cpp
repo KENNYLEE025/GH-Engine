@@ -410,10 +410,6 @@ void Renderer::BeginCamera(Camera const& camera)
 		cameraConstantStruct.CameraToRenderTransform = camera.GetCameraToRenderTransform();
 		cameraConstantStruct.RenderToClipTransform	= camera.GetRenderToClipTransform();
 
-		// cameraConstantStruct.WorldToCameraTransform.Transpose();
-		// cameraConstantStruct.CameraToRenderTransform.Transpose();
-		// cameraConstantStruct.RenderToClipTransform.Transpose();
-
 		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
 		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
 
