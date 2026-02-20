@@ -168,7 +168,7 @@ void Renderer::Startup_DirectX11()
 
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].BlendEnable = FALSE;
 	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
 	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
 	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
@@ -410,6 +410,9 @@ void Renderer::BeginCamera(Camera const& camera)
 		cameraConstantStruct.CameraToRenderTransform = camera.GetCameraToRenderTransform();
 		cameraConstantStruct.RenderToClipTransform	= camera.GetRenderToClipTransform();
 
+		// cameraConstantStruct.WorldToCameraTransform.Transpose();
+		// cameraConstantStruct.CameraToRenderTransform.Transpose();
+		// cameraConstantStruct.RenderToClipTransform.Transpose();
 
 		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
 		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
@@ -460,7 +463,7 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
 		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
 	
-		if ((int)m_desiredSamplerMode < 0 && (int)m_desiredSamplerMode >(int)SamplerMode::COUNT)
+		if ((int)m_desiredSamplerMode > 0 && (int)m_desiredSamplerMode <= (int)SamplerMode::COUNT)
 		{
 			m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
 		}
