@@ -2,8 +2,7 @@
 
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Math/MathUtils.hpp"
-#define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
-#include <windows.h>
+
 
 //-----------------------------------------------------------------------------------------------
 unsigned char const KEYCODE_F1					= VK_F1;
@@ -80,14 +79,73 @@ void InputSystem::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void InputSystem::BeginFrame()
 {
+	// Get controllers 
 	for (int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; ++controllerIndex)
 	{
 		m_controllers[controllerIndex].PollNewStatus();
 	}
 
+	HWND hwnd = (HWND)g_engine->m_window->GetHwnd();
+	bool hasFocus = (::GetActiveWindow() == hwnd);
+
+	// If we lose window focus
+	if (!hasFocus)
+	{
+		m_cursorState.m_cursorClientDelta = IntVec2(0, 0);
+		m_cursorState.m_hadFocusLastFrame = false;
+
+		m_cursorState.m_cursorClientPreviousPosition = m_cursorState.m_cursorClientCurrentPosition;
+		m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
+		return;
+	}
+
+	// If we just regained focus
+	if (!m_cursorState.m_hadFocusLastFrame)
+	{
+		IntVec2 dimensions = g_engine->m_window->GetClientDimensions();
+		IntVec2 center(dimensions.x / 2, dimensions.y / 2);
+
+		Cursor_SetCursorClientPosition(hwnd, center);
+		m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
+		m_cursorState.m_cursorClientPreviousPosition = m_cursorState.m_cursorClientCurrentPosition;
+		m_cursorState.m_cursorClientDelta = IntVec2(0, 0);
+
+		m_cursorState.m_hadFocusLastFrame = true;
+		return;
+	}
+	
+	// If we are currently in focus
+	m_cursorState.m_hadFocusLastFrame - true;
+
+	bool wantsHidden = (m_cursorState.m_cursorMode == CursorMode::FPS);
+	bool windowsVisible = Cursor_IsCursorVisible();
+
+	if (wantsHidden && windowsVisible)
+	{
+		Cursor_ForceCursorVisible(false);
+	}
+	else if (!wantsHidden && !windowsVisible)
+	{
+		Cursor_ForceCursorVisible(true);
+	}
+
+	m_cursorState.m_cursorClientPreviousPosition = m_cursorState.m_cursorClientCurrentPosition;
+	m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
+	
+	// Extract cursor delta; re-center cursor
 	if (m_cursorState.m_cursorMode == CursorMode::FPS)
 	{
-		
+		IntVec2 dimensions = g_engine->m_window->GetClientDimensions();
+		IntVec2 center(dimensions.x / 2, dimensions.y / 2);
+
+		m_cursorState.m_cursorClientDelta = m_cursorState.m_cursorClientCurrentPosition - center;
+
+		Cursor_SetCursorClientPosition(hwnd, center);
+		m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
+	}
+	else
+	{
+		m_cursorState.m_cursorClientDelta = IntVec2(0, 0);
 	}
 }
 
@@ -153,8 +211,8 @@ Vec2 InputSystem::GetCursorClientDelta() const
 //-----------------------------------------------------------------------------------------------
 Vec2 InputSystem::GetCursorClientPosition() const
 {
-	float cursorClientPositionX = (float)m_cursorState.m_cursorClientPosition.x;
-	float cursorClientPositionY = (float)m_cursorState.m_cursorClientPosition.y;
+	float cursorClientPositionX = (float)m_cursorState.m_cursorClientCurrentPosition.x;
+	float cursorClientPositionY = (float)m_cursorState.m_cursorClientCurrentPosition.y;
 	return Vec2(cursorClientPositionX, cursorClientPositionY);
 }
 
@@ -181,6 +239,7 @@ bool InputSystem::Event_KeyPressed(EventArgs& args)
 	g_engine->m_input->HandleKeyPressed(keyCode);
 	return false;
 }
+
 //-----------------------------------------------------------------------------------------------
 bool InputSystem::Event_KeyReleased(EventArgs& args)
 {
@@ -192,4 +251,48 @@ bool InputSystem::Event_KeyReleased(EventArgs& args)
 	unsigned char keyCode = (unsigned char)args.GetValue("KeyCode", -1);
 	g_engine->m_input->HandleKeyReleased(keyCode);
 	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::Cursor_IsCursorVisible()
+{
+	CURSORINFO cursorInfo;
+	cursorInfo.cbSize = sizeof(CURSORINFO);
+	if (!::GetCursorInfo(&cursorInfo))
+	{
+		return true;
+	}
+	return (cursorInfo.flags & CURSOR_SHOWING) != 0;
+}
+
+//-----------------------------------------------------------------------------------------------
+void InputSystem::Cursor_ForceCursorVisible(bool visible)
+{
+	if (visible)
+	{
+		while (::ShowCursor(TRUE) < 0) {}
+	}
+	else
+	{
+		while (::ShowCursor(FALSE) >= 0) {}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 InputSystem::Cursor_GetCursorClientPosition(HWND hwnd)
+{
+	POINT p;
+	::GetCursorPos(&p);
+	::ScreenToClient(hwnd, &p);
+	return IntVec2(p.x, p.y);
+}
+
+//-----------------------------------------------------------------------------------------------
+void InputSystem::Cursor_SetCursorClientPosition(HWND hwnd, IntVec2 clientPos)
+{
+	POINT p;
+	p.x = clientPos.x;
+	p.y = clientPos.y;
+	::ClientToScreen(hwnd, &p);
+	::SetCursorPos(p.x, p.y);
 }
