@@ -10,6 +10,11 @@
 #include <string>
 #include <vector>
 
+//-----------------------------------------------------------------------------------------------
+static const int NUM_LINES_ON_SCREEN = 40;
+static const int MAX_COMMAND_HISTORY = 128;
+
+static const Vec2 LEFT_ALIGNED = Vec2(0, 0.5f);
 
 //-----------------------------------------------------------------------------------------------
 enum DevConsoleMode
@@ -28,9 +33,34 @@ struct DevConsoleConfig
 	Camera* m_camera = nullptr;
 	std::string m_fontName = "SquirrelFixedFont";
 	float m_fontAspect = 0.7f;
-	int m_linesOnScreen = 40;
-	int m_maxCommandHistory = 128;
+	int m_linesOnScreen = NUM_LINES_ON_SCREEN;
+	int m_maxCommandHistory = MAX_COMMAND_HISTORY;
 	bool m_startOpen = false;
+};
+
+//-----------------------------------------------------------------------------------------------
+struct OpenFullLayout
+{
+	int m_visibleLineCount = NUM_LINES_ON_SCREEN;
+	float m_lineHeight = 0.f;
+
+	float m_innerBoundsX = 8.f;
+	float m_innerBoundsY = 2.f;
+
+	Vec2 m_alignment = LEFT_ALIGNED;
+};
+
+//-----------------------------------------------------------------------------------------------
+struct InputRenderInfo
+{
+	AABB2 m_paddedTextBounds;
+	std::string inputLine;
+
+	float m_boxWidth = 0.f;
+	float m_boxHeight = 0.f;
+	float m_effectiveCellHeight = 0.f;
+
+	Vec2 m_alignment = LEFT_ALIGNED;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -57,15 +87,24 @@ public:
 	void			Execute(std::string const& consoleCommandText);
 	void			AddLine(std::string const& text, Rgba8 const& color);
 	void			Render(AABB2 const& bounds) const;
-	void			Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f) const;
 
+
+	// Dev console configs
 	void			SetMode(DevConsoleMode mode);
 	DevConsoleMode	GetMode() const;
 
+	// Dev console render
+	void			Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f) const;
+	OpenFullLayout	ComputeOpenFullLayout(AABB2 const& bounds) const;
+	void			BuildHistoryTextVerts(std::vector<Vertex>& textVerts, AABB2 const& bounds, BitmapFont& font, float fontAspect, OpenFullLayout const& layout) const;
+	InputRenderInfo BuildInputTextVerts(std::vector<Vertex>& inputTextVerts, AABB2 const& bounds, BitmapFont& font, float fontAspect, OpenFullLayout const& layout) const;
+	void			BuildCursorVerts(std::vector<Vertex>& cursorVerts, BitmapFont& font, float fontAspect, InputRenderInfo const& inputInfo) const;
+	void			DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::vector<Vertex> const& textVerts, std::vector<Vertex> const& cursorVerts, BitmapFont& font) const;
+	
+	// Dev console events
 	void			ToggleOpen();
 	bool			IsOpen();
-	
-	// Dev console output
+
 	void			OnEscape();
 	void			OnLeftArrow();
 	void			OnRightArrow();
@@ -81,9 +120,10 @@ public:
 	AABB2			GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const;
 
 public:
-	static bool		Event_KeyPressed(EventArgs& args);
+	static			AABB2 GetPaddedBounds(AABB2 bounds, float padX, float padY);
 
 	// Commands
+	static bool		Event_KeyPressed(EventArgs& args);
 	static bool		Event_CharInput(EventArgs& args);
 	static bool		Command_Clear(EventArgs& args);
 	static bool		Command_Help(EventArgs& args);
@@ -99,23 +139,22 @@ public:
 	static const Rgba8 INPUT_INSERTION_POINT;
 
 protected:
-	double						m_nextBlinkTime = 0.0;
 
-protected:
 	DevConsoleConfig			m_config;
 
-	DevConsoleMode				m_mode			= DevConsoleMode::HIDDEN;
-	int							m_frameNumber	= 0;
+	DevConsoleMode				m_mode						= DevConsoleMode::HIDDEN;
+	double						m_nextBlinkTime				= 0.0;
+	int							m_frameNumber				= 0;
 
-	bool m_isOpen = false;
+	bool						m_isOpen = false;
 	std::vector<DevConsoleLine> m_lines;		// Support a max limited number of lines
-	std::string m_inputText;
+	std::string					m_inputText;
 
 	// Blinking Line
-	int m_insertionPointPosition = 0;			
-	bool m_insertionPointVisible = true;
-	Timer* m_insertionPointBlinkTimer = nullptr;
+	int							m_insertionPointPosition	= 0;			
+	bool						m_insertionPointVisible		= true;
+	Timer*						m_insertionPointBlinkTimer	= nullptr;
 
-	std::vector<std::string> m_commandHistory;
-	int m_historyIndex = -1;
+	std::vector<std::string>	m_commandHistory;
+	int							m_historyIndex				= -1;
 };

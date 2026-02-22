@@ -22,6 +22,7 @@ struct RaycastResult2D
 //-----------------------------------------------------------------------------------------------
 // Clamp and Linear Interpolation (Lerp) Utilities
 float	GetClamped(float value, float minValue, float maxValue);
+int		GetClamped(int value, int minValue, int maxValue);
 float	GetClampedZeroToOne(float value);
 float	Interpolate(float start, float end, float fractionTowardEnd);
 float	GetFractionWithinRange(float value, float rangeStart, float rangeEnd);

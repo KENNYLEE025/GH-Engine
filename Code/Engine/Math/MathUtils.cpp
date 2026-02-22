@@ -1,3 +1,4 @@
+#include "MathUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 #include "Engine/Math/AABB2.hpp"
@@ -699,6 +700,20 @@ float GetClamped(float value, float minValue, float maxValue)
 		return minValue;
 	}
 	if (value > maxValue) 
+	{
+		return maxValue;
+	}
+	return value;
+}
+
+//-----------------------------------------------------------------------------------------------
+int GetClamped(int value, int minValue, int maxValue)
+{
+	if (value < minValue)
+	{
+		return minValue;
+	}
+	if (value > maxValue)
 	{
 		return maxValue;
 	}

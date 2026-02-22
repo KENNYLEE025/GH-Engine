@@ -5,6 +5,7 @@
 #include "Engine/Core/Timer.hpp"
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/EngineCommon.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 DevConsole::DevConsole(DevConsoleConfig	const& config, DevConsoleMode mode)
@@ -398,6 +399,15 @@ AABB2 DevConsole::GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight
 
 }
 
+AABB2 DevConsole::GetPaddedBounds(AABB2 bounds, float padX, float padY)
+{
+	bounds.m_mins.x += padX;
+	bounds.m_maxs.x -= padX;
+	bounds.m_mins.y += padY;
+	bounds.m_maxs.y -= padY;
+	return bounds;
+}
+
 //-----------------------------------------------------------------------------------------------
 bool DevConsole::Event_KeyPressed(EventArgs& args)
 {
@@ -526,136 +536,153 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 		return;
 	}
 
-	// Cursor blinking
 	if (m_insertionPointBlinkTimer && m_insertionPointBlinkTimer->DecrementPeriodIfElapsed())
 	{
 		auto* self = const_cast<DevConsole*>(this);
 		self->m_insertionPointVisible = !self->m_insertionPointVisible;
 	}
 
-	// Local verts for background, text, and cursor
 	std::vector<Vertex> backgroundVerts;
 	std::vector<Vertex> textVerts;
 	std::vector<Vertex> cursorVerts;
 
-	// Background
-	AddVertsForAABB2D(backgroundVerts, bounds, Rgba8(0, 0, 0, 128));
+	OpenFullLayout layout = ComputeOpenFullLayout(bounds);
 
-	const int visibleLineCount = (m_config.m_linesOnScreen > 0) ? m_config.m_linesOnScreen : 1;
-	const float lineHeight = bounds.GetDimensions().y / (float)visibleLineCount;
+	Rgba8 boundsColor = Rgba8(0, 0, 0, 128);
+	AddVertsForAABB2D(backgroundVerts, bounds, boundsColor);
 
-	// Will be used to offset the text bounds to prevent from going at the screen
-	const float innerBoundsX = 8.f;
-	const float innerBoundsY = 2.f;
+	BuildHistoryTextVerts(textVerts, bounds, font, fontAspect, layout);
+	InputRenderInfo inputInfo = BuildInputTextVerts(textVerts, bounds, font, fontAspect, layout);
+	BuildCursorVerts(cursorVerts, font, fontAspect, inputInfo);
 
+	DrawOpenFull(backgroundVerts, textVerts, cursorVerts, font);
+}
+
+//-----------------------------------------------------------------------------------------------
+OpenFullLayout DevConsole::ComputeOpenFullLayout(AABB2 const& bounds) const
+{
+	OpenFullLayout layout;
+	layout.m_visibleLineCount = (m_config.m_linesOnScreen > 0) ? m_config.m_linesOnScreen : 1;
+
+	Vec2 const dims = bounds.GetDimensions();
+	layout.m_lineHeight = dims.y / (float)layout.m_visibleLineCount;
+
+	layout.m_innerBoundsX = 8.f;
+	layout.m_innerBoundsY = 2.f;
+
+	return layout;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::BuildHistoryTextVerts(std::vector<Vertex>& textVerts, AABB2 const& bounds, BitmapFont& font, float fontAspect, OpenFullLayout const& layout) const
+{
 	// Calculate history lines to draw
-	const int maxHistoryRows = visibleLineCount - 1;
+	const int maxHistoryRows = layout.m_visibleLineCount - 1;
 	const int totalHistoryLines = (int)m_lines.size();
+
 	int historyLinesToDraw = 0;
 	if (maxHistoryRows > 0)
 	{
-		if (totalHistoryLines < maxHistoryRows)
-		{
-			historyLinesToDraw = totalHistoryLines;
-		}
-		else
-		{
-			historyLinesToDraw = maxHistoryRows;
-		}
+		historyLinesToDraw = (totalHistoryLines < maxHistoryRows) ? totalHistoryLines : maxHistoryRows;
 	}
 
 	const int firstLineIndex = totalHistoryLines - historyLinesToDraw;
-	Vec2 centerLeftAlignment(0.f, 0.5f);
 
 	for (int lineIndexCount = 0; lineIndexCount < historyLinesToDraw; lineIndexCount++)
 	{
-		// Draw history lines (offset by the input text)
 		const int currentIndex = firstLineIndex + lineIndexCount;
 		DevConsoleLine const& line = m_lines[currentIndex];
 
-		// Oldest goes the top, newest goes above input row
-		const int rowIndexFromTop = (visibleLineCount - 2) - (historyLinesToDraw - 1 - lineIndexCount);
-		AABB2 rowBounds = GetRowBoundsFromTopIndex(bounds, lineHeight, rowIndexFromTop);
-		rowBounds.m_mins.x += innerBoundsX;
-		rowBounds.m_maxs.x -= innerBoundsX;
-		rowBounds.m_mins.y += innerBoundsY;
-		rowBounds.m_maxs.y -= innerBoundsY;
-		font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, lineHeight, line.m_textColor, fontAspect, centerLeftAlignment, SHRINK_TO_FIT);
+		// Oldest goes at the top, newest sits above the input row.
+		const int rowIndexFromTop = (layout.m_visibleLineCount - 2) - (historyLinesToDraw - 1 - lineIndexCount);
+
+		AABB2 rowBounds = GetRowBoundsFromTopIndex(bounds, layout.m_lineHeight, rowIndexFromTop);
+		rowBounds = GetPaddedBounds(rowBounds, layout.m_innerBoundsX, layout.m_innerBoundsY);
+		font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, layout.m_lineHeight, line.m_textColor, fontAspect, layout.m_alignment, SHRINK_TO_FIT);
 	}
-			
-	// Draw input box
-	const int inputRowIndexFromTop = visibleLineCount - 1;
-	AABB2 inputBounds = GetRowBoundsFromTopIndex(bounds, lineHeight, inputRowIndexFromTop);
+}
 
-	AABB2 paddedInputTextBounds = inputBounds;
-	paddedInputTextBounds.m_mins.x += innerBoundsX;
-	paddedInputTextBounds.m_maxs.x -= innerBoundsX;
-	paddedInputTextBounds.m_mins.y += innerBoundsY;
-	paddedInputTextBounds.m_maxs.y -= innerBoundsY;
+//-----------------------------------------------------------------------------------------------
+InputRenderInfo DevConsole::BuildInputTextVerts(std::vector<Vertex>& inputTextVerts, AABB2 const& bounds, BitmapFont& font, float fontAspect, OpenFullLayout const& layout) const
+{
+	InputRenderInfo info;
+	info.m_alignment = layout.m_alignment;
 
-	std::string inputLine = "> " + m_inputText;
+	// Input row is the last visible row
+	const int inputRowIndexFromTop = layout.m_visibleLineCount - 1;
+	AABB2 inputBounds = GetRowBoundsFromTopIndex(bounds, layout.m_lineHeight, inputRowIndexFromTop);
 
-	float const boxWidth = paddedInputTextBounds.GetDimensions().x;
-	float const boxHeight = paddedInputTextBounds.GetDimensions().y;
-	float const fullWidthAtLineHeight = font.GetTextWidth(lineHeight, inputLine, fontAspect);
+	info.m_paddedTextBounds = GetPaddedBounds(inputBounds, layout.m_innerBoundsX, layout.m_innerBoundsY);
+	info.inputLine = "> " + m_inputText;
+
+	info.m_boxWidth = info.m_paddedTextBounds.GetDimensions().x;
+	info.m_boxHeight = info.m_paddedTextBounds.GetDimensions().y;
+
+	float const fullWidthAtLineHeight = font.GetTextWidth(layout.m_lineHeight, info.inputLine, fontAspect);
 
 	float shrinkScale = 1.f;
-	if (fullWidthAtLineHeight > boxWidth && fullWidthAtLineHeight > 0.f)
+	if (fullWidthAtLineHeight > info.m_boxWidth && fullWidthAtLineHeight > 0.f)
 	{
-		shrinkScale = boxWidth / fullWidthAtLineHeight;
+		shrinkScale = info.m_boxWidth / fullWidthAtLineHeight;
 	}
 
-	float effectiveCellHeight = lineHeight * shrinkScale;
-
-	if (effectiveCellHeight > boxHeight)
+	info.m_effectiveCellHeight = layout.m_lineHeight * shrinkScale;
+	if (info.m_effectiveCellHeight > info.m_boxHeight)
 	{
-		effectiveCellHeight = boxHeight;
+		info.m_effectiveCellHeight = info.m_boxHeight;
 	}
 
-	font.AddVertsForTextInBox2D(textVerts, inputLine, paddedInputTextBounds, effectiveCellHeight, INPUT_TEXT, fontAspect, centerLeftAlignment, OVERRUN);
+	font.AddVertsForTextInBox2D(inputTextVerts, info.inputLine, info.m_paddedTextBounds, info.m_effectiveCellHeight, INPUT_TEXT, fontAspect, info.m_alignment, OVERRUN);
+	return info;
+}
 
-	// Draw cursor box
-	if (m_insertionPointVisible)
+//-----------------------------------------------------------------------------------------------
+void DevConsole::BuildCursorVerts(std::vector<Vertex>& cursorVerts, BitmapFont& font, float fontAspect, InputRenderInfo const& inputInfo) const
+{
+	if (!m_insertionPointVisible)
 	{
-		int cursorPos = m_insertionPointPosition;
-		if (cursorPos < 0) cursorPos = 0;
-		if (cursorPos > (int)m_inputText.size()) cursorPos = (int)m_inputText.size();
-
-		std::string const beforeCursor = "> " + m_inputText.substr(0, cursorPos);
-
-
-		float const beforeCursorWidth = font.GetTextWidth(effectiveCellHeight, beforeCursor, fontAspect);
-		float const renderedTextWidth = font.GetTextWidth(effectiveCellHeight, inputLine, fontAspect);
-
-		float const leftoverX = boxWidth - renderedTextWidth;
-		float const alignOffsetX = (leftoverX > 0.f) ? (leftoverX * centerLeftAlignment.x) : 0.f;
-
-		float const leftoverY = boxHeight - effectiveCellHeight;
-		float const alignOffsetY = (leftoverY > 0.f) ? (leftoverY * centerLeftAlignment.y) : 0.f;
-
-		float const cursorX = paddedInputTextBounds.m_mins.x + alignOffsetX + beforeCursorWidth;
-		float const cursorBottom = paddedInputTextBounds.m_mins.y + alignOffsetY;
-
-		float const cursorWidth = 2.f;
-
-		AABB2 cursorBox(Vec2(cursorX, cursorBottom), Vec2(cursorX + cursorWidth, cursorBottom + effectiveCellHeight));
-
-		AddVertsForAABB2D(cursorVerts, cursorBox, INPUT_INSERTION_POINT);
+		return;
 	}
 
-	// Execute draw call
+	int cursorPos = GetClamped(m_insertionPointPosition, 0, (int)m_inputText.size());
+
+	std::string const beforeCursor = "> " + m_inputText.substr(0, cursorPos);
+
+	float const beforeCursorWidth = font.GetTextWidth(inputInfo.m_effectiveCellHeight, beforeCursor, fontAspect);
+	float const renderedTextWidth = font.GetTextWidth(inputInfo.m_effectiveCellHeight, inputInfo.inputLine, fontAspect);
+
+	float const leftoverX = inputInfo.m_boxWidth - renderedTextWidth;
+	float const alignOffsetX = (leftoverX > 0.f) ? (leftoverX * inputInfo.m_alignment.x) : 0.f;
+
+	float const leftoverY = inputInfo.m_boxHeight - inputInfo.m_effectiveCellHeight;
+	float const alignOffsetY = (leftoverY > 0.f) ? (leftoverY * inputInfo.m_alignment.y) : 0.f;
+
+	float const cursorX = inputInfo.m_paddedTextBounds.m_mins.x + alignOffsetX + beforeCursorWidth;
+	float const cursorBottom = inputInfo.m_paddedTextBounds.m_mins.y + alignOffsetY;
+
+	float const cursorWidth = 2.f;
+	AABB2 cursorBox(Vec2(cursorX, cursorBottom), Vec2(cursorX + cursorWidth, cursorBottom + inputInfo.m_effectiveCellHeight));
+
+	AddVertsForAABB2D(cursorVerts, cursorBox, INPUT_INSERTION_POINT);
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::vector<Vertex> const& textVerts, std::vector<Vertex> const& cursorVerts, BitmapFont& font) const
+{
 	g_engine->m_renderer->BindTexture(nullptr);
 	if (!backgroundVerts.empty())
 	{
 		g_engine->m_renderer->DrawVertexArray((int)backgroundVerts.size(), backgroundVerts.data());
 	}
 
+	// Text (font texture)
 	if (!textVerts.empty())
 	{
 		g_engine->m_renderer->BindTexture(&font.GetTexture());
 		g_engine->m_renderer->DrawVertexArray((int)textVerts.size(), textVerts.data());
 	}
 
+	// Cursor (no texture)
 	if (!cursorVerts.empty())
 	{
 		g_engine->m_renderer->BindTexture(nullptr);
