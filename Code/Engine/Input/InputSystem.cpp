@@ -115,7 +115,7 @@ void InputSystem::BeginFrame()
 	}
 	
 	// If we are currently in focus
-	m_cursorState.m_hadFocusLastFrame - true;
+	m_cursorState.m_hadFocusLastFrame = true;
 
 	bool wantsHidden = (m_cursorState.m_cursorMode == CursorMode::FPS);
 	bool windowsVisible = Cursor_IsCursorVisible();

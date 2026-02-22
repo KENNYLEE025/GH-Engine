@@ -4,6 +4,9 @@
 #include "Engine/Input/XBoxController.hpp"
 #include "Engine/Core/EventSystem.hpp"
 
+#define WIN32_LEAN_AND_MEAN		// Always #define this before #including <windows.h>
+#include <windows.h>
+
 //-----------------------------------------------------------------------------------------------
 extern unsigned char const	KEYCODE_F1;
 extern unsigned char const	KEYCODE_F2;
@@ -64,8 +67,13 @@ enum class CursorMode
 struct CursorState
 {
 	IntVec2		m_cursorClientDelta;
-	IntVec2		m_cursorClientPosition;
+	IntVec2		m_cursorClientCurrentPosition;
+	IntVec2		m_cursorClientPreviousPosition;
+	
 	CursorMode	m_cursorMode			= CursorMode::POINTER;
+
+	bool	m_isDesiredHidden = false;
+	bool	m_hadFocusLastFrame = false;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -100,6 +108,11 @@ public:
 public:
 	static bool Event_KeyPressed(EventArgs& args);
 	static bool Event_KeyReleased(EventArgs& args);
+
+	static bool Cursor_IsCursorVisible();
+	static void Cursor_ForceCursorVisible(bool visible);
+	static IntVec2 Cursor_GetCursorClientPosition(HWND hwnd);
+	static void Cursor_SetCursorClientPosition(HWND hwnd, IntVec2 clientPos);
 
 protected:
 	KeyButtonState	m_keyStates[NUM_KEYCODES];
