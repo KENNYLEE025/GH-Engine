@@ -98,7 +98,8 @@ public:
 
 	XBoxController const& GetController(int controllerID);
 	
-	InputConfig m_config;
+	InputConfig		m_config;
+	CursorState		m_cursorState;
 
 	void SetCursorMode(CursorMode cursorMode);
 	Vec2 GetCursorClientDelta() const;
@@ -117,5 +118,4 @@ public:
 protected:
 	KeyButtonState	m_keyStates[NUM_KEYCODES];
 	XBoxController	m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
-	CursorState		m_cursorState;
 };

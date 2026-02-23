@@ -52,8 +52,15 @@ struct CameraConstants
 	Mat44 RenderToClipTransform;		   // Projection transform
 };
 
+struct ModelConstants
+{
+	Mat44 ModelToWorldTransform;
+	float ModelColor[4];
+};
+
 //-----------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
+static const int k_modelConstantSlot = 3;
 
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
@@ -87,6 +94,27 @@ void Renderer::Shutdown()
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		Shutdown_DirectX11();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CreateRasterizerState(
+	RasterizerMode mode,
+	D3D11_FILL_MODE fillMode,
+	D3D11_CULL_MODE cullMode)
+{
+	D3D11_RASTERIZER_DESC desc = {};
+	desc.FillMode = fillMode;
+	desc.CullMode = cullMode;
+	desc.FrontCounterClockwise = true;   // change to false if winding requires it
+	desc.DepthClipEnable = true;
+	desc.AntialiasedLineEnable = true;
+
+	HRESULT hr = m_device->CreateRasterizerState(&desc, &m_rastersizerStates[(int)mode]);
+
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateRasterizerState failed.");
 	}
 }
 
@@ -141,8 +169,8 @@ void Renderer::Startup_DirectX11()
 
 	D3D11_RASTERIZER_DESC rasterizerDesc = {};
 	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
-	rasterizerDesc.CullMode = D3D11_CULL_NONE;
-	rasterizerDesc.FrontCounterClockwise = false;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
 	rasterizerDesc.DepthBias = 0;
 	rasterizerDesc.DepthBiasClamp = 0.0f;
 	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
@@ -151,12 +179,13 @@ void Renderer::Startup_DirectX11()
 	rasterizerDesc.MultisampleEnable = false;
 	rasterizerDesc.AntialiasedLineEnable = true;
 
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rastersizerState);
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK]);
 	if (!SUCCEEDED(hr))
 	{
-		ERROR_AND_DIE("Could not create rasterizer state.");
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
 	}
 
+	m_rastersizerState = m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
 	m_deviceContext->RSSetState(m_rastersizerState);
 
 	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
@@ -165,6 +194,7 @@ void Renderer::Startup_DirectX11()
 	BindShader(m_currentShader);
 
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
+	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
 
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
@@ -260,6 +290,9 @@ void Renderer::Shutdown_DirectX11()
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
 
+	delete m_modelCBO;
+	m_modelCBO = nullptr;
+
 	for (Shader* shader : m_loadedShaders)
 	{
 		delete shader;
@@ -288,8 +321,13 @@ void Renderer::Shutdown_DirectX11()
 		DX_SAFE_RELEASE(m_samplerStates[i]);
 	}
 
+	for (int i = 0; i < (int)RasterizerMode::COUNT; i++)
+	{
+		DX_SAFE_RELEASE(m_rastersizerStates[i]);
+	}
+
 	// Release DirectX objects
-	DX_SAFE_RELEASE(m_rastersizerState);
+	// DX_SAFE_RELEASE(m_rastersizerState);
 	DX_SAFE_RELEASE(m_renderTargetView);
 	DX_SAFE_RELEASE(m_swapChain);
 
@@ -777,6 +815,22 @@ void Renderer::SetStatesIfChanged()
 void Renderer::SetSamplerMode(SamplerMode samplerMode)
 {
 	m_desiredSamplerMode = samplerMode;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8& modelColor)
+{
+	ModelConstants modelConstants = {};
+	modelConstants.ModelToWorldTransform = modelToWorldTransform;
+
+	modelConstants.ModelColor[0] = (float)modelColor.r / 255.f;
+	modelConstants.ModelColor[1] = (float)modelColor.g / 255.f;
+	modelConstants.ModelColor[2] = (float)modelColor.b / 255.f;
+	modelConstants.ModelColor[3] = (float)modelColor.a / 255.f;
+
+
+	CopyCPUToGPU(&modelConstants, sizeof(modelConstants), m_modelCBO);
+	BindConstantBuffer(k_modelConstantSlot, m_modelCBO);
 }
 
 //------------------------------------------------------------------------------------------------

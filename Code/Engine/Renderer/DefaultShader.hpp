@@ -9,6 +9,13 @@ static const char* g_defaultShaderSource = R"(
 	    float4x4 RenderToClipTransform;     // Projection transform
     };
     
+    cbuffer ModelConstants : register(b3)
+    {
+        float4x4 ModelToWorldTransform;
+        float4   ModelColor;
+    };
+
+
     Texture2D diffuseTexture : register(t0);
     SamplerState diffuseSampler : register(s0);
 
@@ -29,17 +36,17 @@ static const char* g_defaultShaderSource = R"(
 
     v2p_t VertexMain(vs_input_t input)
     {
-       float4 modelSpacePosition = float4(input.modelSpacePosition, 1);
+        float4 modelSpacePosition = float4(input.modelSpacePosition, 1);
 
-    float4 viewPosition   = mul(WorldToCameraTransform, modelSpacePosition);
-    float4 renderPosition = mul(CameraToRenderTransform, viewPosition);
-    float4 clipPosition   = mul(RenderToClipTransform, renderPosition);
+        float4 viewPosition   = mul(WorldToCameraTransform, modelSpacePosition);
+        float4 renderPosition = mul(CameraToRenderTransform, viewPosition);
+        float4 clipPosition   = mul(RenderToClipTransform, renderPosition);
 
-    v2p_t v2p;
-    v2p.clipSpacePosition = clipPosition;
-    v2p.color = input.color;
-    v2p.uv = input.uv;
-    return v2p;
+        v2p_t v2p;
+        v2p.clipSpacePosition = clipPosition;
+        v2p.color = input.color * ModelColor;
+        v2p.uv = input.uv;
+        return v2p;
     }
 
     float4 PixelMain(v2p_t input) : SV_Target0

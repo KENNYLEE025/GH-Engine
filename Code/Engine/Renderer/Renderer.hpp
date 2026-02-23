@@ -2,6 +2,7 @@
 
 #include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Core/Image.hpp"
+#include "Engine/Math/Mat44.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Game/EngineBuildPreferences.hpp"
@@ -104,6 +105,8 @@ public:
 	void			Startup();
 	void			Shutdown();
 
+	void			CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode);
+
 	void			Startup_DirectX11();
 	void			Startup_OpenGL();
 	void			Shutdown_DirectX11();
@@ -150,16 +153,21 @@ public:
 	// Sampler functions
 	void			SetSamplerMode(SamplerMode samplerMode);
 
+	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
+
 public:
 	VertexBuffer*			m_immediateVBO		= nullptr;
 
 	// Core DX11 Member Variables
-	ID3D11RasterizerState*	m_rastersizerState	= nullptr;
 	ID3D11RenderTargetView* m_renderTargetView	= nullptr;
 	ID3D11Device*			m_device			= nullptr;
 	ID3D11DeviceContext*	m_deviceContext		= nullptr;
 	IDXGISwapChain*			m_swapChain			= nullptr;
 	
+	ID3D11RasterizerState*	m_rastersizerState	= nullptr;
+	RasterizerMode			m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
+	ID3D11RasterizerState* m_rastersizerStates[(int)(RasterizerMode::COUNT)];
+
 	// Blending DX11 Member Variables
 	ID3D11BlendState*		m_blendState		= nullptr;
 	BlendMode				m_desiredBlendMode	= BlendMode::ALPHA;
@@ -177,6 +185,7 @@ protected:
 	Shader* m_defaultShader = nullptr;
 
 	ConstantBuffer* m_cameraCBO = nullptr;
+	ConstantBuffer* m_modelCBO = nullptr;
 
 	const Texture* m_defaultTexture = nullptr;
 
