@@ -198,7 +198,7 @@ void Renderer::Startup_DirectX11()
 
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
-	blendDesc.RenderTarget[0].BlendEnable = FALSE;
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
 	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
 	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
 	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
@@ -219,6 +219,28 @@ void Renderer::Startup_DirectX11()
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("CreateBlendState for BlendMode::A failed")
+	}
+
+	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
+	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
+	depthTextureDesc.Height = g_engine->m_window->GetClientDimensions().y;
+	depthTextureDesc.MipLevels = 1;
+	depthTextureDesc.ArraySize = 1;
+	depthTextureDesc.Usage = D3D11_USAGE_DEFAULT;
+	depthTextureDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	depthTextureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+	depthTextureDesc.SampleDesc.Count = 1;
+
+	hr = m_device->CreateTexture2D(&depthTextureDesc, nullptr, &m_depthStencilTexture);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create texture for depth stencil");
+	}
+
+	hr = m_device->CreateDepthStencilView(m_depthStencilTexture, nullptr, &m_depthStencilDSV);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create depth stencil view");
 	}
 
 	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
@@ -325,6 +347,10 @@ void Renderer::Shutdown_DirectX11()
 	{
 		DX_SAFE_RELEASE(m_rastersizerStates[i]);
 	}
+
+
+	DX_SAFE_RELEASE(m_depthStencilTexture);
+	DX_SAFE_RELEASE(m_depthStencilDSV);
 
 	// Release DirectX objects
 	// DX_SAFE_RELEASE(m_rastersizerState);

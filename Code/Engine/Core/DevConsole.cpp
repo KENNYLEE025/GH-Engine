@@ -548,7 +548,7 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 
 	OpenFullLayout layout = ComputeOpenFullLayout(bounds);
 
-	Rgba8 boundsColor = Rgba8(0, 0, 0, 128);
+	Rgba8 boundsColor = Rgba8(120, 120, 120, 128);
 	AddVertsForAABB2D(backgroundVerts, bounds, boundsColor);
 
 	BuildHistoryTextVerts(textVerts, bounds, font, fontAspect, layout);
@@ -676,6 +676,7 @@ void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::v
 	}
 
 	// Text (font texture)
+	g_engine->m_renderer->BindTexture(nullptr);
 	if (!textVerts.empty())
 	{
 		g_engine->m_renderer->BindTexture(&font.GetTexture());
@@ -683,6 +684,7 @@ void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::v
 	}
 
 	// Cursor (no texture)
+	g_engine->m_renderer->BindTexture(nullptr);
 	if (!cursorVerts.empty())
 	{
 		g_engine->m_renderer->BindTexture(nullptr);

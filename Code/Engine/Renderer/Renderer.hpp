@@ -82,6 +82,7 @@ enum class RasterizerMode
 enum class DepthMode
 {
 	DISABLED,
+	READ_ONLY_ALWAYS,
 	READ_ONLY_LESS_EQUAL,
 	READ_WRITE_LESS_EQUAL,
 	COUNT
@@ -177,6 +178,9 @@ public:
 	ID3D11SamplerState*		m_samplerState = nullptr;
 	SamplerMode				m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
 	ID3D11SamplerState*		m_samplerStates[(int)(SamplerMode::COUNT)];
+
+	ID3D11Texture2D*		m_depthStencilTexture = nullptr;
+	ID3D11DepthStencilView*	m_depthStencilDSV = nullptr;
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
