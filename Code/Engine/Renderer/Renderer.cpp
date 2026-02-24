@@ -243,6 +243,28 @@ void Renderer::Startup_DirectX11()
 		ERROR_AND_DIE("Could not create depth stencil view");
 	}
 
+	D3D11_DEPTH_STENCIL_DESC depthStencilDesc = {};
+	depthStencilDesc.DepthEnable = FALSE;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+	depthStencilDesc.StencilEnable = FALSE;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::DISABLED]);
+	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState DISABLED failed"); }
+
+	// Enable depth for remaining modes
+	depthStencilDesc.DepthEnable = TRUE;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+	// READ_ONLY_LESS_EQUAL
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_LESS_EQUAL]);
+	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState READ_ONLY failed"); }
+
+	// READ_WRITE_LESS_EQUAL
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_WRITE_LESS_EQUAL]);
+	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState READ_WRITE failed"); }
+
 	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
 	m_defaultTexture = CreateTextureFromImage(defaultImage);
 	BindTexture(nullptr);
@@ -270,9 +292,16 @@ void Renderer::Startup_DirectX11()
 	// Backwards Compatibility - SD1
 	m_desiredBlendMode = BlendMode::ALPHA;
 	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 
 	m_blendState = m_blendStates[(int)m_desiredBlendMode];
 	m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
+
+	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
+	if (m_depthStencilStates[(int)m_desiredDepthMode] != nullptr)
+	{
+		m_deviceContext->OMSetDepthStencilState(m_depthStencilStates[(int)m_desiredDepthMode], 0);
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -348,6 +377,10 @@ void Renderer::Shutdown_DirectX11()
 		DX_SAFE_RELEASE(m_rastersizerStates[i]);
 	}
 
+	for (int i = 0; i < (int)DepthMode::COUNT; ++i)
+	{
+		DX_SAFE_RELEASE(m_depthStencilStates[i]);
+	}
 
 	DX_SAFE_RELEASE(m_depthStencilTexture);
 	DX_SAFE_RELEASE(m_depthStencilDSV);
@@ -390,7 +423,11 @@ void Renderer::BeginFrame()
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+		ID3D11DepthStencilState* desiredDepth = m_depthStencilStates[(int)m_desiredDepthMode];
+		if (desiredDepth != nullptr)
+		{
+			m_deviceContext->OMSetDepthStencilState(desiredDepth, 0);
+		}
 	}
 }
 
@@ -452,10 +489,12 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
+		
+		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
 		float colorAsFloats[4];
 		clearColor.GetAsFloats(colorAsFloats);
 		m_deviceContext->ClearRenderTargetView(m_renderTargetView, colorAsFloats);
+		m_deviceContext->ClearDepthStencilView(m_depthStencilDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
 	}
 }
 
@@ -527,9 +566,10 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		{
 			m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
 		}
+
 		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
+		// m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
 		DrawVertexBuffer(m_immediateVBO, numVertexes);
-		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, nullptr);
 	}
 }
 
@@ -834,7 +874,22 @@ void Renderer::SetStatesIfChanged()
 	{
 		desiredBlend = m_blendStates[(int)m_desiredBlendMode];
 	}
+	m_blendState = desiredBlend;
 	m_deviceContext->OMSetBlendState(m_blendState, blendFactor, sampleMask);
+
+	ID3D11DepthStencilState* desiredStencilState = m_depthStencilStates[(int)m_desiredDepthMode];
+	
+	GUARANTEE_OR_DIE(desiredStencilState != nullptr, "Requested depth mode has no created DSV state");
+
+	m_deviceContext->OMSetDepthStencilState(desiredStencilState, 0);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	ID3D11DepthStencilState* cur = nullptr;
+	UINT ref = 0;
+	m_deviceContext->OMGetDepthStencilState(&cur, &ref);
+	GUARANTEE_OR_DIE(cur != nullptr, "Depth stencil state is still NULL after SetStatesIfChanged()");
+	cur->Release();
+#endif
 }
 
 //------------------------------------------------------------------------------------------------

@@ -160,27 +160,29 @@ public:
 	VertexBuffer*			m_immediateVBO		= nullptr;
 
 	// Core DX11 Member Variables
-	ID3D11RenderTargetView* m_renderTargetView	= nullptr;
-	ID3D11Device*			m_device			= nullptr;
-	ID3D11DeviceContext*	m_deviceContext		= nullptr;
-	IDXGISwapChain*			m_swapChain			= nullptr;
+	ID3D11RenderTargetView*		m_renderTargetView	= nullptr;
+	ID3D11Device*				m_device			= nullptr;
+	ID3D11DeviceContext*		m_deviceContext		= nullptr;
+	IDXGISwapChain*				m_swapChain			= nullptr;
 	
-	ID3D11RasterizerState*	m_rastersizerState	= nullptr;
-	RasterizerMode			m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
-	ID3D11RasterizerState* m_rastersizerStates[(int)(RasterizerMode::COUNT)];
+	ID3D11RasterizerState*		m_rastersizerState	= nullptr;
+	RasterizerMode				m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
+	ID3D11RasterizerState*		m_rastersizerStates[(int)(RasterizerMode::COUNT)];
 
 	// Blending DX11 Member Variables
-	ID3D11BlendState*		m_blendState		= nullptr;
-	BlendMode				m_desiredBlendMode	= BlendMode::ALPHA;
-	ID3D11BlendState*		m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
+	ID3D11BlendState*			m_blendState = nullptr;
+	BlendMode					m_desiredBlendMode = BlendMode::ALPHA;
+	ID3D11BlendState*			m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
 
 	// Sampling DX11 Member Variables
-	ID3D11SamplerState*		m_samplerState = nullptr;
-	SamplerMode				m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
-	ID3D11SamplerState*		m_samplerStates[(int)(SamplerMode::COUNT)];
+	ID3D11SamplerState*			m_samplerState = nullptr;
+	SamplerMode					m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	ID3D11SamplerState*			m_samplerStates[(int)(SamplerMode::COUNT)];
 
-	ID3D11Texture2D*		m_depthStencilTexture = nullptr;
-	ID3D11DepthStencilView*	m_depthStencilDSV = nullptr;
+	ID3D11Texture2D*			m_depthStencilTexture = nullptr;
+	ID3D11DepthStencilView*		m_depthStencilDSV = nullptr;
+	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
+	DepthMode					m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
