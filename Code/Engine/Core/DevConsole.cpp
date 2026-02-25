@@ -6,6 +6,7 @@
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/Mat44.hpp"
 
 //-----------------------------------------------------------------------------------------------
 DevConsole::DevConsole(DevConsoleConfig	const& config, DevConsoleMode mode)
@@ -548,7 +549,7 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 
 	OpenFullLayout layout = ComputeOpenFullLayout(bounds);
 
-	Rgba8 boundsColor = Rgba8(120, 120, 120, 128);
+	Rgba8 boundsColor = Rgba8(0, 0, 0, 128);
 	AddVertsForAABB2D(backgroundVerts, bounds, boundsColor);
 
 	BuildHistoryTextVerts(textVerts, bounds, font, fontAspect, layout);
@@ -669,6 +670,14 @@ void DevConsole::BuildCursorVerts(std::vector<Vertex>& cursorVerts, BitmapFont& 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::vector<Vertex> const& textVerts, std::vector<Vertex> const& cursorVerts, BitmapFont& font) const
 {
+	BlendMode prevBlend = g_engine->m_renderer->m_desiredBlendMode;
+	DepthMode prevDepth = g_engine->m_renderer->m_desiredDepthMode;
+
+	g_engine->m_renderer->SetBlendMode(BlendMode::ALPHA);
+	g_engine->m_renderer->m_desiredDepthMode = DepthMode::DISABLED;
+
+	g_engine->m_renderer->SetModelConstants(Mat44(), Rgba8::WHITE);
+
 	g_engine->m_renderer->BindTexture(nullptr);
 	if (!backgroundVerts.empty())
 	{
@@ -690,6 +699,9 @@ void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::v
 		g_engine->m_renderer->BindTexture(nullptr);
 		g_engine->m_renderer->DrawVertexArray((int)cursorVerts.size(), cursorVerts.data());
 	}
+
+	g_engine->m_renderer->SetBlendMode(prevBlend);
+	g_engine->m_renderer->m_desiredDepthMode = prevDepth;
 }
 
 //-----------------------------------------------------------------------------------------------

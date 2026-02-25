@@ -104,14 +104,13 @@ public:
 	
 	// Startup + Shutdown functionality
 	void			Startup();
-	void			Shutdown();
-
-	void			CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode);
-
 	void			Startup_DirectX11();
 	void			Startup_OpenGL();
+	void			Shutdown();
 	void			Shutdown_DirectX11();
 	void			Shutdown_OpenGL();
+
+	void			CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode);
 
 	// Frame Rendering
 	void			BeginFrame();
@@ -151,9 +150,10 @@ public:
 	// State change function
 	void			SetStatesIfChanged();
 
-	// Sampler functions
+	// Sampler function
 	void			SetSamplerMode(SamplerMode samplerMode);
 
+	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
 
 public:

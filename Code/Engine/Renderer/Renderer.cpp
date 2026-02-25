@@ -35,7 +35,7 @@
 
 HGLRC g_openGLRenderingContext = nullptr;
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct CameraConstants
 {
 	// float OrthoMinX = 0.f;
@@ -52,30 +52,31 @@ struct CameraConstants
 	Mat44 RenderToClipTransform;		   // Projection transform
 };
 
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct ModelConstants
 {
 	Mat44 ModelToWorldTransform;
 	float ModelColor[4];
 };
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
 	:m_config(config)
 {
 	m_renderType = config.m_renderType;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Renderer::~Renderer()
 {
 
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Startup()
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -84,11 +85,24 @@ void Renderer::Startup()
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
+		for (int i = 0; i < (int)RasterizerMode::COUNT; ++i) {
+			m_rastersizerStates[i] = nullptr;
+		}
+		for (int i = 0; i < (int)BlendMode::BLEND_STATES; ++i) {
+			m_blendStates[i] = nullptr;
+		}
+		for (int i = 0; i < (int)SamplerMode::COUNT; ++i) {
+			m_samplerStates[i] = nullptr;
+		}
+		for (int i = 0; i < (int)DepthMode::COUNT; ++i) {
+			m_depthStencilStates[i] = nullptr;
+		}
+
 		Startup_DirectX11();
 	}
 }
 
-//-----------------------------------------------------------------------------------------------+-
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Shutdown()
 {
 	if (m_renderType == RenderingType::DIRECTX11)
@@ -97,11 +111,8 @@ void Renderer::Shutdown()
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
-void Renderer::CreateRasterizerState(
-	RasterizerMode mode,
-	D3D11_FILL_MODE fillMode,
-	D3D11_CULL_MODE cullMode)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode)
 {
 	D3D11_RASTERIZER_DESC desc = {};
 	desc.FillMode = fillMode;
@@ -118,7 +129,7 @@ void Renderer::CreateRasterizerState(
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Startup_DirectX11()
 {
 	unsigned int deviceFlags = 0;
@@ -139,11 +150,7 @@ void Renderer::Startup_DirectX11()
 	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 
 	HRESULT hr;
-	hr = D3D11CreateDeviceAndSwapChain(
-		nullptr, D3D_DRIVER_TYPE_HARDWARE, NULL, deviceFlags,
-		nullptr, 0, D3D11_SDK_VERSION, &swapChainDesc,
-		&m_swapChain, &m_device, nullptr, &m_deviceContext);
-
+	hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, NULL, deviceFlags, nullptr, 0, D3D11_SDK_VERSION, &swapChainDesc, &m_swapChain, &m_device, nullptr, &m_deviceContext);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("Could not create D3D 11 device and swap chain");
@@ -196,30 +203,51 @@ void Renderer::Startup_DirectX11()
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
 
+#pragma region BlendDesc
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
 	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
-	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
-	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
+	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-	// ALPHA STATE - Change SrcBlend and DestBlend
-	// blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
-	// blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-
-	// ADDITIVE STATE - Change SrcBlend and DestBlend
-	// blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
-	// blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
-
-	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)(BlendMode::ALPHA)]);
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)(BlendMode::OPAQUE)]);
 	if (!SUCCEEDED(hr))
 	{
-		ERROR_AND_DIE("CreateBlendState for BlendMode::A failed")
+		ERROR_AND_DIE("CreateBlendState for BlendMode::Opaque failed")
 	}
+
+	// ALPHA STATE - Change SrcBlend and DestBlend
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_INV_SRC_ALPHA;
+	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ALPHA]);
+	if (!SUCCEEDED(hr)) 
+	{ 
+		ERROR_AND_DIE("CreateBlendState for BlendMode::ALPHA failed"); 
+	
+	}
+
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ADDITIVE]);
+	if (!SUCCEEDED(hr)) 
+	{ 
+		ERROR_AND_DIE("CreateBlendState for BlendMode::ADDITIVE failed"); 
+	}
+#pragma endregion BlendDesc
 
 	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
 	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
@@ -243,32 +271,56 @@ void Renderer::Startup_DirectX11()
 		ERROR_AND_DIE("Could not create depth stencil view");
 	}
 
+	// DEPTH STENCIL DESC -- DISABLED
 	D3D11_DEPTH_STENCIL_DESC depthStencilDesc = {};
 	depthStencilDesc.DepthEnable = FALSE;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
 	depthStencilDesc.StencilEnable = FALSE;
 	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::DISABLED]);
-	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState DISABLED failed"); }
+	if (!SUCCEEDED(hr)) 
+	{ 
+		ERROR_AND_DIE("CreateDepthStencilState DISABLED failed"); 
+	}
 
-	// Enable depth for remaining modes
+	// DEPTH STENCIL DESC -- READ_ONLY_ALWAYS
 	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+	depthStencilDesc.StencilEnable = FALSE;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_ALWAYS]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_ALWAYS failed");
+	}
 
 	// READ_ONLY_LESS_EQUAL
+	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthStencilDesc.StencilEnable = FALSE;
 	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_LESS_EQUAL]);
-	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState READ_ONLY failed"); }
+	if (!SUCCEEDED(hr)) 
+	{ 
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed"); 
+	}
 
 	// READ_WRITE_LESS_EQUAL
+	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthStencilDesc.StencilEnable = FALSE;
 	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_WRITE_LESS_EQUAL]);
-	if (!SUCCEEDED(hr)) { ERROR_AND_DIE("CreateDepthStencilState READ_WRITE failed"); }
+	if (!SUCCEEDED(hr)) 
+	{
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed"); 
+	}
 
 	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
 	m_defaultTexture = CreateTextureFromImage(defaultImage);
 	BindTexture(nullptr);
 
+#pragma region sampler
 	D3D11_SAMPLER_DESC samplerDesc = {};
 	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
 	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -276,18 +328,24 @@ void Renderer::Startup_DirectX11()
 	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
 	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
 	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-	// Change the following to create a bilinear wrap sampler state
-	// samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	// samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-	// samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-	// samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
-
 	hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::POINT_CLAMP]);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("CreateSamplerState for SamplerMode::POINT_CLAMP failed");
 	}
+
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+	hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::BILINEAR_CLAMP]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateSamplerState for SamplerMode::BILINEAR_CLAMP failed");
+	}
+#pragma endregion sampler
 
 	// Backwards Compatibility - SD1
 	m_desiredBlendMode = BlendMode::ALPHA;
@@ -304,13 +362,13 @@ void Renderer::Startup_DirectX11()
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Startup_OpenGL()
 {
 	CreateRenderingContext();
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Shutdown_DirectX11()
 {
 #if defined(ENGINE_DEBUG_RENDER)
@@ -408,13 +466,13 @@ void Renderer::Shutdown_DirectX11()
 #endif
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Shutdown_OpenGL()
 {
 
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BeginFrame()
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -431,7 +489,7 @@ void Renderer::BeginFrame()
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::EndFrame()
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -451,7 +509,7 @@ void Renderer::EndFrame()
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CreateRenderingContext()
 {
 	// Creates an OpenGL rendering context (RC) and binds it to the current window's device context (DC)
@@ -479,7 +537,7 @@ void Renderer::CreateRenderingContext()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::ClearScreen(Rgba8 const& clearColor)
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -498,7 +556,7 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -528,13 +586,13 @@ void Renderer::BeginCamera(Camera const& camera)
 	
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 {
 
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -546,11 +604,10 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 				Vertex const& vert = vertexes[i];
 				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);	// RGBA color as 4 unsigned bytes
 				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
-				glVertex2f(vert.m_position.x, vert.m_position.y);						// 3D vertex position as 3 floats
+				glVertex2f(vert.m_position.x, vert.m_position.y);							// 3D vertex position as 3 floats
 			}
 		}
 		glEnd();	//GL_TRIANGLES
-
 	}
 
 	if (m_renderType == RenderingType::DIRECTX11)
@@ -573,7 +630,7 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	}
 }
 
-//------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData)
 {
 	// Check if the load was successful
@@ -642,7 +699,7 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 	ERROR_AND_DIE("Cannot create texture from data : invalid render type");
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BindTexture(Texture* texture)
 {
 	if (texture)
@@ -670,7 +727,7 @@ void Renderer::BindTexture(Texture* texture)
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 {
 	for (Texture* texture : m_loadedTextures)
@@ -683,7 +740,7 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 	return nullptr;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Texture* Renderer::CreateTextureFromImage(const Image& image)
 {
 	Texture* newTexture = new Texture(image.GetDimensions(), image.GetImageFilePath());
@@ -718,7 +775,7 @@ Texture* Renderer::CreateTextureFromImage(const Image& image)
 	return newTexture;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BindShader(Shader* shader)
 {
 	if (shader == nullptr)
@@ -737,7 +794,7 @@ void Renderer::BindShader(Shader* shader)
 	m_deviceContext->IASetInputLayout(shader->m_inputLayout);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 {
 	Texture* existingTexture = GetTextureFromFileName(imageFilePath);
@@ -751,7 +808,7 @@ Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 	return newTexture;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExtension)
 {
 	std::string key = fontFilePathWithoutExtension;
@@ -766,14 +823,14 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 	return newFont;
 }
 
-//------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride)
 {
 	VertexBuffer* vbo = new VertexBuffer(m_device, size, stride);
 	return vbo;
 }
 
-//------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo)
 {
 	if (vbo->m_size < size)
