@@ -19,6 +19,12 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
+void TransformVertexArray3D(std::vector<Vertex>& verts, const Mat44& transform)
+{
+	transform;
+	verts;
+}
+
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
 {
@@ -248,6 +254,41 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
 		}
 	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
+{
+	verts;
+	start;
+	end;
+	radius;
+	color;
+	UVs;
+	numSlices;
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForCone3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
+{
+	verts;
+	start;
+	end;
+	radius;
+	color;
+	UVs;
+	numSlices;
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForArrow3D(std::vector<Vertex>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color, int numSlices)
+{
+	verts;
+	start;
+	end;
+	radius;
+	color;
+	numSlices;
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
