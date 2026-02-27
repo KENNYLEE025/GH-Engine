@@ -1,11 +1,14 @@
+#include "VertexUtils.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/Vec3.hpp"
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY)
 {
 	Vec2 iBasis = Vec2::MakeFromPolarDegrees(rotationDegreesAboutZ, scaleXY);
@@ -16,7 +19,7 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
 {
 	int numTris = 32;
@@ -41,7 +44,7 @@ void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRa
 	}
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
 {
 	  //Render 32 triangles
@@ -78,7 +81,7 @@ void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRa
 	}
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color, AABB2 uvs)
 {
 	Vec3 bottomLeft(alignedBox.m_mins.x, alignedBox.m_mins.y, 0.f);
@@ -95,7 +98,7 @@ void AddVertsForAABB2D(std::vector<Vertex>& verts, AABB2 alignedBox, Rgba8 color
 	verts.push_back(Vertex(topLeft, color, Vec2(uvs.m_mins.x, uvs.m_maxs.y)));
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
 {
 	// Convert to local space
@@ -117,7 +120,7 @@ void AddVertsForOBB2D(std::vector<Vertex>& verts, OBB2 orientedBox, Rgba8 color)
 	verts.push_back(Vertex(topLeft, color, Vec2(0.f, 1.f)));
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color)
 {
 	AddVertsForLineSegment2D(verts, boneStart, boneEnd, radius, color);
@@ -129,7 +132,7 @@ void AddVertsForCapsule2D(std::vector<Vertex>& verts, Vec2 boneStart, Vec2 boneE
 	AddVertsForSector2D(verts, boneStart, forwardDegrees + 180.f, 180.f, radius, color);
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2, Rgba8 color)
 {
 	Vec3 posA = Vec3(ccw0.x, ccw0.y, 0.f);
@@ -141,7 +144,7 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 	verts.push_back(Vertex(posC, color, Vec2(1.f, 1.f)));
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, float thickness, Rgba8 color)
 {
 
@@ -167,7 +170,7 @@ void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, 
 	verts.push_back(Vertex(endLeftVert, color, Vec2(1.f, 1.f)));
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec2 anotherPointOnLine, float thickness, Rgba8 color)
 {
 	Vec2 direction = (anotherPointOnLine - pointOnLine).GetNormalized();
@@ -177,7 +180,7 @@ void AddVertsForInfiniteLine2D(std::vector<Vertex>& verts, Vec2 pointOnLine, Vec
 	AddVertsForLineSegment2D(verts, start, end, thickness, color);
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 const& end, float thickness, float arrowHeadRadius, Rgba8 color)
 {
 	Vec2 forward = (end - start).GetNormalized();
@@ -192,7 +195,105 @@ void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 cons
 	AddVertsForLineSegment2D(verts, rightWingTipPosition, end, thickness, color);
 }
 
-//-------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
+{
+	verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
+	verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+	verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+
+	verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
+	verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
+	verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float radius, const Rgba8& color, [[maybe_unused]] const AABB2& UVs, int numSlices, int numStacks)
+{
+	if (numSlices < 3 || numStacks < 2 || radius <= 0.f)
+	{
+		return;
+	}
+
+	float degreesPerStack = 180.f / (float)numStacks;
+	float degreesPerSlice = 360.f / (float)numSlices;
+	
+	for (int stackIndex = 0; stackIndex < numStacks; stackIndex++)
+	{
+		for (int sliceIndex = 0; sliceIndex < numSlices; sliceIndex++)
+		{
+			float pitchBottom = stackIndex * degreesPerStack;
+			float pitchTop = (stackIndex + 1) * degreesPerStack;
+			float yawLeft = sliceIndex * degreesPerSlice;		
+			float yawRight = (sliceIndex + 1) * degreesPerSlice;
+
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
+			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
+;
+			// UVs
+			float bottomV = (float)stackIndex / (float)numStacks;
+			float topV = (float)(stackIndex + 1) / (float)numStacks;
+			float leftU = (float)sliceIndex / (float)numSlices;
+			float rightU = (float)(sliceIndex + 1) / (float)numSlices;
+
+			verts.push_back(Vertex(bottomLeft, color, Vec2(leftU, bottomV)));
+			verts.push_back(Vertex(bottomRight, color, Vec2(rightU, bottomV)));
+			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
+
+			verts.push_back(Vertex(bottomLeft, color, Vec2(leftU, bottomV)));
+			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
+			verts.push_back(Vertex(topLeft, color, Vec2(leftU, topV)));
+		}
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& singleColor, const AABB2& UVs)
+{
+	Vec3 c000(bounds.m_mins.x, bounds.m_mins.y, bounds.m_mins.z);		// bottom-left-near   (-X, -Y, -Z)	A
+	Vec3 c001(bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z);		// bottom-left-far    (-X, -Y, +Z)	B
+	Vec3 c010(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z);		// top-left-near      (-X, +Y, -Z)	C
+	Vec3 c011(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z);		// top-left-far       (-X, +Y, +Z)	D
+
+	Vec3 c100(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z);		// bottom-right-near  (+X, -Y, -Z)	E
+	Vec3 c101(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z);		// bottom-right-far   (+X, -Y, +Z)	F
+	Vec3 c110(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z);		// top-right-near     (+X, +Y, -Z)	G
+	Vec3 c111(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_maxs.z);		// top-right-far      (+X, +Y, +Z)	H
+
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor, UVs);	// FEGH  Right face   (+X)  (X = maxX)
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor, UVs);	// DCAB  Left face    (-X)  (X = minX)
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor, UVs);	// HGCD  Top face     (+Y)  (Y = maxY)
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor, UVs);	// BAEF  Bottom face  (-Y)  (Y = minY)
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor, UVs);	// DBFH  Front face   (+Z)  (Z = maxZ)
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor, UVs);	// ACGE  Back face    (-Z)  (Z = minZ)
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, std::vector<Rgba8>& colors, const AABB2& UVs)
+{
+	Vec3 c000(bounds.m_mins.x, bounds.m_mins.y, bounds.m_mins.z);		// bottom-left-near   (-X, -Y, -Z)	A
+	Vec3 c001(bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z);		// bottom-left-far    (-X, -Y, +Z)	B
+	Vec3 c010(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z);		// top-left-near      (-X, +Y, -Z)	C
+	Vec3 c011(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z);		// top-left-far       (-X, +Y, +Z)	D
+
+	Vec3 c100(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z);		// bottom-right-near  (+X, -Y, -Z)	E
+	Vec3 c101(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z);		// bottom-right-far   (+X, -Y, +Z)	F
+	Vec3 c110(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z);		// top-right-near     (+X, +Y, -Z)	G
+	Vec3 c111(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_maxs.z);		// top-right-far      (+X, +Y, +Z)	H
+
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, colors[0], UVs);	// FEGH  Right face   (+X)  (X = maxX)
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, colors[1], UVs);	// DCAB  Left face    (-X)  (X = minX)
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, colors[2], UVs);	// HGCD  Top face     (+Y)  (Y = maxY)
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, colors[3], UVs);	// BAEF  Bottom face  (-Y)  (Y = minY)
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, colors[4], UVs);	// DBFH  Front face   (+Z)  (Z = maxZ)
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, colors[5], UVs);	// ACGE  Back face    (-Z)  (Z = minZ)
+
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
 {
 	int numSides = 16;

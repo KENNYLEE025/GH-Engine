@@ -9,6 +9,9 @@ public:
 	Vec2 m_maxs;
 
 public:
+	static const AABB2 ZERO_TO_ONE;
+
+public:
 	AABB2() {}
 	~AABB2() {}
 	

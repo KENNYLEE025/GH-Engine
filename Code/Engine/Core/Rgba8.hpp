@@ -25,6 +25,7 @@ public:
 	void		GetAsFloats(float* colorAsFloats) const;
 
 public:
+	static const Rgba8 DARK_RED;
 	static const Rgba8 RED;
 	static const Rgba8 ORANGE;
 	static const Rgba8 YELLOW;

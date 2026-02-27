@@ -77,6 +77,7 @@ void Rgba8::GetAsFloats(float* colorAsFloats) const
 }
 
 //-----------------------------------------------------------------------------------------------
+const Rgba8 Rgba8::DARK_RED	= Rgba8(127, 0, 0, 255);
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
 const Rgba8 Rgba8::ORANGE	= Rgba8(255, 127, 0, 255);
 const Rgba8 Rgba8::YELLOW	= Rgba8(255, 255, 0, 255);

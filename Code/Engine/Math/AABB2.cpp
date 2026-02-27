@@ -125,3 +125,6 @@ void AABB2::StretchToIncludePoint(Vec2 const& point)
 		m_maxs.y = point.y;
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+const AABB2 AABB2::ZERO_TO_ONE = AABB2(Vec2(0.f, 0.f), Vec2(1.f, 1.f));

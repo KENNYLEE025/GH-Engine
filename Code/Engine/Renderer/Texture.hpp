@@ -31,9 +31,9 @@ protected:
 
 private:
 	// #ToDo in SD2: Use #if defined( ENGINE_RENDER_D3D11 ) to do something different for DX11; #else do:
-#if defined(ENGINE_RENDER_D3D11)
+//#if defined(ENGINE_RENDER_D3D11)
 	unsigned int		m_textureID = 0xFFFFFFFF;
-#endif
+//#endif
 
 
 };

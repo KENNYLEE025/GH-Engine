@@ -1,5 +1,7 @@
 #include "Engine/Math/Vec3.hpp"
 
+#include "Engine/Math/MathUtils.hpp"
+
 #include <cmath>
 
 //-----------------------------------------------------------------------------------------------
@@ -95,6 +97,24 @@ void Vec3::operator=( Vec3 const& copyFrom )
 	x = copyFrom.x;
 	y = copyFrom.y;
 	z = copyFrom.z;
+}
+
+//-----------------------------------------------------------------------------------------------
+const Vec3 Vec3::MakeFromPolarRadians(float pitchRadians, float yawRadians, float length)
+{
+	float xRadians = length * SinDegrees(pitchRadians) * CosDegrees(yawRadians);
+	float yRadians = length * SinDegrees(pitchRadians) * SinDegrees(yawRadians);
+	float zRadians = length * CosDegrees(pitchRadians);
+	return Vec3(xRadians, yRadians, zRadians);
+}
+
+//-----------------------------------------------------------------------------------------------
+const Vec3 Vec3::MakeFromPolarDegrees(float pitchDegrees, float yawDegrees, float length)
+{
+	float xDegrees = length * SinDegrees(pitchDegrees) * CosDegrees(yawDegrees);
+	float yDegrees = length * SinDegrees(pitchDegrees) * SinDegrees(yawDegrees);
+	float zDegrees = length * CosDegrees(pitchDegrees);
+	return Vec3(xDegrees, yDegrees, zDegrees);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -194,3 +214,6 @@ Vec3 const Vec3::GetNormalized() const
 		return Vec3(0.f, 0.f, 0.f);
 	return Vec3(x / length, y / length, z / length);
 }
+
+//-----------------------------------------------------------------------------------------------
+Vec3 const Vec3::ZERO = Vec3(0.f, 0.f, 0.f);
