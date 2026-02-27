@@ -240,12 +240,12 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 			float rightU = (float)(sliceIndex + 1) / (float)numSlices;
 
 			verts.push_back(Vertex(bottomLeft, color, Vec2(leftU, bottomV)));
-			verts.push_back(Vertex(bottomRight, color, Vec2(rightU, bottomV)));
 			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
+			verts.push_back(Vertex(bottomRight, color, Vec2(rightU, bottomV)));
 
 			verts.push_back(Vertex(bottomLeft, color, Vec2(leftU, bottomV)));
-			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
 			verts.push_back(Vertex(topLeft, color, Vec2(leftU, topV)));
+			verts.push_back(Vertex(topRight, color, Vec2(rightU, topV)));
 		}
 	}
 }
