@@ -259,6 +259,15 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
 {
+
+	if (start == end)	return;
+	if (numSlices < 3)	return;
+
+	for (int i = 0; i < numSlices; i++)
+	{
+		float thetaZero = 2 * PI * (i / (float)numSlices);
+	}
+
 	verts;
 	start;
 	end;
