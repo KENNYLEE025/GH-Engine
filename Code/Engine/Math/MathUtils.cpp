@@ -2,6 +2,7 @@
 #include "Engine/Math/MathUtils.hpp"
 
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Vec2.hpp"
@@ -694,12 +695,110 @@ RaycastResult2D RaycastVsAABB2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 {
 	RaycastResult2D result;
 	
+	// Is point inside box from the end of the ray
 	if (IsPointInsideAABB2(rayStart, box))
 	{
 		result.m_didImpact = true;
 		result.m_impactDist = 0.f;
 		result.m_impactPos = rayStart;
 		result.m_impactNormal = -rayForwardNormal;
+		return result;
+	}
+
+	
+	// If AABB2 does not overlap, return result
+	Vec2 rayEnd = rayStart + (rayForwardNormal * rayLength);
+	AABB2 rayBounds;
+	rayBounds.m_mins = Vec2(GetMin(rayStart.x, rayEnd.x), GetMin(rayStart.y, rayEnd.y));
+	rayBounds.m_maxs = Vec2(GetMax(rayStart.x, rayEnd.x), GetMax(rayStart.y, rayEnd.y));
+	
+	FloatRange boxRangeX = FloatRange(box.m_mins.x, box.m_maxs.x);
+	FloatRange boxRangeY = FloatRange(box.m_mins.y, box.m_maxs.y);
+	if (!boxRangeX.IsOverlappingWith(rayBounds.m_mins.x, rayBounds.m_maxs.x) || !boxRangeY.IsOverlappingWith(rayBounds.m_mins.y, rayBounds.m_maxs.y))
+	{
+		return result;
+	}
+
+	float rayLengthX = rayEnd.x - rayStart.x;
+	float rayLengthY = rayEnd.y - rayStart.y;
+
+	// Use time
+	float minTx = 0.f;
+	float maxTx = 1.f;
+	float minTy = 0.f;
+	float maxTy = 1.f;
+
+	// X slab times
+	if (rayLengthX == 0.f)
+	{
+		// Ray parallel to Y axis: must already be within X range to ever hit
+		if (rayStart.x < box.m_mins.x || rayStart.x > box.m_maxs.x)
+		{
+			return result;
+		}
+	}
+	else
+	{
+		minTx = (box.m_mins.x - rayStart.x) / rayLengthX;
+		maxTx = (box.m_maxs.x - rayStart.x) / rayLengthX;
+		if (minTx > maxTx) 
+		{ 
+			float t = minTx; 
+			minTx = maxTx; 
+			maxTx = t; 
+		}
+	}
+
+	// Y slab times
+	if (rayLengthY == 0.f)
+	{
+		if (rayStart.y < box.m_mins.y || rayStart.y > box.m_maxs.y)
+		{
+			return result;
+		}
+	}
+	else
+	{
+		minTy = (box.m_mins.y - rayStart.y) / rayLengthY;
+		maxTy = (box.m_maxs.y - rayStart.y) / rayLengthY;
+		if (minTy > maxTy) 
+		{ 
+			float t = minTy; 
+			minTy = maxTy; 
+			maxTy = t;
+		}
+	}
+
+	FloatRange rangeX(minTx, maxTx);
+	FloatRange rangeY(minTy, maxTy);
+
+	if (rangeX.IsOverlappingWith(rangeY.m_min, rangeY.m_max))
+	{
+		float tEnter = GetMax(rangeX.m_min, rangeY.m_min);
+		float tExit = GetMin(rangeX.m_max, rangeY.m_max);
+
+		// segment is [0,1]
+		if (tExit < 0.f || tEnter > 1.f)
+		{
+			return result;
+		}
+
+		float hitScale = tEnter;
+		result.m_didImpact = true;
+		result.m_impactDist = rayLength * hitScale;
+		result.m_impactPos = rayStart + (rayForwardNormal * result.m_impactDist);
+
+		if (rangeX.m_min > rangeY.m_min)
+		{
+			// entered through X slab
+			result.m_impactNormal = (rayLengthX > 0.f) ? Vec2(-1.f, 0.f) : Vec2(1.f, 0.f);
+		}
+		else
+		{
+			// entered through Y slab
+			result.m_impactNormal = (rayLengthY > 0.f) ? Vec2(0.f, -1.f) : Vec2(0.f, 1.f);
+		}
+
 		return result;
 	}
 
@@ -929,4 +1028,44 @@ unsigned char DenormalizeByte(float value)
 
 	unsigned char result = static_cast<unsigned char>(clampedResult);
 	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetMax(float a, float b)
+{
+	if (a > b)
+	{
+		return a;
+	}
+	return b;
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetMin(float a, float b)
+{
+	if (a < b)
+	{
+		return a;
+	}
+	return b;
+}
+
+//-----------------------------------------------------------------------------------------------
+int GetMax(int a, int b)
+{
+	if (a > b)
+	{
+		return a;
+	}
+	return b;
+}
+
+//-----------------------------------------------------------------------------------------------
+int GetMin(int a, int b)
+{
+	if (a < b)
+	{
+		return a;
+	}
+	return b;
 }

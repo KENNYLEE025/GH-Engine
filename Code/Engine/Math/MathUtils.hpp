@@ -112,9 +112,14 @@ void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 // Raycast Utilities
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
 RaycastResult2D RaycastVsAABB2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, AABB2 box);
-RaycastResult2D RaycastVsLineSegment(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd);
+RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd);
 
 //-----------------------------------------------------------------------------------------------
 // Bytes Conversion
 float NormalizeByte(unsigned char value);
 unsigned char DenormalizeByte(float value);
+
+float GetMax(float a, float b);
+float GetMin(float a, float b);
+int GetMax(int a, int b);
+int GetMin(int a, int b);

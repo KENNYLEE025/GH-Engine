@@ -199,6 +199,9 @@
     <ClCompile Include="Math\MathUtils.cpp">
       <Filter>Math\NumberUtils</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\DebugRenderer.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer\Camera.hpp">
@@ -374,6 +377,9 @@
     </ClInclude>
     <ClInclude Include="Math\MathUtils.hpp">
       <Filter>Math\NumberUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\DebugRenderer.hpp">
+      <Filter>Renderer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
