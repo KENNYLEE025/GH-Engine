@@ -111,6 +111,8 @@ void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 //-----------------------------------------------------------------------------------------------
 // Raycast Utilities
 RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
+RaycastResult2D RaycastVsAABB2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, AABB2 box);
+RaycastResult2D RaycastVsLineSegment(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd);
 
 //-----------------------------------------------------------------------------------------------
 // Bytes Conversion

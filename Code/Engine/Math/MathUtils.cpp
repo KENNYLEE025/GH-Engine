@@ -690,6 +690,82 @@ RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayL
 }
 
 //-----------------------------------------------------------------------------------------------
+RaycastResult2D RaycastVsAABB2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, AABB2 box)
+{
+	RaycastResult2D result;
+	
+	if (IsPointInsideAABB2(rayStart, box))
+	{
+		result.m_didImpact = true;
+		result.m_impactDist = 0.f;
+		result.m_impactPos = rayStart;
+		result.m_impactNormal = -rayForwardNormal;
+		return result;
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd)
+{
+	Vec2 i = rayForwardNormal.GetNormalized();	// Forward
+	Vec2 j = i.GetRotated90Degrees();			// Left
+
+	RaycastResult2D result;
+
+	Vec2 rayLineLength = rayStart + (rayForwardNormal * rayLength);
+	Vec2 rayToSegmentA = lineStart - rayStart;
+	Vec2 rayToSegmentB = lineEnd - rayStart;
+
+	float rayToSegmentA_j = DotProduct2D(rayToSegmentA, j);
+	float rayToSegmentB_j = DotProduct2D(rayToSegmentB, j);
+
+	// If the line segment is to the left or right - Miss
+	if (rayToSegmentA_j * rayToSegmentB_j >= 0)
+	{
+		return result;
+	}
+
+	float rayToSegmentA_i = DotProduct2D(rayToSegmentA, i);
+	float rayToSegmentB_i = DotProduct2D(rayToSegmentB, i);
+
+	// Too late
+	if (rayToSegmentA_i <= 0.f && rayToSegmentB_i <= 0.f)
+	{
+		return result;
+	}
+
+	// Too early
+	if (rayToSegmentA_i >= rayLength && rayToSegmentB_i >= rayLength)
+	{
+		return result;
+	}
+
+	float lineSegmentHitFraction = rayToSegmentA_j / (rayToSegmentA_j - rayToSegmentB_j);
+	float impactDistance = rayToSegmentA_i + (lineSegmentHitFraction * (rayToSegmentB_i - rayToSegmentA_i));
+
+	// Crossing too early or too late
+	if (impactDistance <= 0.f || impactDistance >= rayLength)
+	{
+		return result;
+	}
+
+	Vec2 impactPosition = rayStart + (i * impactDistance);
+	Vec2 impactNormal = (lineEnd - lineStart).GetNormalized().GetRotated90Degrees();
+	if (DotProduct2D(impactNormal, i) > 0.f)
+	{
+		impactNormal *= -1.f;
+	}
+
+	result.m_didImpact = true;
+	result.m_impactDist = impactDistance;
+	result.m_impactPos = impactPosition;
+	result.m_impactNormal = impactNormal;
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
 float GetClamped(float value, float minValue, float maxValue) 
 {
 	if (value < minValue) 
