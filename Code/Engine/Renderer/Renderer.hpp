@@ -125,7 +125,6 @@ public:
 	// Drawing functions
 	void			DrawVertexArray(int numVertexes, Vertex const* vertexes);
 	void			BindTexture(Texture* textureOrNull);
-	void			SetBlendMode(BlendMode blendMode);
 
 	// Shader functions
 	Shader*			CreateShader(char const* shaderName, char const* shaderSource);
@@ -149,9 +148,10 @@ public:
 
 	// State change function
 	void			SetStatesIfChanged();
-
-	// Sampler function
+	void			SetBlendMode(BlendMode blendMode);
 	void			SetSamplerMode(SamplerMode samplerMode);
+	void			SetRasterizerMode(RasterizerMode rasterizerMode);
+	void			SetDepthMode(DepthMode depthMode);
 
 	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
@@ -165,7 +165,7 @@ public:
 	ID3D11DeviceContext*		m_deviceContext		= nullptr;
 	IDXGISwapChain*				m_swapChain			= nullptr;
 	
-	ID3D11RasterizerState*		m_rastersizerState	= nullptr;
+	ID3D11RasterizerState*		m_rasterizerState	= nullptr;
 	RasterizerMode				m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
 	ID3D11RasterizerState*		m_rastersizerStates[(int)(RasterizerMode::COUNT)];
 

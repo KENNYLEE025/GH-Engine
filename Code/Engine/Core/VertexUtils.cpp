@@ -19,10 +19,13 @@ void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float 
 	}
 }
 
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void TransformVertexArray3D(std::vector<Vertex>& verts, const Mat44& transform)
 {
-	transform;
-	verts;
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex++)
+	{
+		verts[vertIndex].m_position = transform.TransformPosition3D(verts[vertIndex].m_position);
+	}
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -202,6 +205,45 @@ void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 cons
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
+AABB2 GetVertexBounds2D(const std::vector<Vertex>& verts)
+{
+	if (verts.empty())
+	{
+		return AABB2(Vec2(0.f, 0.f), Vec2(0.f, 0.f));
+	}
+
+	float minX = verts[0].m_position.x;
+	float minY = verts[0].m_position.y;
+	float maxX = verts[0].m_position.x;
+	float maxY = verts[0].m_position.y;
+
+	for (int i = 1; i < (int)verts.size(); ++i)
+	{
+		float x = verts[i].m_position.x;
+		float y = verts[i].m_position.y;
+
+		if (x < minX)
+		{
+			minX = x;
+		}
+		if (y < minY)
+		{
+			minY = y;
+		}
+		if (x > maxX)
+		{
+			maxX = x;
+		}
+		if (y > maxY)
+		{
+			maxY = y;
+		}
+	}
+
+	return AABB2(Vec2(minX, minY), Vec2(maxX, maxY));
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
 {
 	verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
@@ -224,21 +266,21 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 
 	float degreesPerStack = 180.f / (float)numStacks;
 	float degreesPerSlice = 360.f / (float)numSlices;
-	
+
 	for (int stackIndex = 0; stackIndex < numStacks; stackIndex++)
 	{
 		for (int sliceIndex = 0; sliceIndex < numSlices; sliceIndex++)
 		{
 			float pitchBottom = stackIndex * degreesPerStack;
 			float pitchTop = (stackIndex + 1) * degreesPerStack;
-			float yawLeft = sliceIndex * degreesPerSlice;		
+			float yawLeft = sliceIndex * degreesPerSlice;
 			float yawRight = (sliceIndex + 1) * degreesPerSlice;
 
 			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
 			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
 			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
 			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
-;
+			;
 			// UVs
 			float bottomV = (float)stackIndex / (float)numStacks;
 			float topV = (float)(stackIndex + 1) / (float)numStacks;
@@ -259,36 +301,136 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
 {
-	verts;
-	start;
-	end;
-	radius;
-	color;
-	UVs;
-	numSlices;
+
+	if (numSlices < 3 || radius <= 0.f)		return;
+
+	Vec3 axis = end - start;
+	float height = axis.GetLength();
+
+	if (height <= 0.f)	return;
+
+	Vec3 I = axis / height;
+
+	// Reference axis to determine if I is nearly parallel to the world Z-axis
+	Vec3 referenceAxis;
+	if (fabsf(I.z) < 0.999f)
+	{
+		referenceAxis = Vec3(0.f, 0.f, 1.f);	
+	}
+	else
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
+	Vec3 K = CrossProduct3D(I, J);
+
+	Vec3 bottomCenter = start;
+	Vec3 topCenter = end; 
+
+	float degreesPerSlice = 360.f / (float)numSlices;
+
+	for (int i = 0; i < numSlices; i++)
+	{
+		float theta0 = degreesPerSlice * (float)i;
+		float theta1 = degreesPerSlice * (float)(i + 1);
+
+		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
+		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
+
+		Vec3 bottomLeft = bottomCenter + left;
+		Vec3 bottomRight = bottomCenter + right;
+		Vec3 topLeft = topCenter + left;
+		Vec3 topRight = topCenter + right;
+
+		// --- Bottom cylinder cap
+		verts.push_back(Vertex(bottomCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+
+		// --- Cylinder sides 
+		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
+
+		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
+		verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
+
+		// --- Top cylinder cap
+		verts.push_back(Vertex(topCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+	}
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForCone3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
 {
-	verts;
-	start;
-	end;
-	radius;
-	color;
-	UVs;
-	numSlices;
+	if (radius <= 0.f || numSlices < 3)	return;
+
+	Vec3 axis = end - start;
+	float height = axis.GetLength();
+
+	Vec3 I = axis / height;
+	
+	Vec3 referenceAxis;
+	if (fabsf(I.z) < 0.999f)
+	{
+		referenceAxis = Vec3(0.f, 0.f, 1.f);
+	}
+	else
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
+	Vec3 K = CrossProduct3D(I, J);
+
+	Vec3 bottomCenter = start;
+	Vec3 tip = end;
+
+	float degreesPerSlice = 360.f / (float)numSlices;
+
+	for (int i = 0; i < numSlices; i++)
+	{
+		float theta0 = degreesPerSlice * (float)i;
+		float theta1 = degreesPerSlice * (float)(i + 1);
+
+		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
+		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
+
+		Vec3 bottomLeft = bottomCenter + left;
+		Vec3 bottomRight = bottomCenter + right;
+
+		// Base cap (triangle fan)
+		verts.push_back(Vertex(bottomCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+
+		// Side triangle (connect base edge to tip)
+		// Winding chosen to generally face outward for a right-handed basis
+		verts.push_back(Vertex(tip, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
+		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+	}
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForArrow3D(std::vector<Vertex>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color, int numSlices)
 {
-	verts;
-	start;
-	end;
-	radius;
-	color;
-	numSlices;
+	Vec3 axis = end - start;
+	float length = axis.GetLength();
+	Vec3 direction = axis.GetNormalized();
+	
+	float arrowheadOffset = 0.25;
+	float radiusScaleFactor = 0.25;
+	float headLength = length * arrowheadOffset;
+	float stemLength = length - headLength;
+
+	Vec3 stemEnd = start + (direction * stemLength);
+	AddVertsForCylinder3D(verts, start, stemEnd, radius, color, AABB2::ZERO_TO_ONE, numSlices);
+	AddVertsForCone3D(verts, stemEnd, end, radius * radiusScaleFactor, color, AABB2::ZERO_TO_ONE, numSlices);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------

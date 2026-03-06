@@ -192,8 +192,8 @@ void Renderer::Startup_DirectX11()
 		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
 	}
 
-	m_rastersizerState = m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
-	m_deviceContext->RSSetState(m_rastersizerState);
+	m_rasterizerState = m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
+	m_deviceContext->RSSetState(m_rasterizerState);
 
 	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
 	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
@@ -926,6 +926,7 @@ void Renderer::SetStatesIfChanged()
 	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f};
 	UINT sampleMask = 0xffffffff;
 
+	// --- Desired blend
 	ID3D11BlendState* desiredBlend = nullptr;
 	if ((int)m_desiredBlendMode >= 0 && (int)m_desiredBlendMode < (int)BlendMode::BLEND_STATES)
 	{
@@ -934,11 +935,38 @@ void Renderer::SetStatesIfChanged()
 	m_blendState = desiredBlend;
 	m_deviceContext->OMSetBlendState(m_blendState, blendFactor, sampleMask);
 
+	// --- Depth stencil state
 	ID3D11DepthStencilState* desiredStencilState = m_depthStencilStates[(int)m_desiredDepthMode];
-	
-	GUARANTEE_OR_DIE(desiredStencilState != nullptr, "Requested depth mode has no created DSV state");
 
+	if ((int)m_desiredDepthMode >= 0 && (int)m_desiredDepthMode < (int)DepthMode::COUNT)
+	{
+		desiredStencilState = m_depthStencilStates[(int)m_desiredDepthMode];
+	}
+
+	GUARANTEE_OR_DIE(desiredStencilState != nullptr, "Requested depth mode has no created DSV state");
 	m_deviceContext->OMSetDepthStencilState(desiredStencilState, 0);
+
+	ID3D11RasterizerState* desiredRasterizerState = nullptr;
+	if ((int)m_desiredRasterizerMode >= 0 && (int)m_desiredRasterizerMode < (int)RasterizerMode::COUNT)
+	{
+		desiredRasterizerState = m_rastersizerStates[(int)m_desiredRasterizerMode];
+	}
+
+	GUARANTEE_OR_DIE(desiredRasterizerState != nullptr, "Requested rasterizer mode has no created rasterizer state");
+
+	m_rasterizerState = desiredRasterizerState;
+	m_deviceContext->RSSetState(m_rasterizerState);
+
+	// --- Sampler State
+	ID3D11SamplerState* desiredSamplerState = nullptr;
+	if ((int)m_desiredSamplerMode >= 0 && (int)m_desiredSamplerMode < (int)SamplerMode::COUNT)
+	{
+		desiredSamplerState = m_samplerStates[(int)m_desiredSamplerMode];
+	}
+		
+	GUARANTEE_OR_DIE(desiredSamplerState != nullptr, "Requested sampler mode has no created sampler state");
+	m_samplerState = desiredSamplerState;
+	m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
 
 #if defined(ENGINE_DEBUG_RENDER)
 	ID3D11DepthStencilState* cur = nullptr;
@@ -947,12 +975,26 @@ void Renderer::SetStatesIfChanged()
 	GUARANTEE_OR_DIE(cur != nullptr, "Depth stencil state is still NULL after SetStatesIfChanged()");
 	cur->Release();
 #endif
+
+
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::SetSamplerMode(SamplerMode samplerMode)
 {
 	m_desiredSamplerMode = samplerMode;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetRasterizerMode(RasterizerMode rasterizerMode)
+{
+	m_desiredRasterizerMode = rasterizerMode;
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetDepthMode(DepthMode depthMode)
+{
+	m_desiredDepthMode = depthMode;
 }
 
 //------------------------------------------------------------------------------------------------

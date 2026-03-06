@@ -69,7 +69,7 @@ void DevConsole::BeginFrame()
 		console->ToggleOpen();
 		if (m_mode == HIDDEN)
 		{
-			OnEscape();
+			m_isOpen = false;
 		}
 			
 		return;
