@@ -17,7 +17,7 @@ Image::Image(char const* imageFilePath)
 	unsigned char* imageDataBytes = stbi_load(imageFilePath, &m_dimensions.x, &m_dimensions.y, &numComponents, 0);
 
 	GUARANTEE_OR_DIE(imageDataBytes != nullptr, Stringf("Failed to load image: %s", imageFilePath));
-	GUARANTEE_OR_DIE(numComponents == 3 || numComponents == 4, Stringf("Cannot load image from file %s; has %i compoennts; we only support 3 or 4", imageFilePath, numComponents));
+	GUARANTEE_OR_DIE(numComponents == 3 || numComponents == 4, Stringf("Cannot load image from file %s; has %i components; we only support 3 or 4", imageFilePath, numComponents));
 
 	int numTexels = m_dimensions.x * m_dimensions.y;
 	m_texelsArray.resize(numTexels);

@@ -12,7 +12,6 @@
 struct DebugRender
 {
 	DebugRenderConfig m_config;
-
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -25,6 +24,7 @@ enum BillboardType
 	BILLBOARD_TYPES
 };
 
+//-----------------------------------------------------------------------------------------------
 enum DebugObjectType
 {
 	SPHERE,
@@ -33,7 +33,16 @@ enum DebugObjectType
 	CONE,
 	ARROW,
 	ARROW_BASIS,
+	SCREEN_TEXT,
+	MESSAGE,
 	DEBUG_OBJECT_TYPES
+};
+
+enum DebugRenderSpace
+{
+	DEBUG_RENDER_WORLD,
+	DEBUG_RENDER_SCREEN,
+	DEBUG_RENDER_SPACES
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -44,6 +53,7 @@ struct DebugGeometry
 		m_timer.Start(); 
 	}
 
+
 	Rgba8 				m_startColor;
 	Rgba8 				m_endColor;
 	Timer 				m_timer;
@@ -53,8 +63,12 @@ struct DebugGeometry
 	bool				m_isWireFrame = false;
 	EulerAngles			m_orientation;
 	DebugRenderMode		m_renderMode;
+	std::string			m_text = "";
+	float				m_textHeight = 0.f;
+	Vec2				m_textAlignment;
 	BillboardType		m_billboardType = WORLD_UP_CAMERA_FACING;
 	DebugObjectType		m_objectType = SPHERE;
+	DebugRenderSpace	m_renderSpace = DEBUG_RENDER_WORLD;
 };
 
 
@@ -77,8 +91,8 @@ void DebugRenderSystemStartup(const DebugRenderConfig& config)
 	m_config.m_fontPath = config.m_fontPath;
 	m_config.m_renderer = config.m_renderer;
 
-	const char* bitmapFomtFilePath = (m_config.m_fontPath + m_config.m_fontName).c_str();
-	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont(bitmapFomtFilePath);
+	std::string bitmapFontFilePath = m_config.m_fontPath + m_config.m_fontName;
+	m_bitmapFont = g_engine->m_renderer->CreateOrGetBitmapFont(bitmapFontFilePath.c_str());
 
 	EventArgs args;
 	g_engine->m_events->SubscribeEventCallbackFunction("DebugRenderClear", Command_DebugRenderClear);
@@ -120,9 +134,11 @@ void DebugRenderClear()
 //-----------------------------------------------------------------------------------------------
 void DebugRenderBeginFrame()
 {
-	for (int objectIndex = (int)m_debugObjects.size(); objectIndex >= 0; objectIndex--)
+	for (int objectIndex = (int)m_debugObjects.size() - 1; objectIndex >= 0; objectIndex--)
 	{
 		DebugGeometry* object = m_debugObjects[objectIndex];
+		if(object == nullptr)	continue;
+		
 		if (object->m_timer.HasPeriodElapsed())
 		{
 			delete object;
@@ -136,10 +152,78 @@ void DebugRenderWorld(const Camera& camera)
 {
 	if (!m_isDebugRenderVisible)	return;
 	
-	g_engine->m_renderer->BeginCamera(camera);
+	m_config.m_renderer->BeginCamera(camera);
+	
+	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
+	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
+
+	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
+	{
+		DebugGeometry* object = m_debugObjects[objectIndex];
+		if (!object)						continue;
+		if (object->m_renderSpace != DebugRenderSpace::DEBUG_RENDER_WORLD) continue;
+		if (object->m_renderMode != DebugRenderMode::ALWAYS)				continue;
 
 
-	g_engine->m_renderer->EndCamera(camera);
+		if (object->m_isWireFrame)
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
+		}
+		else
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
+		}
+
+		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+	}
+
+	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
+	m_config.m_renderer->SetDepthMode(DepthMode::READ_ONLY_LESS_EQUAL);
+
+	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
+	{
+		DebugGeometry* object = m_debugObjects[objectIndex];
+		if (!object)						continue;
+		if (object->m_renderSpace != DebugRenderSpace::DEBUG_RENDER_WORLD) continue;
+		if (object->m_renderMode != DebugRenderMode::X_RAY)			continue;
+
+
+		if (object->m_isWireFrame)
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
+		}
+		else
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
+		}
+
+		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+	}
+	
+	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
+	m_config.m_renderer->SetDepthMode(DepthMode::READ_WRITE_LESS_EQUAL);
+
+	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
+	{
+		DebugGeometry* object = m_debugObjects[objectIndex];
+		if (!object)						continue;
+		if (object->m_renderSpace != DebugRenderSpace::DEBUG_RENDER_WORLD) continue;
+		if (object->m_renderMode != DebugRenderMode::X_RAY 
+			&& object->m_renderMode != DebugRenderMode::USE_DEPTH)			continue;
+
+		if (object->m_isWireFrame)
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::WIREFRAME_CULL_NONE);
+		}
+		else
+		{
+			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
+		}
+
+		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+	}
+
+	m_config.m_renderer->EndCamera(camera);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -147,10 +231,20 @@ void DebugRenderScreen(const Camera& camera)
 {
 	if (!m_isDebugRenderVisible)	return;
 
-	g_engine->m_renderer->BeginCamera(camera);
+	m_config.m_renderer->BeginCamera(camera);
 
+	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
+	m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 
-	g_engine->m_renderer->EndCamera(camera);
+	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
+	{
+		DebugGeometry* object = m_debugObjects[objectIndex];
+		if (!object)							continue;
+		if (object->m_objectType != SCREEN_TEXT)	continue;
+		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+	}
+
+	m_config.m_renderer->EndCamera(camera);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -172,6 +266,7 @@ void DebugAddWorldSphere(const Vec3& center, float radius, float duration, const
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = SPHERE;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = false;
 
@@ -192,6 +287,7 @@ void DebugAddWorldWireSphere(const Vec3& center, float radius, float duration, c
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = SPHERE;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = true;
 
@@ -212,6 +308,7 @@ void DebugAddWorldCylinder(const Vec3& start, const Vec3& end, float radius, flo
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = CYLINDER;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = false;
 	
@@ -232,6 +329,7 @@ void DebugAddWorldWireCylinder(const Vec3& start, const Vec3& end, float radius,
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = CYLINDER;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = true;
 
@@ -252,6 +350,7 @@ void DebugAddWorldArrow(const Vec3& start, const Vec3& end, float radius, float 
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = ARROW;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = false;
 
@@ -272,6 +371,7 @@ void DebugAddWorldWireArrow(const Vec3& start, const Vec3& end, float radius, fl
 	debugObject->m_endColor = endColor;
 	debugObject->m_renderMode = mode;
 	debugObject->m_objectType = ARROW;
+	debugObject->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	debugObject->m_isWireFrame = true;
 
@@ -315,7 +415,6 @@ void DebugAddWorldBasis(const Mat44& transform, float duration, DebugRenderMode 
 	float const worldBasisRadius = 0.05f;
 	float const worldBasisColorScale = 1.f;
 	float const worldBasisAlphaScale = 1.f;
-
 	DebugAddBasis(transform, duration, worldBasisLength, worldBasisRadius, worldBasisColorScale, worldBasisAlphaScale, mode);
 }
 
@@ -348,24 +447,30 @@ void DebugAddWorldBillboardText(const std::string& text, const Vec3& origin, flo
 //-----------------------------------------------------------------------------------------------
 void DebugAddScreenText(const std::string& text, const AABB2& box, float cellHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor)
 {
-	text;
-	box;
-	cellHeight;
-	alignment;
-	duration;
-	startColor;
-	endColor;
+	DebugGeometry* object = new DebugGeometry(duration);
+	object->m_objectType = SCREEN_TEXT;
+	object->m_text = text;
+	object->m_position = Vec3(box.m_mins.x, box.m_mins.y, 0.f);
+	object->m_textHeight = cellHeight;
+	object->m_textAlignment = alignment;
+	object->m_startColor = startColor;
+	object->m_endColor = endColor;
+	object->m_renderSpace = DEBUG_RENDER_SCREEN;
+	
+	m_debugObjects.push_back(object);
 }
 
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddMessage(const std::string& text, float duration, const Rgba8& startColor, const Rgba8& endColor)
 {
-	text;
-	duration;
-	duration;
-	startColor;
-	endColor;
+	DebugGeometry* object = new DebugGeometry(duration);
+	object->m_objectType = MESSAGE;
+	object->m_text = text;
+	object->m_startColor = startColor;
+	object->m_endColor = endColor;
+	
+	m_debugObjects.push_back(object);
 }
 
 //-----------------------------------------------------------------------------------------------

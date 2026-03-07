@@ -167,7 +167,7 @@ public:
 	
 	ID3D11RasterizerState*		m_rasterizerState	= nullptr;
 	RasterizerMode				m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
-	ID3D11RasterizerState*		m_rastersizerStates[(int)(RasterizerMode::COUNT)];
+	ID3D11RasterizerState*		m_rasterizerStates[(int)(RasterizerMode::COUNT)];
 
 	// Blending DX11 Member Variables
 	ID3D11BlendState*			m_blendState = nullptr;

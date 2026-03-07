@@ -1,4 +1,5 @@
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Renderer/DebugRenderer.hpp"
 
 Engine* g_engine = nullptr;
 
@@ -25,6 +26,13 @@ Engine::Engine(EngineConfig const& config)
 	if (config.m_devConsoleConfig.m_isEnabled)	m_console->Startup();
 	if (config.m_inputConfig.m_isEnabled)		m_input->Startup();
 	if (config.m_audioConfig.m_isEnabled)		m_audio->Startup();
+
+	DebugRenderConfig debugRendererConfig;
+	debugRendererConfig.m_renderer = m_renderer;
+	debugRendererConfig.m_fontPath = "Data/Fonts/";
+	debugRendererConfig.m_fontName = "SquirrelFixedFont";
+
+	DebugRenderSystemStartup(debugRendererConfig);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -69,6 +77,8 @@ void Engine::BeginFrame()
 	if (m_console)	m_console->BeginFrame();
 	if (m_input)	m_input->BeginFrame();
 	if (m_audio)	m_audio->BeginFrame();
+
+	DebugRenderBeginFrame();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -80,4 +90,6 @@ void Engine::EndFrame()
 	if (m_renderer)	m_renderer->EndFrame();
 	if (m_window)	m_window->EndFrame();
 	if (m_audio)	m_audio->EndFrame();
+
+	DebugRenderEndFrame();
 }

@@ -38,15 +38,6 @@ HGLRC g_openGLRenderingContext = nullptr;
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct CameraConstants
 {
-	// float OrthoMinX = 0.f;
-	// float OrthoMinY = 0.f;
-	// float OrthoMinZ = 0.f;
-	// float OrthoMaxX = 0.f;
-	// float OrthoMaxY = 0.f;
-	// float OrthoMaxZ = 0.f;
-	// float pad0 = 0.f;
-	// float pad1 = 0.f;
-
 	Mat44 WorldToCameraTransform;		   // View transform
 	Mat44 CameraToRenderTransform;		   // Non-standard transform from game to DirectX conventions
 	Mat44 RenderToClipTransform;		   // Projection transform
@@ -85,16 +76,20 @@ void Renderer::Startup()
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		for (int i = 0; i < (int)RasterizerMode::COUNT; ++i) {
-			m_rastersizerStates[i] = nullptr;
+		for (int i = 0; i < (int)RasterizerMode::COUNT; i++) 
+		{
+			m_rasterizerStates[i] = nullptr;
 		}
-		for (int i = 0; i < (int)BlendMode::BLEND_STATES; ++i) {
+		for (int i = 0; i < (int)BlendMode::BLEND_STATES; i++)
+		{
 			m_blendStates[i] = nullptr;
 		}
-		for (int i = 0; i < (int)SamplerMode::COUNT; ++i) {
+		for (int i = 0; i < (int)SamplerMode::COUNT; i++)
+		{
 			m_samplerStates[i] = nullptr;
 		}
-		for (int i = 0; i < (int)DepthMode::COUNT; ++i) {
+		for (int i = 0; i < (int)DepthMode::COUNT; i++)
+		{
 			m_depthStencilStates[i] = nullptr;
 		}
 
@@ -108,24 +103,6 @@ void Renderer::Shutdown()
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		Shutdown_DirectX11();
-	}
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void Renderer::CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode)
-{
-	D3D11_RASTERIZER_DESC desc = {};
-	desc.FillMode = fillMode;
-	desc.CullMode = cullMode;
-	desc.FrontCounterClockwise = true;   // change to false if winding requires it
-	desc.DepthClipEnable = true;
-	desc.AntialiasedLineEnable = true;
-
-	HRESULT hr = m_device->CreateRasterizerState(&desc, &m_rastersizerStates[(int)mode]);
-
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("CreateRasterizerState failed.");
 	}
 }
 
@@ -186,13 +163,64 @@ void Renderer::Startup_DirectX11()
 	rasterizerDesc.MultisampleEnable = false;
 	rasterizerDesc.AntialiasedLineEnable = true;
 
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK]);
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_BACK]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_BACK.");
+	}
+
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_NONE]);
 	if (!SUCCEEDED(hr))
 	{
 		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
 	}
 
-	m_rasterizerState = m_rastersizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_NONE]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_NONE.");
+	}
+
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_BACK]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_BACK.");
+	}
+
+	m_rasterizerState = m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
 	m_deviceContext->RSSetState(m_rasterizerState);
 
 	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
@@ -432,7 +460,7 @@ void Renderer::Shutdown_DirectX11()
 
 	for (int i = 0; i < (int)RasterizerMode::COUNT; i++)
 	{
-		DX_SAFE_RELEASE(m_rastersizerStates[i]);
+		DX_SAFE_RELEASE(m_rasterizerStates[i]);
 	}
 
 	for (int i = 0; i < (int)DepthMode::COUNT; ++i)
@@ -949,7 +977,7 @@ void Renderer::SetStatesIfChanged()
 	ID3D11RasterizerState* desiredRasterizerState = nullptr;
 	if ((int)m_desiredRasterizerMode >= 0 && (int)m_desiredRasterizerMode < (int)RasterizerMode::COUNT)
 	{
-		desiredRasterizerState = m_rastersizerStates[(int)m_desiredRasterizerMode];
+		desiredRasterizerState = m_rasterizerStates[(int)m_desiredRasterizerMode];
 	}
 
 	GUARANTEE_OR_DIE(desiredRasterizerState != nullptr, "Requested rasterizer mode has no created rasterizer state");
@@ -975,8 +1003,6 @@ void Renderer::SetStatesIfChanged()
 	GUARANTEE_OR_DIE(cur != nullptr, "Depth stencil state is still NULL after SetStatesIfChanged()");
 	cur->Release();
 #endif
-
-
 }
 
 //------------------------------------------------------------------------------------------------
