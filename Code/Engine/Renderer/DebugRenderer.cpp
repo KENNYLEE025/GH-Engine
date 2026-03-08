@@ -71,6 +71,31 @@ struct DebugGeometry
 	DebugRenderSpace	m_renderSpace = DEBUG_RENDER_WORLD;
 };
 
+// Helper functions
+//-----------------------------------------------------------------------------------------------
+Rgba8 GetCurrentGeometryColor(DebugGeometry const* object)
+{
+	if (!object)	return Rgba8::WHITE;
+
+	float fraction = (float)object->m_timer.GetElapsedFraction();
+	fraction = GetClampedZeroToOne(fraction);
+
+	unsigned char r = (unsigned char)Interpolate((float)object->m_startColor.r, (float)object->m_endColor.r, fraction);
+	unsigned char g = (unsigned char)Interpolate((float)object->m_startColor.g, (float)object->m_endColor.g, fraction);
+	unsigned char b = (unsigned char)Interpolate((float)object->m_startColor.b, (float)object->m_endColor.b, fraction);
+	unsigned char a = (unsigned char)Interpolate((float)object->m_startColor.a, (float)object->m_endColor.a, fraction);
+
+	return Rgba8(r, g, b, a);
+}
+
+//-----------------------------------------------------------------------------------------------
+void SetVertexTint(std::vector<Vertex>& verts, Rgba8 const& color)
+{
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex++)
+	{
+		verts[vertIndex].m_color = color;
+	}
+}
 
 //-----------------------------------------------------------------------------------------------
 namespace
@@ -174,7 +199,11 @@ void DebugRenderWorld(const Camera& camera)
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
 
-		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+	
+		std::vector<Vertex> drawVerts = object->m_vertexes;
+		Rgba8 currentColor = GetCurrentGeometryColor(object);
+		SetVertexTint(drawVerts, currentColor);
+		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
 	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
@@ -196,8 +225,10 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
-
-		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+		std::vector<Vertex> drawVerts = object->m_vertexes;
+		Rgba8 currentColor = GetCurrentGeometryColor(object);
+		SetVertexTint(drawVerts, currentColor);
+		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 	
 	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
@@ -219,8 +250,10 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
-
-		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+		std::vector<Vertex> drawVerts = object->m_vertexes;
+		Rgba8 currentColor = GetCurrentGeometryColor(object);
+		SetVertexTint(drawVerts, currentColor);
+		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
 	m_config.m_renderer->EndCamera(camera);
@@ -241,7 +274,11 @@ void DebugRenderScreen(const Camera& camera)
 		DebugGeometry* object = m_debugObjects[objectIndex];
 		if (!object)							continue;
 		if (object->m_objectType != SCREEN_TEXT)	continue;
-		m_config.m_renderer->DrawVertexArray((int)object->m_vertexes.size(), object->m_vertexes.data());
+
+		std::vector<Vertex> drawVerts = object->m_vertexes;
+		Rgba8 currentColor = GetCurrentGeometryColor(object);
+		SetVertexTint(drawVerts, currentColor);
+		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
 	m_config.m_renderer->EndCamera(camera);

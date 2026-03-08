@@ -282,9 +282,6 @@
     <ClInclude Include="Renderer\Shader.hpp">
       <Filter>Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="Renderer\VertexBuffer.hpp">
-      <Filter>Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="Renderer\DefaultShader.hpp">
       <Filter>Renderer</Filter>
     </ClInclude>
@@ -379,6 +376,9 @@
       <Filter>Math\NumberUtils</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\DebugRenderer.hpp">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\VertexBuffer.hpp">
       <Filter>Renderer</Filter>
     </ClInclude>
   </ItemGroup>
