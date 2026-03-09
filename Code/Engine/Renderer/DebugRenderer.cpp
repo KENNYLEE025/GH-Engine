@@ -8,13 +8,13 @@
 
 #include <string>
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct DebugRender
 {
 	DebugRenderConfig m_config;
 };
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 enum BillboardType
 {
 	WORLD_UP_CAMERA_FACING,
@@ -24,7 +24,7 @@ enum BillboardType
 	BILLBOARD_TYPES
 };
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 enum DebugObjectType
 {
 	SPHERE,
@@ -38,6 +38,7 @@ enum DebugObjectType
 	DEBUG_OBJECT_TYPES
 };
 
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 enum DebugRenderSpace
 {
 	DEBUG_RENDER_WORLD,
@@ -45,7 +46,7 @@ enum DebugRenderSpace
 	DEBUG_RENDER_SPACES
 };
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct DebugGeometry
 {
 	DebugGeometry(double durationSeconds) : m_timer(durationSeconds, &g_engine->m_systemClock)
@@ -72,7 +73,7 @@ struct DebugGeometry
 };
 
 // Helper functions
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Rgba8 GetCurrentGeometryColor(DebugGeometry const* object)
 {
 	if (!object)	return Rgba8::WHITE;
@@ -88,7 +89,7 @@ Rgba8 GetCurrentGeometryColor(DebugGeometry const* object)
 	return Rgba8(r, g, b, a);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void SetVertexTint(std::vector<Vertex>& verts, Rgba8 const& color)
 {
 	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex++)
@@ -97,7 +98,28 @@ void SetVertexTint(std::vector<Vertex>& verts, Rgba8 const& color)
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Rgba8 GetCurrentGeometryColorXRay(DebugGeometry const* object)
+{
+	Rgba8 color = GetCurrentGeometryColor(object);
+
+	int lightenedColorFactor = 40;
+	int lightenedAlphaFactor = 2;
+
+	int r = color.r + lightenedColorFactor;
+	int g = color.g + lightenedColorFactor;
+	int b = color.b + lightenedColorFactor;
+	int a = color.a / lightenedAlphaFactor;
+
+	r = GetClamped(r, 0, 255);
+	g = GetClamped(g, 0, 255);
+	b = GetClamped(b, 0, 255);
+	a = GetClamped(a, 0, 255);
+
+	return Rgba8((unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 namespace
 {
 	DebugRenderConfig m_config;
@@ -109,7 +131,7 @@ namespace
 	bool m_isDebugRenderVisible = false;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderSystemStartup(const DebugRenderConfig& config)
 {
 	m_config.m_fontName = config.m_fontName;
@@ -124,7 +146,7 @@ void DebugRenderSystemStartup(const DebugRenderConfig& config)
 	g_engine->m_events->SubscribeEventCallbackFunction("DebugRenderToggle", Command_DebugRenderToggle);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderSystemShutdown()
 {
 	DebugRenderClear();
@@ -133,19 +155,19 @@ void DebugRenderSystemShutdown()
 	m_bitmapFont = nullptr;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderSetVisible()
 {
 	m_isDebugRenderVisible = true;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderSetHidden()
 {
 	m_isDebugRenderVisible = false;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderClear()
 {
 	for (DebugGeometry* debugObject : m_debugObjects)
@@ -156,7 +178,7 @@ void DebugRenderClear()
 	m_debugObjects.clear();
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderBeginFrame()
 {
 	for (int objectIndex = (int)m_debugObjects.size() - 1; objectIndex >= 0; objectIndex--)
@@ -172,7 +194,7 @@ void DebugRenderBeginFrame()
 	}
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderWorld(const Camera& camera)
 {
 	if (!m_isDebugRenderVisible)	return;
@@ -201,14 +223,19 @@ void DebugRenderWorld(const Camera& camera)
 
 	
 		std::vector<Vertex> drawVerts = object->m_vertexes;
-		Rgba8 currentColor = GetCurrentGeometryColor(object);
-		SetVertexTint(drawVerts, currentColor);
+		if (object->m_objectType != ARROW_BASIS)
+		{
+			Rgba8 currentColor = GetCurrentGeometryColor(object);
+			SetVertexTint(drawVerts, currentColor);
+		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
 	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
 	m_config.m_renderer->SetDepthMode(DepthMode::READ_ONLY_LESS_EQUAL);
 
+
+	// XRAY - First pass
 	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
 	{
 		DebugGeometry* object = m_debugObjects[objectIndex];
@@ -226,14 +253,18 @@ void DebugRenderWorld(const Camera& camera)
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
 		std::vector<Vertex> drawVerts = object->m_vertexes;
-		Rgba8 currentColor = GetCurrentGeometryColor(object);
-		SetVertexTint(drawVerts, currentColor);
+		if (object->m_objectType != ARROW_BASIS)
+		{
+			Rgba8 currentColor = GetCurrentGeometryColorXRay(object);
+			SetVertexTint(drawVerts, currentColor);
+		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 	
 	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
 	m_config.m_renderer->SetDepthMode(DepthMode::READ_WRITE_LESS_EQUAL);
 
+	// XRAY - second pass
 	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
 	{
 		DebugGeometry* object = m_debugObjects[objectIndex];
@@ -251,8 +282,11 @@ void DebugRenderWorld(const Camera& camera)
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
 		std::vector<Vertex> drawVerts = object->m_vertexes;
-		Rgba8 currentColor = GetCurrentGeometryColor(object);
-		SetVertexTint(drawVerts, currentColor);
+		if (object->m_objectType != ARROW_BASIS)
+		{
+			Rgba8 currentColor = GetCurrentGeometryColor(object);
+			SetVertexTint(drawVerts, currentColor);
+		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
@@ -276,20 +310,23 @@ void DebugRenderScreen(const Camera& camera)
 		if (object->m_objectType != SCREEN_TEXT)	continue;
 
 		std::vector<Vertex> drawVerts = object->m_vertexes;
-		Rgba8 currentColor = GetCurrentGeometryColor(object);
-		SetVertexTint(drawVerts, currentColor);
+		if (object->m_objectType != ARROW_BASIS)
+		{
+			Rgba8 currentColor = GetCurrentGeometryColor(object);
+			SetVertexTint(drawVerts, currentColor);
+		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
 	m_config.m_renderer->EndCamera(camera);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugRenderEndFrame()
 {
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldSphere(const Vec3& center, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts;
@@ -310,7 +347,7 @@ void DebugAddWorldSphere(const Vec3& center, float radius, float duration, const
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldWireSphere(const Vec3& center, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts;
@@ -331,7 +368,7 @@ void DebugAddWorldWireSphere(const Vec3& center, float radius, float duration, c
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldCylinder(const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts; 
@@ -352,7 +389,7 @@ void DebugAddWorldCylinder(const Vec3& start, const Vec3& end, float radius, flo
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldWireCylinder(const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts;
@@ -373,7 +410,7 @@ void DebugAddWorldWireCylinder(const Vec3& start, const Vec3& end, float radius,
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldArrow(const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts;
@@ -394,7 +431,7 @@ void DebugAddWorldArrow(const Vec3& start, const Vec3& end, float radius, float 
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldWireArrow(const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	std::vector<Vertex> verts;
@@ -415,13 +452,9 @@ void DebugAddWorldWireArrow(const Vec3& start, const Vec3& end, float radius, fl
 	m_debugObjects.push_back(debugObject);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddBasis(const Mat44& transform, float duration, float length, float radius, float colorScale, float alphaScale, DebugRenderMode mode)
 {
-	// TODO: Clarify
-	colorScale;
-	alphaScale;
-
 	std::vector<Vertex> arrowBasisVerts;
 	DebugGeometry* object = new DebugGeometry(duration);
 
@@ -432,20 +465,29 @@ void DebugAddBasis(const Mat44& transform, float duration, float length, float r
 
 	object->m_objectType = DebugObjectType::ARROW_BASIS;
 
-	AddVertsForArrow3D(arrowBasisVerts, origin, origin + iBasis.GetNormalized() * length, radius, Rgba8::RED);
-	AddVertsForArrow3D(arrowBasisVerts, origin, origin + jBasis.GetNormalized() * length, radius, Rgba8::GREEN);
-	AddVertsForArrow3D(arrowBasisVerts, origin, origin + kBasis.GetNormalized() * length, radius, Rgba8::BLUE);
+
+	unsigned char alphaValue = (unsigned char)GetClamped((int)(255.f * alphaScale), 0, 255);
+	unsigned char colorValue = (unsigned char)GetClamped((int)(255.f * colorScale), 0, 255);
+
+	Rgba8 xColor = Rgba8(colorValue, 0, 0, alphaValue);
+	Rgba8 yColor = Rgba8(0, colorValue, 0, alphaValue);
+	Rgba8 zColor = Rgba8(0, 0, colorValue, alphaValue);
+
+	AddVertsForArrow3D(arrowBasisVerts, origin, origin + iBasis.GetNormalized() * length, radius, xColor);
+	AddVertsForArrow3D(arrowBasisVerts, origin, origin + jBasis.GetNormalized() * length, radius, yColor);
+	AddVertsForArrow3D(arrowBasisVerts, origin, origin + kBasis.GetNormalized() * length, radius, zColor);
 
 	object->m_position = origin;
 	object->m_vertexes = arrowBasisVerts;
 	object->m_radius = radius;
 	object->m_renderMode = mode;
 	object->m_isWireFrame = false;
+	object->m_renderSpace = DEBUG_RENDER_WORLD;
 
 	m_debugObjects.push_back(object);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldBasis(const Mat44& transform, float duration, DebugRenderMode mode)
 {
 	float const worldBasisLength = 1.f;
@@ -455,7 +497,7 @@ void DebugAddWorldBasis(const Mat44& transform, float duration, DebugRenderMode 
 	DebugAddBasis(transform, duration, worldBasisLength, worldBasisRadius, worldBasisColorScale, worldBasisAlphaScale, mode);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldText(const std::string& text, const Mat44& transform, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	text;
@@ -468,7 +510,7 @@ void DebugAddWorldText(const std::string& text, const Mat44& transform, float te
 	mode;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldBillboardText(const std::string& text, const Vec3& origin, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
 	text;
@@ -481,7 +523,7 @@ void DebugAddWorldBillboardText(const std::string& text, const Vec3& origin, flo
 	mode;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddScreenText(const std::string& text, const AABB2& box, float cellHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor)
 {
 	DebugGeometry* object = new DebugGeometry(duration);
@@ -498,7 +540,7 @@ void DebugAddScreenText(const std::string& text, const AABB2& box, float cellHei
 }
 
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddMessage(const std::string& text, float duration, const Rgba8& startColor, const Rgba8& endColor)
 {
 	DebugGeometry* object = new DebugGeometry(duration);
@@ -506,18 +548,18 @@ void DebugAddMessage(const std::string& text, float duration, const Rgba8& start
 	object->m_text = text;
 	object->m_startColor = startColor;
 	object->m_endColor = endColor;
-	
+	object->m_renderSpace = DEBUG_RENDER_SCREEN;
 	m_debugObjects.push_back(object);
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bool Command_DebugRenderClear([[maybe_unused]] EventArgs& args)
 {
 	DebugRenderClear();
 	return true;
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bool Command_DebugRenderToggle([[maybe_unused]] EventArgs& args)
 {
 	if (m_isDebugRenderVisible)

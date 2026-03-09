@@ -821,7 +821,7 @@ RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, flo
 	float rayToSegmentB_j = DotProduct2D(rayToSegmentB, j);
 
 	// If the line segment is to the left or right - Miss
-	if (rayToSegmentA_j * rayToSegmentB_j >= 0)
+	if (rayToSegmentA_j * rayToSegmentB_j >= 0.f)
 	{
 		return result;
 	}
@@ -845,7 +845,7 @@ RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, flo
 	float impactDistance = rayToSegmentA_i + (lineSegmentHitFraction * (rayToSegmentB_i - rayToSegmentA_i));
 
 	// Crossing too early or too late
-	if (impactDistance <= 0.f || impactDistance >= rayLength)
+	if (impactDistance < 0.f || impactDistance > rayLength)
 	{
 		return result;
 	}

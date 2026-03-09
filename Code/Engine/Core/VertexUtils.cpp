@@ -429,8 +429,8 @@ void AddVertsForArrow3D(std::vector<Vertex>& verts, Vec3 const& start, Vec3 cons
 	float stemLength = length - headLength;
 
 	Vec3 stemEnd = start + (direction * stemLength);
-	AddVertsForCylinder3D(verts, start, stemEnd, radius, color, AABB2::ZERO_TO_ONE, numSlices);
-	AddVertsForCone3D(verts, stemEnd, end, radius * radiusScaleFactor, color, AABB2::ZERO_TO_ONE, numSlices);
+	AddVertsForCylinder3D(verts, start, stemEnd, radius * radiusScaleFactor, color, AABB2::ZERO_TO_ONE, numSlices);
+	AddVertsForCone3D(verts, stemEnd, end, radius, color, AABB2::ZERO_TO_ONE, numSlices);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
