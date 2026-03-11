@@ -34,6 +34,8 @@ enum DebugObjectType
 	ARROW,
 	ARROW_BASIS,
 	SCREEN_TEXT,
+	WORLD_TEXT,
+	WORLD_BILLBOARD_TEXT,
 	MESSAGE,
 	DEBUG_OBJECT_TYPES
 };
@@ -53,7 +55,6 @@ struct DebugGeometry
 	{ 
 		m_timer.Start(); 
 	}
-
 
 	Rgba8 				m_startColor;
 	Rgba8 				m_endColor;
@@ -120,11 +121,85 @@ Rgba8 GetCurrentGeometryColorXRay(DebugGeometry const* object)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Mat44 GetBillboardTransform(BillboardType billboardType, Camera const& camera, Vec3 const& position)
+{
+	Mat44 cameraTransform = camera.GetCameraToWorldTransform();
+
+	Vec3 cameraForward = cameraTransform.GetIBasis3D();
+	Vec3 cameraLeft = cameraTransform.GetJBasis3D();
+	Vec3 cameraUp = cameraTransform.GetKBasis3D();
+	Vec3 cameraPosition = cameraTransform.GetTranslation3D();
+
+	Vec3 worldUp = Vec3(0.f, 0.f, 1.f);
+
+	Vec3 iBasis;
+	Vec3 jBasis;
+	Vec3 kBasis;
+
+	switch (billboardType)
+	{
+	case FULL_CAMERA_FACING:
+	{
+		iBasis = -cameraLeft;
+		jBasis = cameraPosition - position;
+		jBasis = jBasis.GetNormalized();
+		kBasis = cameraUp;
+		break;
+	}
+
+
+	case WORLD_UP_CAMERA_FACING:
+	{
+		jBasis = cameraPosition - position;
+		jBasis.z = 0.f;
+		jBasis = jBasis.GetNormalized();
+
+		iBasis = CrossProduct3D(worldUp, jBasis).GetNormalized();
+		kBasis = worldUp;
+		break;
+	}
+
+
+	case FULL_CAMERA_OPPOSING:
+	{
+		iBasis = -cameraLeft;
+		jBasis = cameraForward;
+		jBasis = jBasis.GetNormalized();
+		kBasis = cameraUp;
+		break;
+	}
+
+
+	case WORLD_UP_CAMERA_OPPOSING:
+	{
+		jBasis = cameraForward;
+		jBasis.z = 0.f;
+		jBasis = jBasis.GetNormalized();
+
+		iBasis = CrossProduct3D(worldUp, jBasis).GetNormalized();
+		kBasis = worldUp;
+		break;
+	}
+
+	default:
+	{
+		iBasis = -cameraLeft;
+		jBasis = cameraPosition - position;
+		jBasis = jBasis.GetNormalized();
+		kBasis = cameraUp;
+	}
+	}
+
+	Mat44 result;
+	result.SetIJK3D(iBasis, jBasis, kBasis);
+	result.SetTranslation3D(position);
+	return result;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 namespace
 {
 	DebugRenderConfig m_config;
-	DebugRenderMode m_debugRenderMode;
-
 	BitmapFont* m_bitmapFont = nullptr;
 	std::vector<DebugGeometry*> m_debugObjects;
 
@@ -222,11 +297,24 @@ void DebugRenderWorld(const Camera& camera)
 		}
 
 	
-		std::vector<Vertex> drawVerts = object->m_vertexes;
+		std::vector<Vertex> drawVerts;
+
+		if (object->m_objectType == WORLD_BILLBOARD_TEXT)
+		{
+			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
+
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			TransformVertexArray3D(drawVerts, billboardTransform);
+		}
+		else
+		{
+			drawVerts = object->m_vertexes;
+		}
 		if (object->m_objectType != ARROW_BASIS)
 		{
 			Rgba8 currentColor = GetCurrentGeometryColor(object);
 			SetVertexTint(drawVerts, currentColor);
+			m_config.m_renderer->SetSamplerMode(SamplerMode::POINT_CLAMP);
 		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
@@ -252,7 +340,21 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
-		std::vector<Vertex> drawVerts = object->m_vertexes;
+
+		std::vector<Vertex> drawVerts;
+
+		if (object->m_objectType == WORLD_BILLBOARD_TEXT)
+		{
+			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
+
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			TransformVertexArray3D(drawVerts, billboardTransform);
+		}
+		else
+		{
+			drawVerts = object->m_vertexes;
+		}
+
 		if (object->m_objectType != ARROW_BASIS)
 		{
 			Rgba8 currentColor = GetCurrentGeometryColorXRay(object);
@@ -281,12 +383,36 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_BACK);
 		}
-		std::vector<Vertex> drawVerts = object->m_vertexes;
+
+		std::vector<Vertex> drawVerts;
+
+		if (object->m_objectType == WORLD_BILLBOARD_TEXT)
+		{
+			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
+
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			TransformVertexArray3D(drawVerts, billboardTransform);
+		}
+		else
+		{
+			drawVerts = object->m_vertexes;
+		}
+
 		if (object->m_objectType != ARROW_BASIS)
 		{
 			Rgba8 currentColor = GetCurrentGeometryColor(object);
 			SetVertexTint(drawVerts, currentColor);
 		}
+
+		if (object->m_objectType == WORLD_TEXT || object->m_objectType == WORLD_BILLBOARD_TEXT)
+		{
+			m_config.m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+		}
+		else
+		{
+			m_config.m_renderer->BindTexture(nullptr);
+		}
+
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
@@ -307,14 +433,31 @@ void DebugRenderScreen(const Camera& camera)
 	{
 		DebugGeometry* object = m_debugObjects[objectIndex];
 		if (!object)							continue;
-		if (object->m_objectType != SCREEN_TEXT)	continue;
+		if (object->m_renderSpace != DEBUG_RENDER_SCREEN)	continue;
 
 		std::vector<Vertex> drawVerts = object->m_vertexes;
-		if (object->m_objectType != ARROW_BASIS)
+		Rgba8 currentColor = GetCurrentGeometryColor(object);
+
+		if (object->m_objectType == SCREEN_TEXT)
 		{
-			Rgba8 currentColor = GetCurrentGeometryColor(object);
-			SetVertexTint(drawVerts, currentColor);
+			AABB2 textBox(object->m_position.x, object->m_position.y, object->m_position.x + 300.f, object->m_position.y + object->m_textHeight);
+			m_bitmapFont->AddVertsForTextInBox2D(drawVerts, object->m_text, textBox, object->m_textHeight, currentColor, 1.f, object->m_textAlignment);
 		}
+		else if (object->m_objectType == MESSAGE)
+		{
+			AABB2 messageBox(20.f, 20.f, 600.f, 50.f);
+			m_bitmapFont->AddVertsForTextInBox2D(drawVerts, object->m_text, messageBox, 20.f, currentColor, 1.f, Vec2(0.f, 0.f));
+		}
+
+		if (object->m_objectType == SCREEN_TEXT || object->m_objectType == MESSAGE)
+		{
+			m_config.m_renderer->BindTexture(&m_bitmapFont->GetTexture());
+		}
+		else
+		{
+			m_config.m_renderer->BindTexture(nullptr);
+		}
+
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
@@ -500,34 +643,47 @@ void DebugAddWorldBasis(const Mat44& transform, float duration, DebugRenderMode 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldText(const std::string& text, const Mat44& transform, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
-	text;
-	transform;
-	textHeight;
-	alignment;
-	duration;
-	startColor;
-	endColor;
-	mode;
+	std::vector<Vertex> verts;
+	m_bitmapFont->AddVertsForText3DAtOriginXForward(verts, textHeight, text, startColor, 1.f, alignment);
+	TransformVertexArray3D(verts, transform);
+
+	DebugGeometry* object = new DebugGeometry(duration);
+	object->m_vertexes = verts;
+	object->m_position = transform.GetTranslation3D();
+	object->m_text = text;
+	object->m_textHeight = textHeight;
+	object->m_textAlignment = alignment;
+	object->m_startColor = startColor;
+	object->m_endColor = endColor;
+	object->m_renderMode = mode;
+	object->m_renderSpace = DEBUG_RENDER_WORLD;
+	object->m_objectType = WORLD_TEXT;
+
+	m_debugObjects.push_back(object);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddWorldBillboardText(const std::string& text, const Vec3& origin, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor, DebugRenderMode mode)
 {
-	text;
-	origin;
-	textHeight;
-	alignment;
-	duration;
-	startColor;
-	endColor;
-	mode;
+	DebugGeometry* object = new DebugGeometry(duration);
+	object->m_text = text;
+	object->m_position = origin;
+	object->m_textHeight = textHeight;
+	object->m_textAlignment = alignment;
+	object->m_startColor = startColor;
+	object->m_endColor = endColor;
+	object->m_renderMode = mode;
+	object->m_renderSpace = DEBUG_RENDER_WORLD;
+	object->m_billboardType = FULL_CAMERA_FACING;
+	object->m_objectType = WORLD_BILLBOARD_TEXT;
+
+	m_debugObjects.push_back(object);	
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddScreenText(const std::string& text, const AABB2& box, float cellHeight, const Vec2& alignment, float duration, const Rgba8& startColor, const Rgba8& endColor)
 {
 	DebugGeometry* object = new DebugGeometry(duration);
-	object->m_objectType = SCREEN_TEXT;
 	object->m_text = text;
 	object->m_position = Vec3(box.m_mins.x, box.m_mins.y, 0.f);
 	object->m_textHeight = cellHeight;
@@ -535,10 +691,9 @@ void DebugAddScreenText(const std::string& text, const AABB2& box, float cellHei
 	object->m_startColor = startColor;
 	object->m_endColor = endColor;
 	object->m_renderSpace = DEBUG_RENDER_SCREEN;
-	
+	object->m_objectType = SCREEN_TEXT;
 	m_debugObjects.push_back(object);
 }
-
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void DebugAddMessage(const std::string& text, float duration, const Rgba8& startColor, const Rgba8& endColor)

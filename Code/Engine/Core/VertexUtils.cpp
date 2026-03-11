@@ -252,7 +252,7 @@ void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const
 
 	verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
 	verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
-	verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+	verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
 
 }
 
@@ -282,8 +282,8 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
 			;
 			// UVs
-			float bottomV = (float)stackIndex / (float)numStacks;
-			float topV = (float)(stackIndex + 1) / (float)numStacks;
+			float bottomV = 1.f - (float)stackIndex / (float)numStacks;
+			float topV = 1.f - (float)(stackIndex + 1) / (float)numStacks;
 			float leftU = (float)sliceIndex / (float)numSlices;
 			float rightU = (float)(sliceIndex + 1) / (float)numSlices;
 
