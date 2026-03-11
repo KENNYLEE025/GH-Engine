@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/Mat44.hpp"
 
 //-----------------------------------------------------------------------------------------------
 struct Vec2;
@@ -20,6 +21,17 @@ struct RaycastResult2D
 	float m_impactDist = 0.f;
 	Vec2 m_impactPos;
 	Vec2 m_impactNormal;
+};
+
+//-----------------------------------------------------------------------------------------------
+enum class BillboardType
+{
+	NONE = -1,
+	WORLD_UP_FACING,
+	WORLD_UP_OPPOSING,
+	FULL_FACING,
+	FULL_OPPOSING,
+	COUNT
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -107,6 +119,8 @@ void	TransformPosition2D(Vec2& position, float uniformScale, float rotationDegre
 void	TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDegreesAboutZ, Vec2 const& translationXY);
 void	TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
+
+Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, const Vec3& billboardPosition, const Vec2& billboardScale = Vec2(1.f, 1.f));
 
 //-----------------------------------------------------------------------------------------------
 // Raycast Utilities

@@ -8,6 +8,7 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
+#include "Engine/Renderer/Camera.hpp"
 
 #include <cmath>
 
@@ -625,6 +626,103 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 	
 	posToTransform.x = (initialX * iBasis.x) + (initialY * jBasis.x) + translation.x;
 	posToTransform.y = (initialX * iBasis.y) + (initialY * jBasis.y) + translation.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, Vec3 const& billboardPosition, Vec2 const& billboardScale)
+{
+	Vec3 const targetForward = targetTransform.GetIBasis3D();
+	Vec3 const targetLeft = targetTransform.GetJBasis3D();
+	Vec3 const targetUp = targetTransform.GetKBasis3D();
+	Vec3 const targetPosition = targetTransform.GetTranslation3D();
+
+	Vec3 const worldUp = Vec3(0.f, 0.f, 1.f);
+
+	Vec3 iBasis = Vec3(1.f, 0.f, 0.f);
+	Vec3 jBasis = Vec3(0.f, 1.f, 0.f);
+	Vec3 kBasis = Vec3(0.f, 0.f, 1.f);
+
+	switch (billboardType)
+	{
+	case BillboardType::WORLD_UP_FACING:
+	{
+		iBasis = billboardPosition - targetPosition;
+		iBasis.z = 0.f;
+
+		if (iBasis.GetLengthSquared() == 0.f)
+		{
+			iBasis = -targetForward;
+			iBasis.z = 0.f;
+		}
+
+		iBasis = iBasis.GetNormalized();
+		kBasis = worldUp;
+		jBasis = CrossProduct3D(iBasis, kBasis).GetNormalized();
+		break;
+	}
+
+	case BillboardType::WORLD_UP_OPPOSING:
+	{
+		iBasis = -targetForward;
+		iBasis.z = 0.f;
+
+		if (iBasis.GetLengthSquared() == 0.f)
+		{
+			iBasis = Vec3(1.f, 0.f, 0.f);
+		}
+
+		iBasis = iBasis.GetNormalized();
+		kBasis = worldUp;
+		jBasis = CrossProduct3D(iBasis, kBasis).GetNormalized();
+		break;
+	}
+
+	case BillboardType::FULL_FACING:
+	{
+		iBasis = billboardPosition - targetPosition;
+		if (iBasis.GetLengthSquared() == 0.f)
+		{
+			iBasis = -targetForward;
+		}
+		iBasis = iBasis.GetNormalized();
+
+		jBasis = CrossProduct3D(iBasis, targetUp);
+		if (jBasis.GetLengthSquared() == 0.f)
+		{
+			jBasis = CrossProduct3D(iBasis, worldUp);
+		}
+		jBasis = jBasis.GetNormalized();
+
+		kBasis = CrossProduct3D(jBasis, iBasis).GetNormalized();
+		break;
+	}
+
+	case BillboardType::FULL_OPPOSING:
+	{
+		iBasis = -targetForward.GetNormalized();
+		jBasis = -targetLeft.GetNormalized();
+		kBasis = targetUp.GetNormalized();
+		break;
+	}
+
+	case BillboardType::NONE:
+	default:
+	{
+		iBasis = Vec3(1.f, 0.f, 0.f);
+		jBasis = Vec3(0.f, 1.f, 0.f);
+		kBasis = Vec3(0.f, 0.f, 1.f);
+		break;
+	}
+	}
+
+	iBasis *= billboardScale.x;
+	jBasis *= billboardScale.y;
+
+	Mat44 result;
+	result.SetIJK3D(jBasis, iBasis, kBasis);
+
+	result.SetTranslation3D(billboardPosition);
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------

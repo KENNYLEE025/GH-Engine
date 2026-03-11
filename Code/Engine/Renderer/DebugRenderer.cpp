@@ -5,6 +5,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 #include <string>
 
@@ -12,16 +13,6 @@
 struct DebugRender
 {
 	DebugRenderConfig m_config;
-};
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-enum BillboardType
-{
-	WORLD_UP_CAMERA_FACING,
-	FULL_CAMERA_FACING,
-	WORLD_UP_CAMERA_OPPOSING,
-	FULL_CAMERA_OPPOSING,
-	BILLBOARD_TYPES
 };
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -68,7 +59,7 @@ struct DebugGeometry
 	std::string			m_text = "";
 	float				m_textHeight = 0.f;
 	Vec2				m_textAlignment;
-	BillboardType		m_billboardType = WORLD_UP_CAMERA_FACING;
+	BillboardType		m_billboardType = BillboardType::WORLD_UP_FACING;
 	DebugObjectType		m_objectType = SPHERE;
 	DebugRenderSpace	m_renderSpace = DEBUG_RENDER_WORLD;
 };
@@ -118,82 +109,6 @@ Rgba8 GetCurrentGeometryColorXRay(DebugGeometry const* object)
 	a = GetClamped(a, 0, 255);
 
 	return Rgba8((unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a);
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Mat44 GetBillboardTransform(BillboardType billboardType, Camera const& camera, Vec3 const& position)
-{
-	Mat44 cameraTransform = camera.GetCameraToWorldTransform();
-
-	Vec3 cameraForward = cameraTransform.GetIBasis3D();
-	Vec3 cameraLeft = cameraTransform.GetJBasis3D();
-	Vec3 cameraUp = cameraTransform.GetKBasis3D();
-	Vec3 cameraPosition = cameraTransform.GetTranslation3D();
-
-	Vec3 worldUp = Vec3(0.f, 0.f, 1.f);
-
-	Vec3 iBasis;
-	Vec3 jBasis;
-	Vec3 kBasis;
-
-	switch (billboardType)
-	{
-	case FULL_CAMERA_FACING:
-	{
-		iBasis = -cameraLeft;
-		jBasis = cameraPosition - position;
-		jBasis = jBasis.GetNormalized();
-		kBasis = cameraUp;
-		break;
-	}
-
-
-	case WORLD_UP_CAMERA_FACING:
-	{
-		jBasis = cameraPosition - position;
-		jBasis.z = 0.f;
-		jBasis = jBasis.GetNormalized();
-
-		iBasis = CrossProduct3D(worldUp, jBasis).GetNormalized();
-		kBasis = worldUp;
-		break;
-	}
-
-
-	case FULL_CAMERA_OPPOSING:
-	{
-		iBasis = -cameraLeft;
-		jBasis = cameraForward;
-		jBasis = jBasis.GetNormalized();
-		kBasis = cameraUp;
-		break;
-	}
-
-
-	case WORLD_UP_CAMERA_OPPOSING:
-	{
-		jBasis = cameraForward;
-		jBasis.z = 0.f;
-		jBasis = jBasis.GetNormalized();
-
-		iBasis = CrossProduct3D(worldUp, jBasis).GetNormalized();
-		kBasis = worldUp;
-		break;
-	}
-
-	default:
-	{
-		iBasis = -cameraLeft;
-		jBasis = cameraPosition - position;
-		jBasis = jBasis.GetNormalized();
-		kBasis = cameraUp;
-	}
-	}
-
-	Mat44 result;
-	result.SetIJK3D(iBasis, jBasis, kBasis);
-	result.SetTranslation3D(position);
-	return result;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -303,7 +218,7 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
 
-			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera.GetCameraToWorldTransform(), object->m_position);
 			TransformVertexArray3D(drawVerts, billboardTransform);
 		}
 		else
@@ -347,7 +262,7 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
 
-			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera.GetCameraToWorldTransform(), object->m_position);
 			TransformVertexArray3D(drawVerts, billboardTransform);
 		}
 		else
@@ -390,7 +305,7 @@ void DebugRenderWorld(const Camera& camera)
 		{
 			m_bitmapFont->AddVertsForText3DAtOriginXForward(drawVerts, object->m_textHeight, object->m_text, Rgba8::WHITE, 1.f, object->m_textAlignment);
 
-			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera, object->m_position);
+			Mat44 billboardTransform = GetBillboardTransform(object->m_billboardType, camera.GetCameraToWorldTransform(), object->m_position);
 			TransformVertexArray3D(drawVerts, billboardTransform);
 		}
 		else
@@ -674,7 +589,7 @@ void DebugAddWorldBillboardText(const std::string& text, const Vec3& origin, flo
 	object->m_endColor = endColor;
 	object->m_renderMode = mode;
 	object->m_renderSpace = DEBUG_RENDER_WORLD;
-	object->m_billboardType = FULL_CAMERA_FACING;
+	object->m_billboardType = BillboardType::FULL_OPPOSING;
 	object->m_objectType = WORLD_BILLBOARD_TEXT;
 
 	m_debugObjects.push_back(object);	
