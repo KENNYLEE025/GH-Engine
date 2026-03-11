@@ -231,7 +231,6 @@ void Renderer::Startup_DirectX11()
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
 
-#pragma region BlendDesc
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
 	blendDesc.RenderTarget[0].BlendEnable = TRUE;
@@ -275,7 +274,6 @@ void Renderer::Startup_DirectX11()
 	{ 
 		ERROR_AND_DIE("CreateBlendState for BlendMode::ADDITIVE failed"); 
 	}
-#pragma endregion BlendDesc
 
 	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
 	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
@@ -348,7 +346,6 @@ void Renderer::Startup_DirectX11()
 	m_defaultTexture = CreateTextureFromImage(defaultImage);
 	BindTexture(nullptr);
 
-#pragma region sampler
 	D3D11_SAMPLER_DESC samplerDesc = {};
 	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
 	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -373,7 +370,6 @@ void Renderer::Startup_DirectX11()
 	{
 		ERROR_AND_DIE("CreateSamplerState for SamplerMode::BILINEAR_CLAMP failed");
 	}
-#pragma endregion sampler
 
 	// Backwards Compatibility - SD1
 	m_desiredBlendMode = BlendMode::ALPHA;
