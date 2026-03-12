@@ -26,6 +26,7 @@ public:
 	double	GetTotalSeconds() const;
 	double	GetFrameRate() const;
 	int		GetFrameCount() const;
+	bool	GetIsPaused() const;
 
 public:
 	static Clock& GetSystemClock();

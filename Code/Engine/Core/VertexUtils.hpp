@@ -10,7 +10,7 @@ struct AABB2;
 struct OBB2;
 struct AABB3;
 
-//-------------------------------------------------------------------------
+// Transformation Utilties --------------------------------------------------------------------
 void TransformVertexArrayXY3D(int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY);
 void TransformVertexArray3D(std::vector<Vertex>& verts, const Mat44& transform);
 
