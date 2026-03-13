@@ -110,8 +110,6 @@ public:
 	void			Shutdown_DirectX11();
 	void			Shutdown_OpenGL();
 
-	void			CreateRasterizerState(RasterizerMode mode, D3D11_FILL_MODE fillMode, D3D11_CULL_MODE cullMode);
-
 	// Frame Rendering
 	void			BeginFrame();
 	void			EndFrame();
