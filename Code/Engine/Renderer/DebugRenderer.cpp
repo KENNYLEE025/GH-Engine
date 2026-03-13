@@ -234,10 +234,11 @@ void DebugRenderWorld(const Camera& camera)
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
 
+
+
+	// --- XRAY Rendering ---
 	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
-	m_config.m_renderer->SetDepthMode(DepthMode::READ_ONLY_LESS_EQUAL);
-
-
+	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
 	// XRAY - First pass
 	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
 	{
