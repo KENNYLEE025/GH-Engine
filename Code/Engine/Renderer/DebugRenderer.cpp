@@ -191,6 +191,7 @@ void DebugRenderWorld(const Camera& camera)
 	
 	m_config.m_renderer->BeginCamera(camera);
 	
+
 	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
 	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
 
@@ -233,8 +234,6 @@ void DebugRenderWorld(const Camera& camera)
 		}
 		m_config.m_renderer->DrawVertexArray((int)drawVerts.size(), drawVerts.data());
 	}
-
-
 
 	// --- XRAY Rendering ---
 	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
