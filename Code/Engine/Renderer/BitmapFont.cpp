@@ -42,6 +42,9 @@ void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMi
 //-----------------------------------------------------------------------------------------------
 void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint, float cellAspectScale, Vec2 alignment, TextBoxMode mode, int maxGlyphsToDraw)
 {
+	if (cellHeight <= 0.f)	return;
+	if (maxGlyphsToDraw <= 0) return;
+
 	char newLineChar = '\n';
 	std::vector<std::string > lines;
 	int startIndex = 0;
@@ -146,6 +149,57 @@ void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string 
 		}
 
 		currentLineBottomY -= scaledCellHeight;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void BitmapFont::AddVertsForText3DAtOriginXForward(std::vector<Vertex>& verts, float cellHeight, std::string const& text, Rgba8 const& tint, float cellAspect, Vec2 const& alignment, int maxGlyphsToDraw)
+{
+	if (cellHeight <= 0.f)	return;
+	if (maxGlyphsToDraw <= 0) return;
+
+	float totalWidth = 0.f;
+	int glyphCount = 0;
+
+	for (int i = 0; i < (int)text.size(); i++)
+	{
+		if (glyphCount >= maxGlyphsToDraw)		break;
+
+		char character = text[i];
+		float glyphAspect = GetGlyphAspect(character);
+		float glyphWidth = cellHeight * glyphAspect * cellAspect;
+		totalWidth += glyphWidth;
+	}
+	
+	float totalHeight = cellHeight;
+
+	float startX = alignment.x * -totalWidth;
+	float startZ = alignment.y * -totalHeight;
+
+	float cursorX = startX;
+	int drawnGlyphs = 0;
+
+	for (int textIndex = 0; textIndex < (int)text.size(); textIndex++)
+	{
+		if (drawnGlyphs >= maxGlyphsToDraw)
+			break;
+
+		char character = text[textIndex];
+
+		float glyphAspect = GetGlyphAspect(character);
+		float glyphWidth = cellHeight * glyphAspect * cellAspect;
+
+		Vec3 bottomLeft(cursorX, 0.f, startZ);
+		Vec3 bottomRight(cursorX + glyphWidth, 0.f, startZ);
+		Vec3 topRight(cursorX + glyphWidth, 0.f, startZ + cellHeight);
+		Vec3 topLeft(cursorX, 0.f, startZ + cellHeight);
+
+		AABB2 glyphUVs = m_fontGlyphsSpriteSheet.GetUVsForSprite((int)character);
+
+		AddVertsForQuad3D(verts, bottomLeft, bottomRight, topRight, topLeft, tint, glyphUVs);
+
+		cursorX += glyphWidth;
+		drawnGlyphs++;
 	}
 }
 

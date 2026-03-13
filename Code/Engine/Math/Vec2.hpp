@@ -70,4 +70,6 @@ public:
 
 	// Standalone "friend" functions that are conceptually, but not actually, part of Vec2::
 	friend		Vec2 const operator*( float uniformScale, Vec2 const& vecToScale );	// float * vec2
+
+	static const Vec2 ZERO;
 };

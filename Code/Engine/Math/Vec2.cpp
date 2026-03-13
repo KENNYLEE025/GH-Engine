@@ -6,9 +6,6 @@
 #include <cmath>
 
 //-----------------------------------------------------------------------------------------------
-constexpr float PI = 3.14159265358979323846f;
-
-//-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )
 	: x(copy.x)
 	, y(copy.y)
@@ -352,3 +349,6 @@ Vec2 const Vec2::MakeFromPolarDegrees(float angleDegrees, float length)
 {
 	return Vec2(length * cosf(angleDegrees * (PI / 180.f)), length * sinf(angleDegrees * (PI / 180.f)));
 }
+
+//-----------------------------------------------------------------------------------------------
+const Vec2 Vec2::ZERO = Vec2(0.f, 0.f);
