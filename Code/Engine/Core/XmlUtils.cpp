@@ -1,8 +1,11 @@
 #include "Engine/Core/XmlUtils.hpp"
 
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Math/FloatRange.hpp"
+#include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/Vec3.hpp"
 
 //-----------------------------------------------------------------------------------------------
 int ParseXmlAttribute(XmlElement const& element, char const* attributeName, int defaultValue)
@@ -100,6 +103,51 @@ IntVec2 ParseXmlAttribute(XmlElement const& element, char const* attributeName, 
 
 	// SetFromText will either return attributeValue if true or defaultValue if false
 	result.SetFromText(attributeValue);
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 ParseXmlAttribute(XmlElement const& element, char const* attributeName, Vec3 const& defaultValue)
+{
+	char const* attributeValue = element.Attribute(attributeName);
+	if (attributeValue == nullptr)
+	{
+		return defaultValue;
+	}
+
+	Vec3 result = defaultValue;
+
+	result.SetFromText(attributeName);
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles ParseXmlAttribute(XmlElement const& element, char const* attributeName, EulerAngles const& defaultValue)
+{
+	char const* attributeValue = element.Attribute(attributeName);
+	if (attributeValue == nullptr)
+	{
+		return defaultValue;
+	}
+
+	EulerAngles result = defaultValue;
+
+	result.SetFromText(attributeName);
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+FloatRange ParseXmlAttribute(XmlElement const& element, char const* attributeName, FloatRange const& defaultValue)
+{
+	char const* attributeValue = element.Attribute(attributeName);
+	if (attributeValue == nullptr)
+	{
+		return defaultValue;
+	}
+
+	FloatRange result = defaultValue;
+
+	result.SetFromText(attributeName);
 	return result;
 }
 

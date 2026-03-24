@@ -1,5 +1,6 @@
 #include "Engine/Math/Vec3.hpp"
 
+#include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 #include <cmath>
@@ -210,6 +211,20 @@ Vec3 const Vec3::GetNormalized() const
 	if (length == 0.f)
 		return Vec3(0.f, 0.f, 0.f);
 	return Vec3(x / length, y / length, z / length);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Vec3::SetFromText(char const* text)
+{
+	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
+	if (stringWithoutCommas.size() == 3)
+	{
+		x = static_cast<float>(atof(stringWithoutCommas[0].c_str()));
+		y = static_cast<float>(atof(stringWithoutCommas[1].c_str()));
+		z = static_cast<float>(atof(stringWithoutCommas[2].c_str()));
+		return true;
+	}
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------

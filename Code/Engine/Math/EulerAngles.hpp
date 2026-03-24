@@ -16,6 +16,8 @@ public:
 
 	void operator+=(EulerAngles const& anglesToAdd);
 
+	bool SetFromText(char const* text);
+
 	friend EulerAngles const Interpolate(EulerAngles const& from, EulerAngles const& to, float lerpFraction);
 
 public:

@@ -20,6 +20,8 @@ public:
 	bool operator!=(float const& compare) const;
 	void operator=(float const& assignment);
 	
+	bool SetFromText(char const* text);
+
 public:
 	static const FloatRange ZERO;
 	static const FloatRange ONE;

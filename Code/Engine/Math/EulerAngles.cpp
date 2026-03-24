@@ -1,4 +1,6 @@
 #include "Engine/Math/EulerAngles.hpp"
+
+#include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -49,6 +51,20 @@ void EulerAngles::operator+=(EulerAngles const& anglesToAdd)
 	m_yawDegrees += anglesToAdd.m_yawDegrees;
 	m_pitchDegrees += anglesToAdd.m_pitchDegrees;
 	m_rollDegrees += anglesToAdd.m_rollDegrees;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool EulerAngles::SetFromText(char const* text)
+{
+	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
+	if (stringWithoutCommas.size() == 2)
+	{
+		m_yawDegrees = static_cast<float>(atof(stringWithoutCommas[0].c_str()));
+		m_pitchDegrees = static_cast<float>(atof(stringWithoutCommas[1].c_str()));
+		m_rollDegrees = static_cast<float>(atof(stringWithoutCommas[2].c_str()));
+		return true;
+	}
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------

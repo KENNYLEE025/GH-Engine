@@ -38,7 +38,6 @@ public:
 	const static Vec3 MakeFromPolarRadians(float pitchRadians, float yawRadians, float length = 1.f);
 	const static Vec3 MakeFromPolarDegrees(float pitchDegrees, float yawDegrees, float length = 1.f);
 
-
 	// MP1-A02 - Accessors (const methods)
 	float		GetLength() const;											// returns length of this vector
 	float		GetLengthXY() const;										// returns square of length of this vector (avoids the sqrt() operation, so faster than GetLength())
@@ -50,6 +49,8 @@ public:
 	Vec3 const  GetRotatedAboutZRadians(float rotationRadiansAboutZ) const;	// returns a copy of this vector rotated by deltaRadians about the Z axis
 	Vec3 const  GetClamped(float maxLength) const;							// returns a copy of this vector, clamped to maxLength if necessary (does nothing if already shorter than maxLength)
 	Vec3 const  GetNormalized() const;										// returns a copy of this vector with length=1 (same direction)
+
+	bool SetFromText(char const* text);
 
 public:
 	static const Vec3 ZERO;
