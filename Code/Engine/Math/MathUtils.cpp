@@ -2,6 +2,7 @@
 #include "Engine/Math/MathUtils.hpp"
 
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/OBB2.hpp"
@@ -285,6 +286,31 @@ bool IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anoth
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IsPointInsideAABB3D(Vec3 const& point, AABB3 const& box)
+{
+	return point.x >= box.m_mins.x && point.x <= box.m_maxs.x
+		&& point.y >= box.m_mins.y && point.y <= box.m_maxs.y
+		&& point.z >= box.m_mins.z && point.z <= box.m_maxs.z;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideSphere3D(Vec3 const& point, Vec3 const& center, float radius)
+{
+	float distanceSquared = GetDistanceSquared3D(point, center);
+	float radiusSquared = radius * radius;
+	return distanceSquared < radiusSquared;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideZCylinder3D(Vec3 const& point, Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ)
+{
+	Vec2 pointXY(point.x, point.y);
+	bool insideXY = IsPointInsideDisc2D(pointXY, cylinderCenterXY, cylinderRadius);
+	bool insideZ = point.z >= cylinderMinMaxZ.m_min && point.z <= cylinderMinMaxZ.m_max;
+	return insideXY && insideZ;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
 	float floatError = 0.00001f;
@@ -509,6 +535,37 @@ Vec2 GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnAABB3D(Vec3 const& referencePos, AABB3 const& box)
+{
+	float nearestX = GetClamped(referencePos.x, box.m_mins.x, box.m_maxs.x);
+	float nearestY = GetClamped(referencePos.y, box.m_mins.y, box.m_maxs.y);
+	float nearestZ = GetClamped(referencePos.z, box.m_mins.z, box.m_maxs.z);
+	return Vec3(nearestX, nearestY, nearestZ);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnSphere3D(Vec3 const& referencePos, Vec3 const& center, float radius)
+{
+	if (IsPointInsideSphere3D(referencePos, center, radius))
+	{
+		return referencePos;
+	}
+
+	Vec3 direction = (referencePos - center).GetNormalized();
+	return center + (direction * radius);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnZCylinder3D(Vec3 const& referencePos, Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ)
+{
+	Vec2 referenceXY(referencePos.x, referencePos.y);
+	Vec2 nearestXY = GetNearestPointOnDisc2D(referenceXY, cylinderCenterXY, cylinderRadius);
+	float nearestZ = GetClamped(referencePos.z, cylinderMinMaxZ.m_min, cylinderMinMaxZ.m_max);
+
+	return Vec3(nearestXY.x, nearestXY.y, nearestZ);
+}
+
+//-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint)
 {
 	if (!IsPointInsideDisc2D(fixedPoint, mobileDiscCenter, discRadius))
@@ -581,6 +638,60 @@ bool PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 co
 	mobileDiscCenter += directionToMove * correction;
 
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAABBsOverlap3D(AABB3 const& boxA, AABB3 const& boxB)
+{
+	bool overlapX = boxA.m_mins.x <= boxB.m_maxs.x && boxA.m_maxs.x >= boxB.m_mins.x;
+	bool overlapY = boxA.m_mins.y <= boxB.m_maxs.y && boxA.m_maxs.y >= boxB.m_mins.y;
+	bool overlapZ = boxA.m_mins.z <= boxB.m_maxs.z && boxA.m_maxs.z >= boxB.m_mins.z;
+	return overlapX && overlapY && overlapZ;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoSpheresOverlap3D(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB)
+{
+	float distanceSquared = GetDistanceSquared3D(centerA, centerB);
+	float radiusSum = radiusA + radiusB;
+	return distanceSquared <= (radiusSum * radiusSum);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoZCylindersOverlap3D(Vec2 cylinderACenterXY, float cylinderARadius, FloatRange cylinderAMinMaxZ, Vec2 cylinderBCenterXY, float cylinderBRadius, FloatRange cylinderBMinMaxZ)
+{
+	bool overlapXY = DoDiscsOverlap(cylinderACenterXY, cylinderARadius, cylinderBCenterXY, cylinderBRadius);
+	bool overlapZ = cylinderAMinMaxZ.IsOverlappingWith(cylinderBMinMaxZ.m_min, cylinderBMinMaxZ.m_max);
+	return overlapXY && overlapZ;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoSphereAndAABBOverlap3D(Vec3 sphereCenter, float sphereRadius, AABB3 box)
+{
+	Vec3 nearestPoint = GetNearestPointOnAABB3D(sphereCenter, box);
+	float distanceSquared = GetDistanceSquared3D(sphereCenter, nearestPoint);
+	return distanceSquared <= (sphereRadius * sphereRadius);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoZCylinderAndAABBOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, AABB3 box)
+{
+	AABB2 boxXY(Vec2(box.m_mins.x, box.m_mins.y), Vec2(box.m_maxs.x, box.m_maxs.y));
+	Vec2 nearestXY = GetNearestPointOnAABB2D(cylinderCenterXY, boxXY);
+
+	float distSquaredXY = GetDistanceSquared2D(cylinderCenterXY, nearestXY);
+	bool overlapXY = distSquaredXY <= (cylinderRadius * cylinderRadius);
+	bool overlapZ = cylinderMinMaxZ.IsOverlappingWith(box.m_mins.z, box.m_maxs.z);
+
+	return overlapXY && overlapZ;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoZCylinderAndSphereOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, Vec3 sphereCenter, float sphereRadius)
+{
+	Vec3 nearestPoint = GetNearestPointOnZCylinder3D(sphereCenter, cylinderCenterXY, cylinderRadius, cylinderMinMaxZ);
+	float distanceSquared = GetDistanceSquared3D(sphereCenter, nearestPoint);
+	return distanceSquared <= (sphereRadius * sphereRadius);
 }
 
 //-----------------------------------------------------------------------------------------------

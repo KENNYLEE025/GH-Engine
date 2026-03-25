@@ -375,6 +375,7 @@ void Renderer::Startup_DirectX11()
 	m_desiredBlendMode = BlendMode::ALPHA;
 	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
 	m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
+	m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
 
 	m_blendState = m_blendStates[(int)m_desiredBlendMode];
 	m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];

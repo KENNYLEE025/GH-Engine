@@ -189,6 +189,9 @@ public:
 	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
 	DepthMode					m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 
+
+	RenderingType m_renderType;
+
 protected:
 	std::vector<Shader*> m_loadedShaders;
 
@@ -213,7 +216,7 @@ private:
 	
 	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
 
-	RenderingType m_renderType;
+	
 
 	std::vector<Texture*> m_loadedTextures;
 	std::map<std::string, BitmapFont*> m_loadedFonts;

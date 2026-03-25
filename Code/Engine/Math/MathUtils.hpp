@@ -7,8 +7,10 @@
 struct Vec2;
 struct Vec3;
 struct Vec4;
+class FloatRange;
 struct IntVec2;
 struct AABB2;
+struct AABB3;
 struct OBB2;
 
 //-----------------------------------------------------------------------------------------------
@@ -85,7 +87,7 @@ bool	DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, flo
 bool	DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
 
 //-----------------------------------------------------------------------------------------------
-// Is Point Inside Shape
+// Is Point Inside 2D Shape
 bool	IsPointInsideDisc2D(Vec2 const& point, Vec2 const& discCenter, float discRadius);
 bool	IsPointInsideOrientedSector2D(Vec2 const& point, Vec2 const& sectorTip, float sectorFwdDegrees, float sectorApertureDegrees, float sectorRadius);
 bool	IsPointInsideDirectedSector2D(Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorFwdNormal, float sectorApertureDegrees, float sectorRadius);
@@ -97,7 +99,13 @@ bool	IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end);
 bool	IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anotherPointOnLine);
 
 //-----------------------------------------------------------------------------------------------
-// Get Nearest Point on Shape
+// Is Point Inside 3D Shape
+bool	IsPointInsideAABB3D(Vec3 const& point, AABB3 const& box);
+bool	IsPointInsideSphere3D(Vec3 const& point, Vec3 const& center, float radius);
+bool	IsPointInsideZCylinder3D(Vec3 const& point, Vec2 cylinderACenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
+
+//-----------------------------------------------------------------------------------------------
+// Get Nearest Point on 2D Shape
 Vec2	GetNearestPointOnDisc2D(Vec2 const& referencePos, Vec2 const& discCenter, float discRadius);
 Vec2	GetNearestPointOnAABB2D(Vec2 referencePos, AABB2 const& alignedBox);
 Vec2	GetNearestPointOnOBB2D(Vec2 referencePos, OBB2 const& orientedBox);
@@ -107,11 +115,26 @@ Vec2	GetNearestPointOnCapsule2D(Vec2 referencePos, Vec2 boneStart, Vec2 boneEnd,
 Vec2	GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 ccw2);
 
 //-----------------------------------------------------------------------------------------------
-// Push out of Shape
+// Get Nearest Point on 3D Shape
+Vec3	GetNearestPointOnAABB3D(Vec3 const& referencePos, AABB3 const& box);
+Vec3	GetNearestPointOnSphere3D(Vec3 const& referencePos, Vec3 const& center, float radius);
+Vec3	GetNearestPointOnZCylinder3D(Vec3 const& referencePos, Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
+
+//-----------------------------------------------------------------------------------------------
+// Push out of 2D Shape
 bool	PushDiscOutOfFixedPoint2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint);
 bool	PushDiscOutOfFixedDisc2D(Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius);
 bool	PushDiscsOutOfEachOther2D(Vec2& aCenter, float aRadius, Vec2& bCenter, float bRadius);
 bool	PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox);
+
+//-----------------------------------------------------------------------------------------------
+// Do 3D Shapes Overlap
+bool DoAABBsOverlap3D(AABB3 const& boxA, AABB3 const& boxB);
+bool DoSpheresOverlap3D(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
+bool DoZCylindersOverlap3D(Vec2 cylinderACenterXY, float cylinderARadius, FloatRange cylinderMinMaxZ, Vec2 cylinderBCenterXY, float cylinderBRadius, FloatRange cylinderBMinMaxZ);
+bool DoSphereAndAABBOverlap3D(Vec3 sphereCenter, float sphereRadius, AABB3 box);
+bool DoZCylinderAndAABBOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, AABB3 box);
+bool DoZCylinderAndSphereOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, Vec3 sphereCenter, float sphereRadius);
 
 //-----------------------------------------------------------------------------------------------
 // Transformation Utilities
