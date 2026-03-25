@@ -24,6 +24,8 @@ public:
 
 	void		GetAsFloats(float* colorAsFloats) const;
 
+	bool operator==(Rgba8 const& compare);
+
 public:
 	static const Rgba8 DARK_RED;
 	static const Rgba8 RED;
