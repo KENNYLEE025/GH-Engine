@@ -896,7 +896,26 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 //------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ibo)
 {
-	D3D11_MAPPED_SUBRESOURCE resource;
+	if (ibo->m_size < size || ibo->m_buffer == nullptr)
+	{
+		DX_SAFE_RELEASE(ibo->m_buffer);
+
+		D3D11_BUFFER_DESC bufferDesc = {};
+		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		bufferDesc.ByteWidth = static_cast<UINT>(size);
+		bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+		bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+		HRESULT hr = m_device->CreateBuffer(&bufferDesc, nullptr, &(ibo->m_buffer));
+		if (!SUCCEEDED(hr) || ibo->m_buffer == nullptr)
+		{
+			ERROR_AND_DIE("Could not create index buffer");
+		}
+
+		ibo->m_size = size;
+	}
+
+	D3D11_MAPPED_SUBRESOURCE resource = {};
 	HRESULT hr = m_deviceContext->Map(ibo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	GUARANTEE_OR_DIE(SUCCEEDED(hr), "Failed to map index buffer");
 
