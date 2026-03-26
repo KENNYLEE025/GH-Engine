@@ -9,22 +9,34 @@ struct Vertex
 {
 public:
 
-	// Simple Vertex
 	Vec3	m_position;
 	Rgba8	m_color;
 	Vec2	m_uvTexCoords;
 
-	// Tangent, BitTangent, Normal
-	Vec3 m_tangent;
-	Vec3 m_bitangent;
-	Vec3 m_normal;
-
 public:
-	~Vertex() {}
 	Vertex() {}
+	~Vertex() {}
 	Vertex(Vertex const& copyFrom);
 
 	explicit Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords);
-	explicit Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords, Vec3 const& tangent, Vec3 const& bitangent, Vec3 const& normal);
-	explicit Vertex(float px, float py, float pz, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float u, float v, float tx, float ty, float tz, float bx, float by, float bz, float nx, float ny, float nz);
+};
+
+//-----------------------------------------------------------------------------------------------
+struct VertexPCUTBN
+{
+public:
+	Vec3	m_position;
+	Rgba8	m_color;
+	Vec2	m_uvTexCoords;
+	Vec3	m_tangent;
+	Vec3	m_bitangent;
+	Vec3	m_normal;
+
+public:
+	VertexPCUTBN() {}
+	~VertexPCUTBN() {}
+	VertexPCUTBN(VertexPCUTBN const& copyFrom);
+
+	explicit VertexPCUTBN(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords, Vec3 const& tangent, Vec3 const& bitangent, Vec3 const& normal);
+	explicit VertexPCUTBN(float px, float py, float pz, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float u, float v, float tx, float ty, float tz, float bx, float by, float bz, float nx, float ny, float nz);
 };

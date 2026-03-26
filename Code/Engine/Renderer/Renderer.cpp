@@ -856,6 +856,13 @@ VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size)
+{
+	IndexBuffer* ibo = new IndexBuffer(m_device, size);
+	return ibo;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo)
 {
 	if (vbo->m_size < size)
@@ -884,6 +891,38 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 
 	memcpy(resource.pData, data, size);
 	m_deviceContext->Unmap(vbo->m_buffer, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ibo)
+{
+	D3D11_MAPPED_SUBRESOURCE resource;
+	HRESULT hr = m_deviceContext->Map(ibo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	GUARANTEE_OR_DIE(SUCCEEDED(hr), "Failed to map index buffer");
+
+	memcpy(resource.pData, data, size);
+
+	m_deviceContext->Unmap(ibo->m_buffer, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::BindIndexBuffer(IndexBuffer* ibo)
+{
+	if (!ibo || !ibo->m_buffer)
+	{
+		return;
+	}
+
+	m_deviceContext->IASetIndexBuffer(ibo->m_buffer, DXGI_FORMAT_R32_UINT, 0);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount)
+{
+	SetStatesIfChanged();
+	BindVertexBuffer(vbo);
+	BindIndexBuffer(ibo);
+	m_deviceContext->DrawIndexed(indexCount, 0, 0);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -1109,7 +1148,7 @@ void Renderer::SetBlendMode(BlendMode blendMode)
 }
 
 //------------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource)
+Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource, VertexType vertexType)
 {
 	if (!m_device)
 	{
@@ -1153,24 +1192,45 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource)
 		ERROR_AND_DIE("Failed to create pixel shader");
 	}
 
-	// Create an input layout and store it on the new shader we created.
-	D3D11_INPUT_ELEMENT_DESC inputElementDisc[] = 
+	// Create an input layout and store it on the new shader we created
+	if (vertexType == Vertex_PCU)
 	{
-		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
-			0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM,
-			0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,
-			0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-	};
-	UINT numElements = ARRAYSIZE(inputElementDisc);
-	hr = m_device->CreateInputLayout(inputElementDisc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
-	if (!SUCCEEDED(hr))
-	{
-		delete shader;
-		ERROR_AND_DIE("Failed to create input layout");
-	}
+		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
+		{
+			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+		};
 
+		UINT numElements = ARRAYSIZE(inputElementDesc);
+		hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+		if (!SUCCEEDED(hr))
+		{
+			delete shader;
+			ERROR_AND_DIE("Failed to create input layout for VertexPCU");
+		}
+	}
+	else if (vertexType == Vertex_PCUTBN)
+	{
+		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
+		{
+			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+		};
+
+		UINT numElements = ARRAYSIZE(inputElementDesc);
+		hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+		if (!SUCCEEDED(hr))
+		{
+			delete shader;
+			ERROR_AND_DIE("Failed to create input layout for VertexPCUTBN");
+		}
+	}
+	
 	// Add the newly created shader to our cache and return it.
 	m_loadedShaders.push_back(shader);
 	return shader;

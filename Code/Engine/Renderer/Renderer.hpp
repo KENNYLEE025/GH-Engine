@@ -5,6 +5,7 @@
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
+#include "Engine/Renderer/IndexBuffer.hpp"
 #include "Game/EngineBuildPreferences.hpp"
 
 #include <map>
@@ -91,8 +92,8 @@ enum class DepthMode
 //------------------------------------------------------------------------------------------------
 enum VertexType
 {
-	VertexPCU,
-	VertexPCUTBN
+	Vertex_PCU,
+	Vertex_PCUTBN
 };
 
 //------------------------------------------------------------------------------------------------
@@ -132,7 +133,7 @@ public:
 	void			BindTexture(Texture* textureOrNull);
 
 	// Shader functions
-	Shader*			CreateShader(char const* shaderName, char const* shaderSource);
+	Shader*			CreateShader(char const* shaderName, char const* shaderSource, VertexType vertexType = VertexType::Vertex_PCU);
 	bool			CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, char const* name, char const* source, char const* entryPoint, char const* target);
 	void			BindShader(Shader* shader);
 
@@ -145,6 +146,12 @@ public:
 	void			CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo);
 	void			BindVertexBuffer(VertexBuffer* vbo);
 	void			DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount);
+
+	// Index Buffer functions (DirectX 11)
+	IndexBuffer*	CreateIndexBuffer(unsigned int size);
+	void			CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ibo);
+	void			BindIndexBuffer(IndexBuffer* ibo);
+	void			DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount);
 
 	// Constant Buffer functions (DirectX 11)
 	ConstantBuffer* CreateConstantBuffer(const unsigned int size);
@@ -189,7 +196,6 @@ public:
 	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
 	DepthMode					m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 
-
 	RenderingType m_renderType;
 
 protected:
@@ -215,8 +221,6 @@ private:
 	Texture*	CreateTextureFromImage(const Image& image);
 	
 	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
-
-	
 
 	std::vector<Texture*> m_loadedTextures;
 	std::map<std::string, BitmapFont*> m_loadedFonts;

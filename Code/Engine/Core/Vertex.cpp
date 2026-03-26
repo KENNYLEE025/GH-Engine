@@ -17,7 +17,18 @@ Vertex::Vertex( Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoord
 }
 
 //-----------------------------------------------------------------------------------------------
-Vertex::Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords, Vec3 const& tangent, Vec3 const& bitangent, Vec3 const& normal)
+VertexPCUTBN::VertexPCUTBN(VertexPCUTBN const& copyFrom)
+	: m_position(copyFrom.m_position)
+	, m_color(copyFrom.m_color)
+	, m_uvTexCoords(copyFrom.m_uvTexCoords)
+	, m_tangent(copyFrom.m_tangent)
+	, m_bitangent(copyFrom.m_bitangent)
+	, m_normal(copyFrom.m_normal)
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+VertexPCUTBN::VertexPCUTBN(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords, Vec3 const& tangent, Vec3 const& bitangent, Vec3 const& normal)
 	: m_position( position )
 	, m_color( color )
 	, m_uvTexCoords (uvTexCoords ) 
@@ -28,7 +39,7 @@ Vertex::Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords
 }
 
 //-----------------------------------------------------------------------------------------------
-Vertex::Vertex(float px, float py, float pz, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float u, float v, float tx, float ty, float tz, float bx, float by, float bz, float nx, float ny, float nz)
+VertexPCUTBN::VertexPCUTBN(float px, float py, float pz, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float u, float v, float tx, float ty, float tz, float bx, float by, float bz, float nx, float ny, float nz)
 	: m_position(px, py, pz)
 	, m_color(r, g, b, a)
 	, m_uvTexCoords(u, v)
