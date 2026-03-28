@@ -1,5 +1,7 @@
 #include "Engine/Math/FloatRange.hpp"
 
+#include "Engine/Core/StringUtils.hpp"
+
 //-----------------------------------------------------------------------------------------------
 FloatRange::FloatRange()
 {
@@ -48,6 +50,19 @@ void FloatRange::operator=(float const& assignment)
 {
 	m_min = assignment;
 	m_max = assignment;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool FloatRange::SetFromText(char const* text)
+{
+	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
+	if (stringWithoutCommas.size() == 2)
+	{
+		m_min = static_cast<float>(atof(stringWithoutCommas[0].c_str()));
+		m_max = static_cast<float>(atof(stringWithoutCommas[1].c_str()));
+		return true;
+	}
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
