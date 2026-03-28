@@ -16,10 +16,10 @@
 #include <windows.h>
 #include <vector>
 
-// Open GL --------------------------------------------------------------------------------------
+// Open GL ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #include <GL/gl.h>
 
-// DirectX 11 -----------------------------------------------------------------------------------
+// DirectX 11 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "d3dcompiler.lib")
@@ -109,283 +109,15 @@ void Renderer::Shutdown()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Startup_DirectX11()
 {
-	unsigned int deviceFlags = 0;
-#if defined(ENGINE_DEBUG_RENDER)
-	deviceFlags |= D3D11_CREATE_DEVICE_DEBUG;
-#endif
-
-	// Create device and swap chain
-	DXGI_SWAP_CHAIN_DESC swapChainDesc = {};
-	swapChainDesc.BufferDesc.Width = g_engine->m_window->GetClientDimensions().x;
-	swapChainDesc.BufferDesc.Height = g_engine->m_window->GetClientDimensions().y;
-	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-	swapChainDesc.SampleDesc.Count = 1;
-	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-	swapChainDesc.BufferCount = 2;
-	swapChainDesc.OutputWindow = (HWND)g_engine->m_window->GetHwnd();
-	swapChainDesc.Windowed = true;
-	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-
-	HRESULT hr;
-	hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, NULL, deviceFlags, nullptr, 0, D3D11_SDK_VERSION, &swapChainDesc, &m_swapChain, &m_device, nullptr, &m_deviceContext);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create D3D 11 device and swap chain");
-	}
-
-	// Get back buffer texture
-	ID3D11Texture2D* backBuffer;
-	hr = m_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not get swap chain buffer");
-	}
-
-	hr = m_device->CreateRenderTargetView(backBuffer, NULL, &m_renderTargetView);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could create render target view for swap chain buffer");
-	}
-
-	backBuffer->Release();
-
-	m_immediateVBO = CreateVertexBuffer(sizeof(Vertex), sizeof(Vertex));
-
-	D3D11_RASTERIZER_DESC rasterizerDesc = {};
-	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
-	rasterizerDesc.CullMode = D3D11_CULL_BACK;
-	rasterizerDesc.FrontCounterClockwise = true;
-	rasterizerDesc.DepthBias = 0;
-	rasterizerDesc.DepthBiasClamp = 0.0f;
-	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
-	rasterizerDesc.DepthClipEnable = true;
-	rasterizerDesc.ScissorEnable = false;
-	rasterizerDesc.MultisampleEnable = false;
-	rasterizerDesc.AntialiasedLineEnable = true;
-
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_BACK]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_BACK.");
-	}
-
-	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
-	rasterizerDesc.CullMode = D3D11_CULL_NONE;
-	rasterizerDesc.FrontCounterClockwise = true;
-	rasterizerDesc.DepthBias = 0;
-	rasterizerDesc.DepthBiasClamp = 0.0f;
-	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
-	rasterizerDesc.DepthClipEnable = true;
-	rasterizerDesc.ScissorEnable = false;
-	rasterizerDesc.MultisampleEnable = false;
-	rasterizerDesc.AntialiasedLineEnable = true;
-
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_NONE]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
-	}
-
-	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
-	rasterizerDesc.CullMode = D3D11_CULL_NONE;
-	rasterizerDesc.FrontCounterClockwise = true;
-	rasterizerDesc.DepthBias = 0;
-	rasterizerDesc.DepthBiasClamp = 0.0f;
-	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
-	rasterizerDesc.DepthClipEnable = true;
-	rasterizerDesc.ScissorEnable = false;
-	rasterizerDesc.MultisampleEnable = false;
-	rasterizerDesc.AntialiasedLineEnable = true;
-
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_NONE]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_NONE.");
-	}
-
-	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
-	rasterizerDesc.CullMode = D3D11_CULL_BACK;
-	rasterizerDesc.FrontCounterClockwise = true;
-	rasterizerDesc.DepthBias = 0;
-	rasterizerDesc.DepthBiasClamp = 0.0f;
-	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
-	rasterizerDesc.DepthClipEnable = true;
-	rasterizerDesc.ScissorEnable = false;
-	rasterizerDesc.MultisampleEnable = false;
-	rasterizerDesc.AntialiasedLineEnable = true;
-
-	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_BACK]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_BACK.");
-	}
-
-	m_rasterizerState = m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_BACK];
-	m_deviceContext->RSSetState(m_rasterizerState);
-
-	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
-	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
-	m_currentShader = m_defaultShader;
-	BindShader(m_currentShader);
-
-	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
-	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
-	m_lightCBO = CreateConstantBuffer(sizeof(LightConstants));
-
-	// OPAQUE STATE
-	D3D11_BLEND_DESC blendDesc = {};
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_ZERO;
-	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
-	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
-	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)(BlendMode::OPAQUE)]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("CreateBlendState for BlendMode::Opaque failed")
-	}
-
-	// ALPHA STATE - Change SrcBlend and DestBlend
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
-	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
-	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
-	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ALPHA]);
-	if (!SUCCEEDED(hr)) 
-	{ 
-		ERROR_AND_DIE("CreateBlendState for BlendMode::ALPHA failed"); 
-	
-	}
-
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend			= D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[0].DestBlend			= D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[0].BlendOp			= D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha		= blendDesc.RenderTarget[0].SrcBlend;
-	blendDesc.RenderTarget[0].DestBlendAlpha	= blendDesc.RenderTarget[0].DestBlend;
-	blendDesc.RenderTarget[0].BlendOpAlpha		= blendDesc.RenderTarget[0].BlendOp;
-	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ADDITIVE]);
-	if (!SUCCEEDED(hr)) 
-	{ 
-		ERROR_AND_DIE("CreateBlendState for BlendMode::ADDITIVE failed"); 
-	}
-
-	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
-	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
-	depthTextureDesc.Height = g_engine->m_window->GetClientDimensions().y;
-	depthTextureDesc.MipLevels = 1;
-	depthTextureDesc.ArraySize = 1;
-	depthTextureDesc.Usage = D3D11_USAGE_DEFAULT;
-	depthTextureDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	depthTextureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-	depthTextureDesc.SampleDesc.Count = 1;
-
-	hr = m_device->CreateTexture2D(&depthTextureDesc, nullptr, &m_depthStencilTexture);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create texture for depth stencil");
-	}
-
-	hr = m_device->CreateDepthStencilView(m_depthStencilTexture, nullptr, &m_depthStencilDSV);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("Could not create depth stencil view");
-	}
-
-	// DEPTH STENCIL DESC -- DISABLED
-	D3D11_DEPTH_STENCIL_DESC depthStencilDesc = {};
-	depthStencilDesc.DepthEnable = FALSE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
-	depthStencilDesc.StencilEnable = FALSE;
-	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::DISABLED]);
-	if (!SUCCEEDED(hr)) 
-	{ 
-		ERROR_AND_DIE("CreateDepthStencilState DISABLED failed"); 
-	}
-
-	// DEPTH STENCIL DESC -- READ_ONLY_ALWAYS
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
-	depthStencilDesc.StencilEnable = FALSE;
-	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_ALWAYS]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_ALWAYS failed");
-	}
-
-	// READ_ONLY_LESS_EQUAL
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-	depthStencilDesc.StencilEnable = FALSE;
-	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_LESS_EQUAL]);
-	if (!SUCCEEDED(hr)) 
-	{ 
-		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed"); 
-	}
-
-	// READ_WRITE_LESS_EQUAL
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-	depthStencilDesc.StencilEnable = FALSE;
-	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_WRITE_LESS_EQUAL]);
-	if (!SUCCEEDED(hr)) 
-	{
-		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed"); 
-	}
-
-	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
-	m_defaultTexture = CreateTextureFromImage(defaultImage);
-	BindTexture(nullptr);
-
-	D3D11_SAMPLER_DESC samplerDesc = {};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::POINT_CLAMP]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("CreateSamplerState for SamplerMode::POINT_CLAMP failed");
-	}
-
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::BILINEAR_CLAMP]);
-	if (!SUCCEEDED(hr))
-	{
-		ERROR_AND_DIE("CreateSamplerState for SamplerMode::BILINEAR_CLAMP failed");
-	}
-
-	// Backwards Compatibility - SD1
-	m_desiredBlendMode = BlendMode::ALPHA;
-	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
-	m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
-	m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
-
-	m_blendState = m_blendStates[(int)m_desiredBlendMode];
-	m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
-
-	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
-	if (m_depthStencilStates[(int)m_desiredDepthMode] != nullptr)
-	{
-		m_deviceContext->OMSetDepthStencilState(m_depthStencilStates[(int)m_desiredDepthMode], 0);
-	}
+	CreateDeviceAndSwapChain();	
+	CreateDepthStencilResrouces();
+	CreateDefaultBuffers();
+	CreateRasterizerStates();
+	CreateBlendStates();
+	CreateDepthStencilStates();
+	CreateSamplerStates();
+	CreateDefaultAssets();
+	ApplyStartupBindings();
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -502,6 +234,312 @@ void Renderer::Shutdown_OpenGL()
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDeviceAndSwapChain()
+{
+	unsigned int deviceFlags = 0;
+#if defined(ENGINE_DEBUG_RENDER)
+	deviceFlags |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
+
+	// Create device and swap chain
+	DXGI_SWAP_CHAIN_DESC swapChainDesc = {};
+	swapChainDesc.BufferDesc.Width = g_engine->m_window->GetClientDimensions().x;
+	swapChainDesc.BufferDesc.Height = g_engine->m_window->GetClientDimensions().y;
+	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	swapChainDesc.SampleDesc.Count = 1;
+	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+	swapChainDesc.BufferCount = 2;
+	swapChainDesc.OutputWindow = (HWND)g_engine->m_window->GetHwnd();
+	swapChainDesc.Windowed = true;
+	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+
+	HRESULT hr;
+	hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, NULL, deviceFlags, nullptr, 0, D3D11_SDK_VERSION, &swapChainDesc, &m_swapChain, &m_device, nullptr, &m_deviceContext);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create D3D 11 device and swap chain");
+	}
+
+	// Get back buffer texture
+	ID3D11Texture2D* backBuffer;
+	hr = m_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not get swap chain buffer");
+	}
+
+	hr = m_device->CreateRenderTargetView(backBuffer, NULL, &m_renderTargetView);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could create render target view for swap chain buffer");
+	}
+
+	backBuffer->Release();
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDepthStencilResrouces()
+{
+	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
+	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
+	depthTextureDesc.Height = g_engine->m_window->GetClientDimensions().y;
+	depthTextureDesc.MipLevels = 1;
+	depthTextureDesc.ArraySize = 1;
+	depthTextureDesc.Usage = D3D11_USAGE_DEFAULT;
+	depthTextureDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	depthTextureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+	depthTextureDesc.SampleDesc.Count = 1;
+
+	HRESULT hr = m_device->CreateTexture2D(&depthTextureDesc, nullptr, &m_depthStencilTexture);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create texture for depth stencil");
+	}
+
+	hr = m_device->CreateDepthStencilView(m_depthStencilTexture, nullptr, &m_depthStencilDSV);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create depth stencil view");
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateRasterizerStates()
+{
+	D3D11_RASTERIZER_DESC rasterizerDesc = {};
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	HRESULT hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_BACK]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_BACK.");
+	}
+
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_NONE]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
+	}
+
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_NONE]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_NONE.");
+	}
+
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::WIREFRAME_CULL_BACK]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::WIREFRAME_CULL_BACK.");
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateBlendStates()
+{
+	// OPAQUE STATE
+	D3D11_BLEND_DESC blendDesc = {};
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+	HRESULT hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)(BlendMode::OPAQUE)]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateBlendState for BlendMode::Opaque failed")
+	}
+
+	// ALPHA STATE - Change SrcBlend and DestBlend
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ALPHA]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateBlendState for BlendMode::ALPHA failed");
+
+	}
+
+	// ADDITIVE STATE
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[0].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha = blendDesc.RenderTarget[0].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[0].BlendOp;
+	hr = m_device->CreateBlendState(&blendDesc, &m_blendStates[(int)BlendMode::ADDITIVE]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateBlendState for BlendMode::ADDITIVE failed");
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateSamplerStates()
+{
+	D3D11_SAMPLER_DESC samplerDesc = {};
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+	HRESULT hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::POINT_CLAMP]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateSamplerState for SamplerMode::POINT_CLAMP failed");
+	}
+
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+	hr = m_device->CreateSamplerState(&samplerDesc, &m_samplerStates[(int)SamplerMode::BILINEAR_CLAMP]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateSamplerState for SamplerMode::BILINEAR_CLAMP failed");
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDepthStencilStates()
+{
+	// DEPTH STENCIL DESC -- DISABLED
+	D3D11_DEPTH_STENCIL_DESC depthStencilDesc = {};
+	depthStencilDesc.DepthEnable = FALSE;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+	depthStencilDesc.StencilEnable = FALSE;
+	HRESULT hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::DISABLED]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateDepthStencilState DISABLED failed");
+	}
+
+	// DEPTH STENCIL DESC -- READ_ONLY_ALWAYS
+	depthStencilDesc.DepthEnable = TRUE;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+	depthStencilDesc.StencilEnable = FALSE;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_ALWAYS]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_ALWAYS failed");
+	}
+
+	// READ_ONLY_LESS_EQUAL
+	depthStencilDesc.DepthEnable = TRUE;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthStencilDesc.StencilEnable = FALSE;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_ONLY_LESS_EQUAL]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed");
+	}
+
+	// READ_WRITE_LESS_EQUAL
+	depthStencilDesc.DepthEnable = TRUE;
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthStencilDesc.StencilEnable = FALSE;
+	hr = m_device->CreateDepthStencilState(&depthStencilDesc, &m_depthStencilStates[(int)DepthMode::READ_WRITE_LESS_EQUAL]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("CreateDepthStencilState READ_ONLY_LESS_EQUAL failed");
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDefaultBuffers()
+{
+	m_immediateVBO = CreateVertexBuffer(sizeof(Vertex), sizeof(Vertex));
+	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
+	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
+	m_lightCBO = CreateConstantBuffer(sizeof(LightConstants));
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDefaultAssets()
+{
+	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
+	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
+	m_currentShader = m_defaultShader;
+	
+	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
+	m_defaultTexture = CreateTextureFromImage(defaultImage);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::ApplyStartupBindings()
+{
+	// Backwards Compatibility - SD1
+	m_desiredBlendMode = BlendMode::ALPHA;
+	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
+	m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
+
+	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
+
+	SetStatesIfChanged();
+	BindShader(m_defaultShader);
+	BindTexture(nullptr);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BeginFrame()
 {
 	if (m_renderType == RenderingType::OPENGL)
@@ -541,6 +579,7 @@ void Renderer::EndFrame()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CreateRenderingContext()
 {
+
 	// Creates an OpenGL rendering context (RC) and binds it to the current window's device context (DC)
 	PIXELFORMATDESCRIPTOR pixelFormatDescriptor;
 	memset(&pixelFormatDescriptor, 0, sizeof(pixelFormatDescriptor));
@@ -562,6 +601,9 @@ void Renderer::CreateRenderingContext()
 	wglMakeCurrent(displayDeviceContext, g_openGLRenderingContext);
 
 	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
+	
+	IntVec2 client = g_engine->m_window->GetClientDimensions();
+	glViewport(0, 0, client.x, client.y);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }

@@ -127,6 +127,17 @@ public:
 	void			Shutdown_DirectX11();
 	void			Shutdown_OpenGL();
 
+	// Startup - DirectX11 Helpers
+	void			CreateDeviceAndSwapChain();
+	void			CreateDepthStencilResrouces();
+	void			CreateRasterizerStates();
+	void			CreateBlendStates();
+	void			CreateSamplerStates();
+	void			CreateDepthStencilStates();
+	void			CreateDefaultBuffers();
+	void			CreateDefaultAssets();
+	void			ApplyStartupBindings();
+
 	// Frame Rendering
 	void			BeginFrame();
 	void			EndFrame();
@@ -221,7 +232,6 @@ protected:
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
 
-	
 	LightConstants  m_lightConstants;
 
 	const Texture* m_defaultTexture = nullptr;
