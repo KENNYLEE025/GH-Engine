@@ -103,6 +103,15 @@ struct RendererConfig
 	RenderingType m_renderType = RenderingType::DIRECTX11;
 };
 
+struct LightConstants
+{
+	Vec3  SunDirection;
+	float SunIntensity;
+
+	float AmbientIntensity;
+	Vec3  Padding; // aligns to 16 bytes
+};
+
 //------------------------------------------------------------------------------------------------
 class Renderer
 {
@@ -158,6 +167,9 @@ public:
 	void			CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo);
 	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
+	// Light Constants (DirectX 11)
+	void			SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity);
+
 	// State change function
 	void			SetStatesIfChanged();
 	void			SetBlendMode(BlendMode blendMode);
@@ -198,6 +210,8 @@ public:
 
 	RenderingType m_renderType;
 
+	ConstantBuffer* m_lightCBO = nullptr;
+
 protected:
 	std::vector<Shader*> m_loadedShaders;
 
@@ -206,6 +220,9 @@ protected:
 
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
+
+	
+	LightConstants  m_lightConstants;
 
 	const Texture* m_defaultTexture = nullptr;
 

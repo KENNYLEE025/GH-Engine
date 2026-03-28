@@ -230,6 +230,7 @@ void Renderer::Startup_DirectX11()
 
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
+	m_lightCBO = CreateConstantBuffer(sizeof(LightConstants));
 
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
@@ -426,6 +427,9 @@ void Renderer::Shutdown_DirectX11()
 
 	delete m_modelCBO;
 	m_modelCBO = nullptr;
+
+	delete m_lightCBO;
+	m_lightCBO = nullptr;
 
 	for (Shader* shader : m_loadedShaders)
 	{
@@ -1087,6 +1091,16 @@ void Renderer::SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8
 
 	CopyCPUToGPU(&modelConstants, sizeof(modelConstants), m_modelCBO);
 	BindConstantBuffer(k_modelConstantSlot, m_modelCBO);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity)
+{
+	m_lightConstants.SunDirection = sunDirection;
+	m_lightConstants.SunIntensity = sunIntensity;
+	m_lightConstants.AmbientIntensity = ambientIntensity;
+
+	CopyCPUToGPU(&m_lightConstants, sizeof(LightConstants), m_lightCBO);
 }
 
 //------------------------------------------------------------------------------------------------
