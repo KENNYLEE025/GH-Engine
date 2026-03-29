@@ -238,6 +238,7 @@ void DebugRenderWorld(const Camera& camera)
 	// --- XRAY Rendering ---
 	m_config.m_renderer->SetBlendMode(BlendMode::ALPHA);
 	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
+
 	// XRAY - First pass
 	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
 	{
@@ -522,7 +523,6 @@ void DebugAddBasis(const Mat44& transform, float duration, float length, float r
 	Vec3 const kBasis = transform.GetKBasis3D();
 
 	object->m_objectType = DebugObjectType::ARROW_BASIS;
-
 
 	unsigned char alphaValue = (unsigned char)GetClamped((int)(255.f * alphaScale), 0, 255);
 	unsigned char colorValue = (unsigned char)GetClamped((int)(255.f * colorScale), 0, 255);
