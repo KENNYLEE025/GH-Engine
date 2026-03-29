@@ -36,14 +36,12 @@ static const char* g_defaultShaderSource = R"(
 
     v2p_t VertexMain(vs_input_t input)
     {
-        float4 modelSpacePosition = float4(input.modelSpacePosition, 1);
+        float4 modelSpacePosition = float4(input.modelSpacePosition, 1.0f);
 
+        float4 worldPosition  = mul(ModelToWorldTransform, modelSpacePosition);
         float4 viewPosition   = mul(WorldToCameraTransform, modelSpacePosition);
         float4 renderPosition = mul(CameraToRenderTransform, viewPosition);
         float4 clipPosition   = mul(RenderToClipTransform, renderPosition);
-
-        clipPosition.z = clipPosition.z * 0.5f + clipPosition.w * 0.5f;
-
 
         v2p_t v2p;
         v2p.clipSpacePosition = clipPosition;
