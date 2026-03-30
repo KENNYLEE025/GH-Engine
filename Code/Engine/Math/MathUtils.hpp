@@ -17,15 +17,6 @@ struct OBB2;
 constexpr float PI = 3.14159265358979323846f;
 
 //-----------------------------------------------------------------------------------------------
-struct RaycastResult2D
-{
-	bool m_didImpact = false;
-	float m_impactDist = 0.f;
-	Vec2 m_impactPos;
-	Vec2 m_impactNormal;
-};
-
-//-----------------------------------------------------------------------------------------------
 enum class BillboardType
 {
 	NONE = -1,
@@ -144,12 +135,6 @@ void	TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& j
 void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 
 Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, const Vec3& billboardPosition, const Vec2& billboardScale = Vec2(1.f, 1.f));
-
-//-----------------------------------------------------------------------------------------------
-// Raycast Utilities
-RaycastResult2D RaycastVsDisc2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 discCenter, float discRadius);
-RaycastResult2D RaycastVsAABB2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, AABB2 box);
-RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd);
 
 //-----------------------------------------------------------------------------------------------
 // Bytes Conversion

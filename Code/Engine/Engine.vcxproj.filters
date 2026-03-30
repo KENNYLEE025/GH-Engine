@@ -53,6 +53,9 @@
     <Filter Include="Math\NumberUtils">
       <UniqueIdentifier>{952eb3f0-8f10-4841-81cd-1f3079128149}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Math\RaycastUtils">
+      <UniqueIdentifier>{c68ca518-6971-478f-8497-dee97bb2741d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer\Camera.cpp">
@@ -204,6 +207,9 @@
     </ClCompile>
     <ClCompile Include="Renderer\IndexBuffer.cpp">
       <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\RaycastUtils.cpp">
+      <Filter>Math\RaycastUtils</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -386,6 +392,9 @@
     </ClInclude>
     <ClInclude Include="Renderer\IndexBuffer.hpp">
       <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\RaycastUtils.hpp">
+      <Filter>Math\RaycastUtils</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
