@@ -1045,6 +1045,23 @@ void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
 }
 
 //------------------------------------------------------------------------------------------------
+void Renderer::SetDX11Modes(RasterizerMode rasterizerMode, BlendMode blendMode, SamplerMode samplerMode, DepthMode depthMode)
+{
+	SetRasterizerMode(rasterizerMode);
+	SetBlendMode(blendMode);
+	SetSamplerMode(samplerMode);
+	SetDepthMode(depthMode);
+	SetStatesIfChanged();
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetBindings(Texture* texture, Shader* shader)
+{
+	BindTexture(texture);
+	BindShader(shader);
+}
+
+//------------------------------------------------------------------------------------------------
 void Renderer::SetStatesIfChanged()
 {
 	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f};

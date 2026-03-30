@@ -182,6 +182,8 @@ public:
 	void			SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity);
 
 	// State change function
+	void			SetDX11Modes(RasterizerMode rasterizerMode, BlendMode blendMode, SamplerMode samplerMode, DepthMode depthMode);
+	void			SetBindings(Texture* texture, Shader* shader);
 	void			SetStatesIfChanged();
 	void			SetBlendMode(BlendMode blendMode);
 	void			SetSamplerMode(SamplerMode samplerMode);
