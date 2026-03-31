@@ -294,8 +294,8 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
 			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
 			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
-			;
-			// UVs
+			
+			
 			float bottomV = 1.f - (float)stackIndex / (float)numStacks;
 			float topV = 1.f - (float)(stackIndex + 1) / (float)numStacks;
 			float leftU = (float)sliceIndex / (float)numSlices;

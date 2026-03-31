@@ -900,8 +900,9 @@ float RangeMapClamped(float value, float inStart, float inEnd, float outStart, f
 	return Interpolate(outStart, outEnd, fraction);
 }
 
-	
-int RoundDownToInt(float value) {
+//-----------------------------------------------------------------------------------------------
+int RoundDownToInt(float value) 
+{
 	return static_cast<int>(floorf(value));
 }
 
