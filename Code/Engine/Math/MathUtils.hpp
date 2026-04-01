@@ -4,14 +4,14 @@
 #include "Engine/Math/Mat44.hpp"
 
 //-----------------------------------------------------------------------------------------------
-struct Vec2;
-struct Vec3;
-struct Vec4;
-class FloatRange;
-struct IntVec2;
-struct AABB2;
-struct AABB3;
-struct OBB2;
+struct	Vec2;
+struct	Vec3;
+struct	Vec4;
+class	FloatRange;
+struct	IntVec2;
+struct	AABB2;
+struct	AABB3;
+struct	OBB2;
 
 //-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
