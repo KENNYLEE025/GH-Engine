@@ -346,7 +346,7 @@ void DebugRenderScreen(const Camera& camera)
 	m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 
 	int messageIndex = 0;
-	float const messageHeight = 20.f;
+	float const messageHeight = 10.f;
 	float const topPadding = 20.f;
 	float const leftPadding = 20.f;
 	float const messageWidth = 700.f;
