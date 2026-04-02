@@ -345,6 +345,12 @@ void DebugRenderScreen(const Camera& camera)
 	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
 	m_config.m_renderer->SetRasterizerMode(RasterizerMode::SOLID_CULL_NONE);
 
+	int messageIndex = 0;
+	float const messageHeight = 20.f;
+	float const topPadding = 20.f;
+	float const leftPadding = 20.f;
+	float const messageWidth = 700.f;
+
 	for (int objectIndex = 0; objectIndex < (int)m_debugObjects.size(); objectIndex++)
 	{
 		DebugGeometry* object = m_debugObjects[objectIndex];
@@ -361,8 +367,11 @@ void DebugRenderScreen(const Camera& camera)
 		}
 		else if (object->m_objectType == MESSAGE)
 		{
-			AABB2 messageBox(20.f, 20.f, 600.f, 50.f);
+			float topY = camera.GetOrthoTopRight().y - topPadding - (messageIndex * messageHeight);
+			float bottomY = topY - messageHeight;
+			AABB2 messageBox(leftPadding, bottomY, leftPadding + messageWidth, topY);
 			m_bitmapFont->AddVertsForTextInBox2D(drawVerts, object->m_text, messageBox, 20.f, currentColor, 1.f, Vec2(0.f, 0.f));
+			messageIndex++;
 		}
 
 		if (object->m_objectType == SCREEN_TEXT || object->m_objectType == MESSAGE)
