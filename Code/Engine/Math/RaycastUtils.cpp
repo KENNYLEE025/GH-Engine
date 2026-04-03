@@ -425,6 +425,7 @@ RaycastResult3D RaycastVsZCylinder3D(Vec3 rayStart, Vec3 rayForwardNormal, float
 	RaycastResult3D result;
 
 	Vec3 iNormalized = rayForwardNormal.GetNormalized();
+	Vec3 rayEnd = rayStart + (iNormalized * rayLength);
 
 	// Test I -- If the start is inside the cylinder, return true
 	if (IsPointInsideZCylinder3D(rayStart, cylinderCenterXY, cylinderRadius, cylinderMinMaxZ))
@@ -436,71 +437,91 @@ RaycastResult3D RaycastVsZCylinder3D(Vec3 rayStart, Vec3 rayForwardNormal, float
 		return result;
 	}
 
+	bool foundImpact = false;
+	float nearestImpactDistance = rayLength;
+	Vec3 nearestImpactPosition = rayEnd;
+	Vec3 nearestImpactNormal = iNormalized;
+
 	Vec2 rayStartXY(rayStart.x, rayStart.y);
 	Vec2 rayForwardNormalXY(iNormalized.x, iNormalized.y);
 
-	// Test II -- Handle purely vertical rays
-	float rayForwardNormalXYLengthSquared = rayForwardNormalXY.GetLengthSquared();
-	if (rayForwardNormalXYLengthSquared == 0.f)
+	// Test II - Raycast vs Side of Cylinder
+	float rayLengthXY = rayForwardNormalXY.GetLength() * rayLength;
+	if (rayLength > 0.f)
 	{
-		float startToCylinderDistSquared = GetDistanceSquared2D(rayStartXY, cylinderCenterXY);
-		float cylinderRadiusSquared = cylinderRadius * cylinderRadius;
+		rayForwardNormalXY.Normalize();
 
-		// Ray is outside cylinder radius in XY
-		if (startToCylinderDistSquared > cylinderRadiusSquared)
+		RaycastResult2D resultXY = RaycastVsDisc2D(rayStartXY, rayForwardNormalXY, rayLengthXY, cylinderCenterXY, cylinderRadius);
+		if (resultXY.m_didImpact)
 		{
-			return result;
-		}
+			float impactFraction = resultXY.m_impactDist / rayLengthXY;
+			float impactDistance = impactFraction * rayLength;
+			Vec3 impactPosition = rayStart + (iNormalized * impactDistance);
 
-		// Ray moving upward: test bottom cap first
-		if (iNormalized.z > 0.f)
-		{
-			float impactDistance = cylinderMinMaxZ.m_min - rayStart.z;
-			if (impactDistance >= 0.f && impactDistance <= rayLength)
+			if (impactPosition.z >= cylinderMinMaxZ.m_min && impactPosition.z <= cylinderMinMaxZ.m_max)
 			{
-				result.m_didImpact = true;
-				result.m_impactDist = impactDistance;
-				result.m_impactPos = rayStart + (iNormalized * impactDistance);
-				result.m_impactNormal = Vec3(0.f, 0.f, -1.f);
-				return result;
+				foundImpact = true;
+				nearestImpactDistance = impactDistance;
+				nearestImpactPosition = impactPosition;
+				nearestImpactNormal = Vec3(resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f);
 			}
 		}
-		// Ray moving downward: test top cap first
-		else if (iNormalized.z < 0.f)
+	}
+
+	// Test III - Raycast vs Top Disc
+	if (iNormalized.z < 0.f)
+	{
+		float impactFraction = (cylinderMinMaxZ.m_max - rayStart.z) / (rayEnd.z - rayStart.z);
+		if (impactFraction >= 0.f && impactFraction <= 1.f)
 		{
-			float impactDistance = cylinderMinMaxZ.m_max - rayStart.z;
-			if (impactDistance >= 0.f && impactDistance <= rayLength)
+			float impactDist = impactFraction * rayLength;
+			if (impactDist <= nearestImpactDistance)
 			{
-				result.m_didImpact = true;
-				result.m_impactDist = impactDistance;
-				result.m_impactPos = rayStart + (iNormalized * impactDistance);
-				result.m_impactNormal = Vec3(0.f, 0.f, 1.f);
-				return result;
+				Vec3 impactPos = rayStart + (iNormalized * impactDist);
+				Vec2 impactPosXY(impactPos.x, impactPos.y);
+
+				if (GetDistanceSquared2D(impactPosXY, cylinderCenterXY) <= (cylinderRadius * cylinderRadius))
+				{
+					foundImpact = true;
+					nearestImpactDistance = impactDist;
+					nearestImpactPosition = impactPos;
+					nearestImpactNormal = Vec3(0.f, 0.f, 1.f);
+				}
 			}
 		}
-
-		return result;
 	}
 
-	// Test III -- Raycast projected XY ray against disc
-	rayForwardNormalXY = rayForwardNormalXY.GetNormalized();
-	RaycastResult2D raycastResultXY = RaycastVsDisc2D(rayStartXY, rayForwardNormalXY, rayLength, cylinderCenterXY, cylinderRadius);
-	if (!raycastResultXY.m_didImpact)
+	// Test IV -- Bottom cap hit
+	if (iNormalized.z > 0.f)
 	{
-		return result;
+		float impactFraction = (cylinderMinMaxZ.m_min - rayStart.z) / (rayEnd.z - rayStart.z);
+		if (impactFraction >= 0.f && impactFraction <= 1.f)
+		{
+			float impactDist = impactFraction * rayLength;
+			if (impactDist <= nearestImpactDistance)
+			{
+				Vec3 impactPos = rayStart + (iNormalized * impactDist);
+				Vec2 impactPosXY(impactPos.x, impactPos.y);
+
+				if (GetDistanceSquared2D(impactPosXY, cylinderCenterXY) <= (cylinderRadius * cylinderRadius))
+				{
+					foundImpact = true;
+					nearestImpactDistance = impactDist;
+					nearestImpactPosition = impactPos;
+					nearestImpactNormal = Vec3(0.f, 0.f, -1.f);
+				}
+			}
+		}
 	}
 
-	// Test IV -- Check whether XY impact point lies within cylinder Z range
-	Vec3 impactPosition = rayStart + (iNormalized * raycastResultXY.m_impactDist);
-	if (impactPosition.z < cylinderMinMaxZ.m_min || impactPosition.z > cylinderMinMaxZ.m_max)
+	// Test V -- Finalize result
+	if (foundImpact)
 	{
-		return result;
+		result.m_didImpact = true;
+		result.m_impactDist = nearestImpactDistance;
+		result.m_impactPos = nearestImpactPosition;
+		result.m_impactNormal = nearestImpactNormal;
 	}
 
-	// Test V -- Raycast success
-	result.m_didImpact = true;
-	result.m_impactDist = raycastResultXY.m_impactDist;
-	result.m_impactPos = impactPosition;
-	result.m_impactNormal = Vec3(raycastResultXY.m_impactNormal.x, raycastResultXY.m_impactNormal.y, 0.f);
 	return result;
 }

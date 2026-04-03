@@ -349,6 +349,12 @@ void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const 
 		float theta0 = degreesPerSlice * (float)i;
 		float theta1 = degreesPerSlice * (float)(i + 1);
 
+
+		float cos0 = CosDegrees(theta0);
+		float sin0 = SinDegrees(theta0);
+		float cos1 = CosDegrees(theta1);
+		float sin1 = SinDegrees(theta1);
+
 		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
 		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
 
@@ -357,24 +363,52 @@ void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const 
 		Vec3 topLeft = topCenter + left;
 		Vec3 topRight = topCenter + right;
 
+		// Cap UVs: radial mapping into [0,1]
+		Vec2 centerUV = Vec2(
+			0.5f * (UVs.m_mins.x + UVs.m_maxs.x),
+			0.5f * (UVs.m_mins.y + UVs.m_maxs.y));
+
+		Vec2 bottomLeftUV(
+			RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
+			RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+
+		Vec2 bottomRightUV(
+			RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
+			RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+
+		Vec2 topLeftUV(
+			RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
+			RangeMapClamped(sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+
+		Vec2 topRightUV(
+			RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
+			RangeMapClamped(sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+
+		// Side UVs: wrap once around the cylinder
+		float u0 = RangeMapClamped((float)i, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float u1 = RangeMapClamped((float)(i + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+
+		float vBottom = UVs.m_mins.y;
+		float vTop = UVs.m_maxs.y;
+
 		// --- Bottom cylinder cap
-		verts.push_back(Vertex(bottomCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(bottomCenter, color, centerUV));
+		verts.push_back(Vertex(bottomRight, color, bottomRightUV));
+		verts.push_back(Vertex(bottomLeft, color, bottomLeftUV));
 
 		// --- Cylinder sides 
-		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
+		verts.push_back(Vertex(bottomLeft, color, Vec2(u0, vBottom)));
+		verts.push_back(Vertex(bottomRight, color, Vec2(u1, vBottom)));
+		verts.push_back(Vertex(topRight, color, Vec2(u1, vTop)));
 
-		verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y)));
-		verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y)));
+		verts.push_back(Vertex(bottomLeft, color, Vec2(u0, vBottom)));
+		verts.push_back(Vertex(topRight, color, Vec2(u1, vTop)));
+		verts.push_back(Vertex(topLeft, color, Vec2(u0, vTop)));
 
 		// --- Top cylinder cap
-		verts.push_back(Vertex(topCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y)));
-		verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
+		verts.push_back(Vertex(topCenter, color, centerUV));
+		verts.push_back(Vertex(topLeft, color, topLeftUV));
+		verts.push_back(Vertex(topRight, color, topRightUV));
 	}
 }
 

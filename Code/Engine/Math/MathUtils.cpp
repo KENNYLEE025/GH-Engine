@@ -20,41 +20,48 @@ float ConvertDegreesToRadians(float degrees)
 }
 
 //-----------------------------------------------------------------------------------------------
-float ConvertRadiansToDegrees(float radians) {
+float ConvertRadiansToDegrees(float radians) 
+{
 	return radians * (180.0f / PI);
 }
 
 //-----------------------------------------------------------------------------------------------
-float CosDegrees(float degrees) {
+float CosDegrees(float degrees) 
+{
 	return cosf(ConvertDegreesToRadians(degrees));
 }
 
 //-----------------------------------------------------------------------------------------------
-float SinDegrees(float degrees) {
+float SinDegrees(float degrees) 
+{
 	return sinf(ConvertDegreesToRadians(degrees));
 }
 
 //-----------------------------------------------------------------------------------------------
-float Atan2Degrees(float y, float x) {
+float Atan2Degrees(float y, float x) 
+{
 	return ConvertRadiansToDegrees(atan2f(y, x));
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB) {
+float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	return sqrtf(deltaX * deltaX + deltaY * deltaY);
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB) {
+float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	return (deltaX * deltaX + deltaY * deltaY);
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB) {
+float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	float deltaZ = positionB.z - positionA.z;
@@ -62,14 +69,16 @@ float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistanceXY3D(Vec3 const& positionA, Vec3 const& positionB) {
+float GetDistanceXY3D(Vec3 const& positionA, Vec3 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	return sqrtf(deltaX * deltaX + deltaY * deltaY);
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistanceSquared3D(Vec3 const& positionA, Vec3 const& positionB) {
+float GetDistanceSquared3D(Vec3 const& positionA, Vec3 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	float deltaZ = positionB.z - positionA.z;
@@ -77,7 +86,8 @@ float GetDistanceSquared3D(Vec3 const& positionA, Vec3 const& positionB) {
 }
 
 //-----------------------------------------------------------------------------------------------
-float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB) {
+float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB) 
+{
 	float deltaX = positionB.x - positionA.x;
 	float deltaY = positionB.y - positionA.y;
 	return (deltaX * deltaX + deltaY * deltaY);
@@ -109,14 +119,16 @@ Vec2 GetProjectedVector2D(Vec2 const& vectorToProject, Vec2 const& vectorToProje
 }
 
 //-----------------------------------------------------------------------------------------------
-bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB) {
+bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB) 
+{
 	float distanceSquared = GetDistanceSquared2D(centerA, centerB);
 	float radiusSum = radiusA + radiusB;
 	return distanceSquared <= (radiusSum * radiusSum);
 }
 
 //-----------------------------------------------------------------------------------------------
-bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB) {
+bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB) 
+{
 	float distanceSquared = GetDistanceSquared3D(centerA, centerB);
 	float radiusSum = radiusA + radiusB;
 	return distanceSquared <= (radiusSum * radiusSum);
