@@ -494,12 +494,55 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rg
 	Vec3 c110(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z);		// top-right-near     (+X, +Y, -Z)	G
 	Vec3 c111(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_maxs.z);		// top-right-far      (+X, +Y, +Z)	H
 
-	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor, UVs);	// FEGH  Right face   (+X)  (X = maxX)
-	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor, UVs);	// DCAB  Left face    (-X)  (X = minX)
-	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor, UVs);	// HGCD  Top face     (+Y)  (Y = maxY)
-	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor, UVs);	// BAEF  Bottom face  (-Y)  (Y = minY)
-	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor, UVs);	// DBFH  Front face   (+Z)  (Z = maxZ)
-	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor, UVs);	// ACGE  Back face    (-Z)  (Z = minZ)
+	Vec2 uvBottomLeft(UVs.m_mins.x, UVs.m_mins.y);
+	Vec2 uvBottomRight(UVs.m_maxs.x, UVs.m_mins.y);
+	Vec2 uvTopRight(UVs.m_maxs.x, UVs.m_maxs.y);
+	Vec2 uvTopLeft(UVs.m_mins.x, UVs.m_maxs.y);
+
+	// +X
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor,
+		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// -X
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor,
+		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// Y+  (fixed)
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor,
+		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// Y-  (fixed)
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor,
+		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// Z+  (fixed)
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor,
+		uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+
+	// Z-
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor,
+		uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+}
+
+void AddVertsForQuad3D(
+	std::vector<Vertex>& verts,
+	Vec3 const& bottomLeft,
+	Vec3 const& bottomRight,
+	Vec3 const& topRight,
+	Vec3 const& topLeft,
+	Rgba8 const& color,
+	Vec2 const& uvBottomLeft,
+	Vec2 const& uvBottomRight,
+	Vec2 const& uvTopRight,
+	Vec2 const& uvTopLeft)
+{
+	verts.push_back(Vertex(topLeft,     color, uvTopLeft));
+	verts.push_back(Vertex(bottomLeft,  color, uvBottomLeft));
+	verts.push_back(Vertex(bottomRight, color, uvBottomRight));
+
+	verts.push_back(Vertex(topRight,    color, uvTopRight));
+	verts.push_back(Vertex(topLeft,     color, uvTopLeft));
+	verts.push_back(Vertex(bottomRight, color, uvBottomRight));
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
