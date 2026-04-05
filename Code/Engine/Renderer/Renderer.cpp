@@ -546,7 +546,8 @@ void Renderer::BeginFrame()
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
-		
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
@@ -616,7 +617,7 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT) ;
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
