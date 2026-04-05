@@ -537,6 +537,8 @@ void Renderer::ApplyStartupBindings()
 	SetStatesIfChanged();
 	BindShader(m_defaultShader);
 	BindTexture(nullptr);
+
+	SetModelConstants(Mat44(), Rgba8::WHITE);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
