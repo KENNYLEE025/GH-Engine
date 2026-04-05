@@ -500,28 +500,22 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rg
 	Vec2 uvTopLeft(UVs.m_mins.x, UVs.m_maxs.y);
 
 	// +X
-	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor,
-		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
 
 	// -X
-	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor,
-		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
 
-	// Y+  (fixed)
-	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor,
-		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	// Y+
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
 
-	// Y-  (fixed)
-	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor,
-		uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	// Y-
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
 
-	// Z+  (fixed)
-	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor,
-		uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+	// Z+
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
 
 	// Z-
-	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor,
-		uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
 }
 
 void AddVertsForQuad3D(

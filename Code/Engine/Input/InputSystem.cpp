@@ -46,6 +46,8 @@ unsigned char const KEYCODE_LSHIFT				= VK_SHIFT;
 unsigned char const KEYCODE_LCONTROL			= VK_LCONTROL;
 unsigned char const KEYCODE_RCONTROL			= VK_RCONTROL;
 
+unsigned char const KEYCODE_SPACE				= VK_SPACE;
+
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
 	:m_config(config)

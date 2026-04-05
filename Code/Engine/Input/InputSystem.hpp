@@ -47,6 +47,7 @@ extern unsigned char const	KEYCODE_END;
 
 extern unsigned char const	KEYCODE_LSHIFT;
 extern unsigned char const	KEYCODE_RSHIFT;
+extern unsigned char const	KEYCODE_SPACE;
 
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
