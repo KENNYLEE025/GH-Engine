@@ -2,6 +2,7 @@
 
 #include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Core/Image.hpp"
+#include "Engine/Core/Vertex.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
@@ -74,6 +75,7 @@ enum class RasterizerMode
 {
 	SOLID_CULL_BACK,
 	SOLID_CULL_NONE,
+	SOLID_CULL_FRONT,
 	WIREFRAME_CULL_NONE,
 	WIREFRAME_CULL_BACK,
 	COUNT
@@ -150,6 +152,7 @@ public:
 
 	// Drawing functions
 	void			DrawVertexArray(int numVertexes, Vertex const* vertexes);
+	void			DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes);
 	void			BindTexture(Texture* textureOrNull);
 
 	// Shader functions
@@ -194,7 +197,8 @@ public:
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
 
 public:
-	VertexBuffer*			m_immediateVBO		= nullptr;
+	VertexBuffer*			m_immediateVBO		  = nullptr;
+	VertexBuffer*			m_immediateVBO_PCUTBN = nullptr;
 
 	// Core DX11 Member Variables
 	ID3D11RenderTargetView*		m_renderTargetView	= nullptr;

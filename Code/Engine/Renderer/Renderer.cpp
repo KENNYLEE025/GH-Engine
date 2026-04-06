@@ -154,6 +154,9 @@ void Renderer::Shutdown_DirectX11()
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 
+	delete m_immediateVBO_PCUTBN;
+	m_immediateVBO_PCUTBN = nullptr;
+
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
 
@@ -341,6 +344,24 @@ void Renderer::CreateRasterizerStates()
 		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_NONE.");
 	}
 
+
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_FRONT;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthBias = 0;
+	rasterizerDesc.DepthBiasClamp = 0.0f;
+	rasterizerDesc.SlopeScaledDepthBias = 0.0f;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.ScissorEnable = false;
+	rasterizerDesc.MultisampleEnable = false;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState(&rasterizerDesc, &m_rasterizerStates[(int)RasterizerMode::SOLID_CULL_FRONT]);
+	if (!SUCCEEDED(hr))
+	{
+		ERROR_AND_DIE("Could not create rasterizer state for RasterizerMode::SOLID_CULL_FRONT.");
+	}
+
 	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
 	rasterizerDesc.CullMode = D3D11_CULL_NONE;
 	rasterizerDesc.FrontCounterClockwise = true;
@@ -381,7 +402,7 @@ void Renderer::CreateBlendStates()
 {
 	// OPAQUE STATE
 	D3D11_BLEND_DESC blendDesc = {};
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].BlendEnable = FALSE;
 	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
 	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
 	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
@@ -507,6 +528,7 @@ void Renderer::CreateDepthStencilStates()
 void Renderer::CreateDefaultBuffers()
 {
 	m_immediateVBO = CreateVertexBuffer(sizeof(Vertex), sizeof(Vertex));
+	m_immediateVBO_PCUTBN = CreateVertexBuffer(sizeof(VertexPCUTBN), sizeof(VertexPCUTBN));
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
 	m_lightCBO = CreateConstantBuffer(sizeof(LightConstants));
@@ -701,6 +723,26 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
 		// m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
 		DrawVertexBuffer(m_immediateVBO, numVertexes);
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes)
+{
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		unsigned int sizeInBytes = numVertexes * sizeof(VertexPCUTBN);
+		CopyCPUToGPU(vertexes, sizeInBytes, m_immediateVBO_PCUTBN);
+
+		m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
+		m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
+		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
+
+		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
+
+		DrawVertexBuffer(m_immediateVBO_PCUTBN, numVertexes);
 	}
 }
 
