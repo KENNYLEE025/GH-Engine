@@ -53,6 +53,7 @@ class OBJLoader
 public:
 	static bool LoadOBJToVertexArray(std::vector<VertexPCUTBN>& outVerts, std::string const& filename, OBJImportOptions const& options = OBJImportOptions());
 	static bool LoadOBJToModel(OBJModel& outModel, std::string const& filename, OBJImportOptions const& options = OBJImportOptions());
+
 private:
 	OBJVertexIndex m_objVertexIndex;
 

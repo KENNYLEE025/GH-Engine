@@ -416,7 +416,7 @@ void Renderer::CreateBlendStates()
 		ERROR_AND_DIE("CreateBlendState for BlendMode::Opaque failed")
 	}
 
-	// ALPHA STATE - Change SrcBlend and DestBlend
+	// ALPHA STATE
 	blendDesc.RenderTarget[0].BlendEnable = TRUE;
 	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
 	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
@@ -729,6 +729,20 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		glBegin(GL_TRIANGLES);
+		{
+			for (int i = 0; i < numVertexes; i++)
+			{
+				VertexPCUTBN const& vert = vertexes[i];
+				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);	// RGBA color as 4 unsigned bytes
+				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
+				glVertex3f(vert.m_position.x, vert.m_position.y, vert.m_position.z);		// 3D vertex position as 3 floats
+			}
+		}
+		glEnd();
+	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		unsigned int sizeInBytes = numVertexes * sizeof(VertexPCUTBN);
