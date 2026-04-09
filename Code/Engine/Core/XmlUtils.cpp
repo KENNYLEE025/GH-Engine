@@ -117,7 +117,7 @@ Vec3 ParseXmlAttribute(XmlElement const& element, char const* attributeName, Vec
 
 	Vec3 result = defaultValue;
 
-	result.SetFromText(attributeName);
+	result.SetFromText(attributeValue);
 	return result;
 }
 
@@ -132,7 +132,7 @@ EulerAngles ParseXmlAttribute(XmlElement const& element, char const* attributeNa
 
 	EulerAngles result = defaultValue;
 
-	result.SetFromText(attributeName);
+	result.SetFromText(attributeValue);
 	return result;
 }
 
@@ -147,7 +147,7 @@ FloatRange ParseXmlAttribute(XmlElement const& element, char const* attributeNam
 
 	FloatRange result = defaultValue;
 
-	result.SetFromText(attributeName);
+	result.SetFromText(attributeValue);
 	return result;
 }
 
