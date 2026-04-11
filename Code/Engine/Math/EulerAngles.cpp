@@ -57,7 +57,7 @@ void EulerAngles::operator+=(EulerAngles const& anglesToAdd)
 bool EulerAngles::SetFromText(char const* text)
 {
 	Strings stringWithoutCommas = SplitStringOnDelimiter(text, ',');
-	if (stringWithoutCommas.size() == 2)
+	if (stringWithoutCommas.size() == 3)
 	{
 		m_yawDegrees = static_cast<float>(atof(stringWithoutCommas[0].c_str()));
 		m_pitchDegrees = static_cast<float>(atof(stringWithoutCommas[1].c_str()));
