@@ -156,7 +156,6 @@ void AddVertsForTriangle2D(std::vector<Vertex>& verts, Vec2 ccw0, Vec2 ccw1, Vec
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForLineSegment2D(std::vector<Vertex>& verts, Vec2 start, Vec2 end, float thickness, Rgba8 color)
 {
-
 	Vec2 forward = (end - start).GetNormalized();
 	Vec2 left = forward.GetRotated90Degrees();
 
@@ -315,7 +314,6 @@ void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float r
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
 {
-
 	if (numSlices < 3 || radius <= 0.f)		return;
 
 	Vec3 axis = end - start;
@@ -344,11 +342,10 @@ void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const 
 
 	float degreesPerSlice = 360.f / (float)numSlices;
 
-	for (int i = 0; i < numSlices; i++)
+	for (int sliceCount = 0; sliceCount < numSlices; sliceCount++)
 	{
-		float theta0 = degreesPerSlice * (float)i;
-		float theta1 = degreesPerSlice * (float)(i + 1);
-
+		float theta0 = degreesPerSlice * (float)sliceCount;
+		float theta1 = degreesPerSlice * (float)(sliceCount + 1);
 
 		float cos0 = CosDegrees(theta0);
 		float sin0 = SinDegrees(theta0);
@@ -364,29 +361,15 @@ void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const 
 		Vec3 topRight = topCenter + right;
 
 		// Cap UVs: radial mapping into [0,1]
-		Vec2 centerUV = Vec2(
-			0.5f * (UVs.m_mins.x + UVs.m_maxs.x),
-			0.5f * (UVs.m_mins.y + UVs.m_maxs.y));
-
-		Vec2 bottomLeftUV(
-			RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
-			RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
-
-		Vec2 bottomRightUV(
-			RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
-			RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
-
-		Vec2 topLeftUV(
-			RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
-			RangeMapClamped(sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
-
-		Vec2 topRightUV(
-			RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x),
-			RangeMapClamped(sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 centerUV = Vec2(0.5f * (UVs.m_mins.x + UVs.m_maxs.x), 0.5f * (UVs.m_mins.y + UVs.m_maxs.y));
+		Vec2 bottomLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 bottomRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 topLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 topRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 
 		// Side UVs: wrap once around the cylinder
-		float u0 = RangeMapClamped((float)i, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
-		float u1 = RangeMapClamped((float)(i + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float u0 = RangeMapClamped((float)sliceCount, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float u1 = RangeMapClamped((float)(sliceCount + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
 
 		float vBottom = UVs.m_mins.y;
 		float vTop = UVs.m_maxs.y;
