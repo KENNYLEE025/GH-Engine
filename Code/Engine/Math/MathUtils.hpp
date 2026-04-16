@@ -52,10 +52,13 @@ float	ConvertDegreesToRadians(float degrees);
 float	ConvertRadiansToDegrees(float radians);
 float	CosDegrees(float degrees);
 float	SinDegrees(float degrees);
+float	TanDegrees(float degrees);
 float	Atan2Degrees(float y, float x);
 float	GetShortestAngularDispDegrees(float startDegrees, float endDegrees);
 float	GetTurnedTowardDegrees(float currentDegrees, float goaldegrees, float maxDeltaDegrees);
 float	GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b);
+float	GetAngleDegreesBetweenVectors3D(Vec3 const& a, Vec3 const& b);
+
 
 //-----------------------------------------------------------------------------------------------
 // Basic 2D and 3D utilities

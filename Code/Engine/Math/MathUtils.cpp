@@ -1,4 +1,5 @@
 #include "MathUtils.hpp"
+#include "MathUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 #include "Engine/Math/AABB2.hpp"
@@ -35,6 +36,12 @@ float CosDegrees(float degrees)
 float SinDegrees(float degrees) 
 {
 	return sinf(ConvertDegreesToRadians(degrees));
+}
+
+//-----------------------------------------------------------------------------------------------
+float TanDegrees(float degrees)
+{
+	return tanf(ConvertDegreesToRadians(degrees));
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -987,6 +994,19 @@ float GetAngleDegreesBetweenVectors2D(Vec2 const& a, Vec2 const& b)
 	float radiansResult = acosf(vectorDotProduct / ((normalizedA.GetLength() * normalizedB.GetLength())));
 	float degreesResult = ConvertRadiansToDegrees(radiansResult);
 	
+	return degreesResult;
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetAngleDegreesBetweenVectors3D(Vec3 const& a, Vec3 const& b)
+{
+	Vec3 normalizedA = a.GetNormalized();
+	Vec3 normalizedB = b.GetNormalized();
+
+	float vectorDotProduct = DotProduct3D(normalizedA, normalizedB);
+	vectorDotProduct = GetClamped(vectorDotProduct, -1.f, 1.f);
+	float radians = acosf(vectorDotProduct);
+	float degreesResult = ConvertRadiansToDegrees(radians);
 	return degreesResult;
 }
 
