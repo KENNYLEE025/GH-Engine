@@ -91,5 +91,10 @@ float Hesitate3(float t)
 //-----------------------------------------------------------------------------------------------
 float Hesitate5(float t)
 {
-	return ComputeQuinticBezier1D(0.f, 1.f, 0.f, 1.f, 0.f, 1.f, t);;
+	return ComputeQuinticBezier1D(0.f, 1.f, 0.f, 1.f, 0.f, 1.f, t);
+}
+
+float CustomEasingFunctions(float t)
+{
+	return t;
 }

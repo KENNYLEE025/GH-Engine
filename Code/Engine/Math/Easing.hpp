@@ -29,3 +29,4 @@ float Hesitate5(float t);
 
 //-----------------------------------------------------------------------------------------------
 // Custom Easing functions
+float CustomEasingFunctions(float t);
