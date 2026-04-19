@@ -93,6 +93,7 @@ float SmoothStep3(float t)
 float SmoothStep5(float t)
 {
 	// return ComputeQuinticBezier1D(0.f, 0.f, 0.f, 1.f, 1.f, 1.f, t);
+	// 6x^5 - 15x^4 + 10x^3
 	return 6.f * (t * t * t * t * t) - 15.f * (t * t * t * t) + 10.f * (t * t * t);
 }
 
