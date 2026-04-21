@@ -45,6 +45,7 @@ AudioSystem::AudioSystem(AudioConfig const& config)
 	: m_config(config)
 	, m_fmodSystem(nullptr)
 {
+	FMOD_INIT_3D_RIGHTHANDED;
 }
 
 
@@ -224,6 +225,34 @@ void AudioSystem::ValidateResult(FMOD_RESULT result)
 	{
 		ERROR_RECOVERABLE(Stringf("Engine/Audio SYSTEM ERROR: Got error result code %i - error codes listed in fmod_common.h\n", (int)result));
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioSystem::SetNumListeners(int numListeners)
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioSystem::UpdateListener(int listenerIndex, const Vec3& listenerPosition, const Vec3& listenerForward, const Vec3& listenerUp)
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+SoundPlaybackID AudioSystem::StartSoundAt(SoundID soundID, const Vec3& soundPosition, bool isLooped, float volume, float balance, float speed, bool isPaused)
+{
+	return SoundPlaybackID();
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioSystem::SetSoundPosition(SoundPlaybackID soundPlaybackID, const Vec3& soundPosition)
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+bool AudioSystem::IsPlaying(SoundPlaybackID soundPlaybackID)
+{
+	return false;
 }
 
 

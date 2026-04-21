@@ -116,5 +116,5 @@ float Hesitate5(float t)
 //-----------------------------------------------------------------------------------------------
 float CustomEasingFunctions(float t)
 {
-	return t + 0.2f * SinDegrees(10.f * t) * (1.f - t);
+	return t + 0.3f * SinDegrees(720.f * t) * (1.f - t);
 }
