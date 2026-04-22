@@ -333,9 +333,7 @@ void AudioSystem::SetSoundPosition(SoundPlaybackID soundPlaybackID, const Vec3& 
 	FMOD_VECTOR const audioPosition = { x, y, z };
 	FMOD_VECTOR const audioVelocity = { 0.f, 0.f, 0.f };
 	
-	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*)soundPlaybackID;
 	channelAssignedToSound->set3DAttributes(&audioPosition, &audioVelocity);
-
 }
 
 //-----------------------------------------------------------------------------------------------
