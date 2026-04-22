@@ -53,6 +53,7 @@ struct ModelConstants
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
+static const int k_lightConstantSlot = 1;
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
@@ -1219,6 +1220,8 @@ void Renderer::SetLightConstants(Vec3 const& sunDirection, float sunIntensity, f
 	m_lightConstants.AmbientIntensity = ambientIntensity;
 
 	CopyCPUToGPU(&m_lightConstants, sizeof(LightConstants), m_lightCBO);
+
+	BindConstantBuffer(k_lightConstantSlot, m_lightCBO);
 }
 
 //------------------------------------------------------------------------------------------------

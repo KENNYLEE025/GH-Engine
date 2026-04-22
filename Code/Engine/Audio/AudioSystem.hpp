@@ -30,6 +30,13 @@ struct AudioConfig
 #endif
 };
 
+//------------------------------------------------------------------------------------------------
+enum AudioSoundType
+{
+	TWO_DIMENSIONAL,
+	THREE_DIMENSIONAL,
+	NUM_SOUND_TYPES
+};
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 class AudioSystem
@@ -45,7 +52,7 @@ public:
 	virtual void				EndFrame();
 
 #if !defined( ENGINE_DISABLE_AUDIO )
-	virtual SoundID				CreateOrGetSound(std::string const& soundFilePath);
+	virtual SoundID				CreateOrGetSound(std::string const& soundFilePath, AudioSoundType = AudioSoundType::TWO_DIMENSIONAL);
 	virtual SoundPlaybackID		StartSound(SoundID soundID, bool isLooped = false, float volume = 1.f, float balance = 0.0f, float speed = 1.0f, bool isPaused = false);
 	virtual void				StopSound(SoundPlaybackID soundPlaybackID);
 	virtual void				SetSoundPlaybackVolume(SoundPlaybackID soundPlaybackID, float volume);	// volume is in [0,1]
@@ -59,6 +66,12 @@ public:
 	virtual	SoundPlaybackID		StartSoundAt(SoundID soundID, const Vec3& soundPosition, bool isLooped = false, float volume = 1.f, float balance = 1.f, float speed = 1.f, bool isPaused = false);
 	virtual void				SetSoundPosition(SoundPlaybackID soundPlaybackID, const Vec3& soundPosition);
 	bool						IsPlaying(SoundPlaybackID soundPlaybackID);
+
+public:
+	AudioSoundType				m_soundType = TWO_DIMENSIONAL;
+	Vec3						m_position;
+	int							m_numListeners = 0;
+
 
 protected:
 	FMOD::System* m_fmodSystem;
