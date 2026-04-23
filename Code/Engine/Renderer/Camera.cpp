@@ -212,3 +212,15 @@ float Camera::GetPerspectiveFar() const
 	return m_perspectiveFar;
 }
 
+//-----------------------------------------------------------------------------------------------
+void Camera::SetViewport(AABB2 const& viewport)
+{
+	m_viewport = viewport;
+}
+
+//-----------------------------------------------------------------------------------------------
+AABB2 const& Camera::GetViewport() const
+{
+	return m_viewport;
+}
+

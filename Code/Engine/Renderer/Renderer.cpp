@@ -671,11 +671,14 @@ void Renderer::BeginCamera(Camera const& camera)
 		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
 		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
 
+		IntVec2 clientSize = g_engine->m_window->GetClientDimensions();
+		AABB2 const& viewportBox = camera.GetViewport();
+
 		D3D11_VIEWPORT viewport = {};
-		viewport.TopLeftX = 0.0f;
-		viewport.TopLeftY = 0.0f;
-		viewport.Width = (float)g_engine->m_window->GetClientDimensions().x;
-		viewport.Height = (float)g_engine->m_window->GetClientDimensions().y;
+		viewport.TopLeftX = viewportBox.m_mins.x * (float)clientSize.x;
+		viewport.TopLeftY = viewportBox.m_mins.y * (float)clientSize.y;
+		viewport.Width = (viewportBox.m_maxs.x - viewportBox.m_mins.x) * (float)clientSize.x;
+		viewport.Height = (viewportBox.m_maxs.y - viewportBox.m_mins.y) * (float)clientSize.y;
 		viewport.MinDepth = 0.0f;
 		viewport.MaxDepth = 1.0f;
 		m_deviceContext->RSSetViewports(1, &viewport);

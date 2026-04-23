@@ -4,6 +4,7 @@
 #include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/AABB2.hpp"
 
 enum CameraMode
 {
@@ -64,6 +65,10 @@ public:
 	float		GetPerspectiveNear() const;
 	float		GetPerspectiveFar() const;
 
+	void SetViewport(AABB2 const& viewport);
+	AABB2 const& GetViewport() const;
+
+
 protected:
 	CameraMode	m_mode = eMode_Orthographic;
 
@@ -81,4 +86,6 @@ protected:
 	float		m_perspectiveFar = 0.f;
 
 	Mat44		m_cameraToRenderTransform;
+
+	AABB2 m_viewport;
 };
