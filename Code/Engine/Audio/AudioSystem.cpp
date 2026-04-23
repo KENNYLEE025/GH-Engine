@@ -94,7 +94,14 @@ void AudioSystem::EndFrame()
 //-----------------------------------------------------------------------------------------------
 SoundID AudioSystem::CreateOrGetSound(const std::string& soundFilePath, AudioSoundType soundType)
 {
-	std::map< std::string, SoundID >::iterator found = m_registeredSoundIDs.find(soundFilePath);
+	std::string key = soundFilePath;
+	key += (soundType == THREE_DIMENSIONAL) ? "|3D" : "|2D";
+
+	auto found = m_registeredSoundIDs.find(key);
+	if (found != m_registeredSoundIDs.end())
+	{
+		return found->second;
+	}
 	if (found != m_registeredSoundIDs.end())
 	{
 		return found->second;
@@ -240,7 +247,8 @@ void AudioSystem::ValidateResult(FMOD_RESULT result)
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::SetNumListeners(int numListeners)
 {
-	m_fmodSystem->set3DNumListeners(numListeners);
+	FMOD_RESULT result = m_fmodSystem->set3DNumListeners(numListeners);
+	ValidateResult(result);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -263,7 +271,8 @@ void AudioSystem::UpdateListener(int listenerIndex, const Vec3& listenerPosition
 	FMOD_VECTOR const forward = { forwardX, forwardY, forwardZ };
 	FMOD_VECTOR const up = { upX, upY, upZ };
 
-	m_fmodSystem->set3DListenerAttributes(listenerIndex, &position, &velocity, &forward, &up);
+	FMOD_RESULT result = m_fmodSystem->set3DListenerAttributes(listenerIndex, &position, &velocity, &forward, &up);
+	ValidateResult(result);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -307,7 +316,6 @@ SoundPlaybackID AudioSystem::StartSoundAt(SoundID soundID, const Vec3& soundPosi
 	FMOD_VECTOR const audioVelocity = { 0.f, 0.f, 0.f };
 	channelAssignedToSound->set3DAttributes(&audioPosition, &audioVelocity);
 
-	channelAssignedToSound->setPaused(isPaused);
 	return (SoundPlaybackID)channelAssignedToSound;
 }
 
