@@ -294,8 +294,11 @@ SoundPlaybackID AudioSystem::StartSoundAt(SoundID soundID, const Vec3& soundPosi
 	FMOD_RESULT result = m_fmodSystem->playSound(sound, nullptr, true, &channelAssignedToSound);
 	ValidateResult(result);
 
-	if (channelAssignedToSound == nullptr)	return MISSING_SOUND_ID;
-	
+	if (channelAssignedToSound == nullptr)
+	{
+		return MISSING_SOUND_ID;
+	}
+
 	int loopCount = isLooped ? -1 : 0;
 	unsigned int playbackMode = isLooped ? FMOD_LOOP_NORMAL : FMOD_LOOP_OFF;
 	playbackMode |= FMOD_3D;

@@ -54,4 +54,5 @@ protected:
 
 public:
 	double	m_maxDeltaSeconds			= 0.1;
+	double	m_minDeltaSeconds			= 1.f / 120.f;
 };

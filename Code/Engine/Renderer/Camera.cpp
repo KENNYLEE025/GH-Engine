@@ -4,6 +4,7 @@
 Camera::Camera()
 	: m_orthoBottomLeft(0.f, 0.f)
 	, m_orthoTopRight(200.f, 100.f)
+	, m_viewport(Vec2(0.f, 0.f), Vec2(1.f, 1.f))
 {
 	m_cameraToRenderTransform = Mat44();
 	m_mode = eMode_Orthographic;

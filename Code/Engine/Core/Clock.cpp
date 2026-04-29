@@ -158,6 +158,26 @@ void Clock::Tick()
 	}
 
 	Advance(rawDeltaSeconds);
+
+	/*
+	ASSERT_OR_DIE(m_parent == nullptr, "Tick should only be called on a root clock");
+
+	double currentTimeSeconds = GetCurrentTimeSeconds();
+	double deltaSeconds = currentTimeSeconds - m_lastUpdateTimeInSeconds;
+
+	while (deltaSeconds < m_minDeltaSeconds)
+	{
+		std::this_thread::yield();
+		currentTimeSeconds = GetCurrentTimeSeconds();
+		deltaSeconds = currentTimeSeconds - m_lastUpdateTimeInSeconds;
+	}
+
+	if (deltaSeconds > m_maxDeltaSeconds)
+	{
+		deltaSeconds = currentTimeSeconds;
+	}
+	Advance(deltaSeconds);
+	*/
 }
 
 //-----------------------------------------------------------------------------------------------

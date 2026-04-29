@@ -761,25 +761,25 @@ void TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 //-----------------------------------------------------------------------------------------------
 Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, Vec3 const& billboardPosition, Vec2 const& billboardScale)
 {
-	Vec3 const targetForward = targetTransform.GetIBasis3D();
-	Vec3 const targetLeft = targetTransform.GetJBasis3D();
-	Vec3 const targetUp = targetTransform.GetKBasis3D();
-	Vec3 const targetPosition = targetTransform.GetTranslation3D();
+	Vec3 targetForward = targetTransform.GetIBasis3D().GetNormalized();
+	Vec3 targetLeft = targetTransform.GetJBasis3D().GetNormalized();
+	Vec3 targetUp = targetTransform.GetKBasis3D().GetNormalized();
+	Vec3 targetPosition = targetTransform.GetTranslation3D();
 
-	Vec3 const worldUp = Vec3(0.f, 0.f, 1.f);
+	Vec3 worldUp = Vec3(0.f, 0.f, 1.f);
 
-	Vec3 iBasis = Vec3(1.f, 0.f, 0.f);
-	Vec3 jBasis = Vec3(0.f, 1.f, 0.f);
-	Vec3 kBasis = Vec3(0.f, 0.f, 1.f);
+	Vec3 iBasis = Vec3(1.f, 0.f, 0.f); // local +X: billboard normal
+	Vec3 jBasis = Vec3(0.f, 1.f, 0.f); // local +Y: sprite horizontal
+	Vec3 kBasis = Vec3(0.f, 0.f, 1.f); // local +Z: sprite vertical
 
 	switch (billboardType)
 	{
 	case BillboardType::WORLD_UP_FACING:
 	{
-		iBasis = billboardPosition - targetPosition;
+		iBasis = targetPosition - billboardPosition;
 		iBasis.z = 0.f;
 
-		if (iBasis.GetLengthSquared() == 0.f)
+		if (iBasis.GetLengthSquared() < 0.0001f)
 		{
 			iBasis = -targetForward;
 			iBasis.z = 0.f;
@@ -787,7 +787,7 @@ Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTran
 
 		iBasis = iBasis.GetNormalized();
 		kBasis = worldUp;
-		jBasis = CrossProduct3D(iBasis, kBasis).GetNormalized();
+		jBasis = CrossProduct3D(kBasis, iBasis).GetNormalized();
 		break;
 	}
 
@@ -796,64 +796,55 @@ Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTran
 		iBasis = -targetForward;
 		iBasis.z = 0.f;
 
-		if (iBasis.GetLengthSquared() == 0.f)
+		if (iBasis.GetLengthSquared() < 0.0001f)
 		{
 			iBasis = Vec3(1.f, 0.f, 0.f);
 		}
 
 		iBasis = iBasis.GetNormalized();
 		kBasis = worldUp;
-		jBasis = CrossProduct3D(iBasis, kBasis).GetNormalized();
+		jBasis = CrossProduct3D(kBasis, iBasis).GetNormalized();
 		break;
 	}
 
 	case BillboardType::FULL_FACING:
 	{
-		iBasis = billboardPosition - targetPosition;
-		if (iBasis.GetLengthSquared() == 0.f)
+		iBasis = targetPosition - billboardPosition;
+
+		if (iBasis.GetLengthSquared() < 0.0001f)
 		{
 			iBasis = -targetForward;
 		}
+
 		iBasis = iBasis.GetNormalized();
-
-		jBasis = CrossProduct3D(iBasis, targetUp);
-		if (jBasis.GetLengthSquared() == 0.f)
-		{
-			jBasis = CrossProduct3D(iBasis, worldUp);
-		}
-		jBasis = jBasis.GetNormalized();
-
-		kBasis = CrossProduct3D(jBasis, iBasis).GetNormalized();
+		jBasis = CrossProduct3D(targetUp, iBasis).GetNormalized();
+		kBasis = CrossProduct3D(iBasis, jBasis).GetNormalized();
 		break;
 	}
 
 	case BillboardType::FULL_OPPOSING:
 	{
-		iBasis = -targetForward.GetNormalized();
-		jBasis = -targetLeft.GetNormalized();
-		kBasis = targetUp.GetNormalized();
+		iBasis = -targetForward;
+		jBasis = targetLeft;
+		kBasis = targetUp;
 		break;
 	}
 
 	case BillboardType::NONE:
 	default:
-	{
-		iBasis = Vec3(1.f, 0.f, 0.f);
-		jBasis = Vec3(0.f, 1.f, 0.f);
-		kBasis = Vec3(0.f, 0.f, 1.f);
 		break;
-	}
 	}
 
 	iBasis *= billboardScale.x;
 	jBasis *= billboardScale.y;
 
 	Mat44 result;
-	result.SetIJK3D(jBasis, iBasis, kBasis);
-
+	result.SetIJK3D(iBasis, jBasis, kBasis);
 	result.SetTranslation3D(billboardPosition);
 	return result;
 }
+
+
 
 //-----------------------------------------------------------------------------------------------
 float GetClamped(float value, float minValue, float maxValue) 
@@ -1033,6 +1024,18 @@ unsigned char DenormalizeByte(float value)
 
 	unsigned char result = static_cast<unsigned char>(clampedResult);
 	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+float AbsValue(float a)
+{
+	return a > 0 ? a : -a;
+}
+
+//-----------------------------------------------------------------------------------------------
+int AbsValue(int a)
+{
+	return a > 0 ? a : -a;
 }
 
 //-----------------------------------------------------------------------------------------------

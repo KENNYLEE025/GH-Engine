@@ -137,13 +137,24 @@ void	TransformPositionXY3D(Vec3& position, float uniformScale, float rotationDeg
 void	TransformPosition2D(Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation);
 
+//-----------------------------------------------------------------------------------------------
+// Billboard Utilities
 Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, const Vec3& billboardPosition, const Vec2& billboardScale = Vec2(1.f, 1.f));
+
 
 //-----------------------------------------------------------------------------------------------
 // Bytes Conversion
 float NormalizeByte(unsigned char value);
 unsigned char DenormalizeByte(float value);
 
+//-----------------------------------------------------------------------------------------------
+// Absolute Values function
+float AbsValue(float a);
+int AbsValue(int a);
+
+
+//-----------------------------------------------------------------------------------------------
+// Comparison Functions
 float GetMax(float a, float b);
 float GetMin(float a, float b);
 int GetMax(int a, int b);

@@ -570,3 +570,40 @@ void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegr
 		verts.push_back(Vertex(endPos, color, Vec2(0.f, 1.f)));
 	}
 }
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForBillboardQuad3D(std::vector<Vertex>& verts, Vec2 const& size, Vec2 const& pivot, AABB2 const& uvs,Rgba8 const& color)
+{
+	float left = -pivot.x * size.x;
+	float right = left + size.x;
+	float bottom = -pivot.y * size.y;
+	float top = bottom + size.y;
+
+	Vec3 bl(0.f, left, bottom);
+	Vec3 br(0.f, right, bottom);
+	Vec3 tr(0.f, right, top);
+	Vec3 tl(0.f, left, top);
+
+	AddVertsForQuad3D(verts, bl, br, tr, tl, color, uvs);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForBillboardQuad3D(std::vector<VertexPCUTBN>& verts, Vec3 const& bottomLeft, Vec3 const& bottomRight, Vec3 const& topRight, Vec3 const& topLeft, Rgba8 const& color, AABB2 const& uvs)
+{
+	Vec3 tangent = (bottomRight - bottomLeft).GetNormalized();
+	Vec3 bitangent = (topLeft - bottomLeft).GetNormalized();
+	Vec3 normal = CrossProduct3D(tangent, bitangent).GetNormalized();
+
+	Vec2 uvBottomLeft(uvs.m_mins.x, uvs.m_mins.y);
+	Vec2 uvBottomRight(uvs.m_maxs.x, uvs.m_mins.y);
+	Vec2 uvTopRight(uvs.m_maxs.x, uvs.m_maxs.y);
+	Vec2 uvTopLeft(uvs.m_mins.x, uvs.m_maxs.y);
+
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, uvBottomLeft, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, bitangent, normal));
+
+	verts.push_back(VertexPCUTBN(topRight, color, uvTopRight, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, bitangent, normal));
+}
