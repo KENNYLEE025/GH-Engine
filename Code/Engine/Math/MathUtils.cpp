@@ -844,8 +844,6 @@ Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTran
 	return result;
 }
 
-
-
 //-----------------------------------------------------------------------------------------------
 float GetClamped(float value, float minValue, float maxValue) 
 {

@@ -594,10 +594,10 @@ void AddVertsForBillboardQuad3D(std::vector<VertexPCUTBN>& verts, Vec3 const& bo
 	Vec3 bitangent = (topLeft - bottomLeft).GetNormalized();
 	Vec3 normal = CrossProduct3D(tangent, bitangent).GetNormalized();
 
-	Vec2 uvBottomLeft(uvs.m_mins.x, uvs.m_mins.y);
-	Vec2 uvBottomRight(uvs.m_maxs.x, uvs.m_mins.y);
-	Vec2 uvTopRight(uvs.m_maxs.x, uvs.m_maxs.y);
-	Vec2 uvTopLeft(uvs.m_mins.x, uvs.m_maxs.y);
+	Vec2 uvBottomLeft = Vec2(uvs.m_mins.x, uvs.m_maxs.y);
+	Vec2 uvBottomRight = Vec2(uvs.m_maxs.x, uvs.m_maxs.y);
+	Vec2 uvTopRight = Vec2(uvs.m_maxs.x, uvs.m_mins.y);
+	Vec2 uvTopLeft = Vec2(uvs.m_mins.x, uvs.m_mins.y);
 
 	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, bitangent, normal));
 	verts.push_back(VertexPCUTBN(bottomLeft, color, uvBottomLeft, tangent, bitangent, normal));
