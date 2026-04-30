@@ -1,4 +1,4 @@
-    #pragma once
+#pragma once
 
 // Embedded Default HLSL shader source (raw string)
 static const char* g_defaultShaderSource = R"(

@@ -928,7 +928,7 @@ void Renderer::BindShader(Shader* shader)
 	m_deviceContext->IASetInputLayout(shader->m_inputLayout);
 }
 
-	
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
 {
 	Texture* existingTexture = GetTextureFromFileName(imageFilePath);
