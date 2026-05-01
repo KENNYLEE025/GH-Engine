@@ -6,6 +6,7 @@
 
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 // To disable audio entirely (and remove requirement for fmod.dll / fmod64.dll) for any game,
@@ -106,29 +107,31 @@ SoundID AudioSystem::CreateOrGetSound(const std::string& soundFilePath, AudioSou
 	{
 		return found->second;
 	}
-	else
-	{
-		FMOD::Sound* newSound = nullptr;
-		if (soundType == TWO_DIMENSIONAL)
-		{
-			m_fmodSystem->createSound(soundFilePath.c_str(), FMOD_DEFAULT, nullptr, &newSound);
-		}
-		else if (soundType == THREE_DIMENSIONAL)
-		{
-			m_fmodSystem->createSound(soundFilePath.c_str(), FMOD_3D, nullptr, &newSound);
-		}
 
-		if (newSound)
-		{
-			SoundID newSoundID = m_registeredSounds.size();
-			m_registeredSoundIDs[soundFilePath] = newSoundID;
-			m_registeredSounds.push_back(newSound);
-			return newSoundID;
-		}
-		
+	FMOD::Sound* newSound = nullptr;
+	FMOD_MODE mode = FMOD_DEFAULT;
+	if (soundType == TWO_DIMENSIONAL)
+	{
+		mode |= FMOD_2D;
+	}
+	else if (soundType == THREE_DIMENSIONAL)
+	{
+		mode |= FMOD_3D;
 	}
 
-	return MISSING_SOUND_ID;
+	FMOD_RESULT result = m_fmodSystem->createSound(soundFilePath.c_str(), mode, nullptr, &newSound);
+	ValidateResult(result);
+
+	if (newSound == nullptr)
+	{
+		return MISSING_SOUND_ID;
+	}
+
+	SoundID newSoundID = m_registeredSounds.size();
+	m_registeredSoundIDs[key] = newSoundID;
+	m_registeredSounds.push_back(newSound);
+
+	return newSoundID;
 }
 
 
@@ -254,24 +257,66 @@ void AudioSystem::SetNumListeners(int numListeners)
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::UpdateListener(int listenerIndex, const Vec3& listenerPosition, const Vec3& listenerForward, const Vec3& listenerUp)
 {
-	float positionX = -listenerPosition.y;
-	float positionY =  listenerPosition.z;
-	float positionZ = -listenerPosition.x;
+	Vec3 safeForward = listenerForward;
+	if (safeForward.GetLengthSquared() <= 0.0001f)
+	{
+		safeForward = Vec3(1.f, 0.f, 0.f);
+	}
+	else
+	{
+		safeForward = safeForward.GetNormalized();
+	}
 
-	float forwardX = -listenerForward.y;
-	float forwardY =  listenerForward.z;
-	float forwardZ = -listenerForward.x;
+	Vec3 referenceUp = listenerUp;
+	if (referenceUp.GetLengthSquared() <= 0.0001f)
+	{
+		referenceUp = Vec3(0.f, 0.f, 1.f);
+	}
+	else
+	{
+		referenceUp = referenceUp.GetNormalized();
+	}
 
-	float upX = -listenerUp.y;
-	float upY =  listenerUp.z;
-	float upZ = -listenerUp.x;
+	Vec3 safeRight = CrossProduct3D(referenceUp, safeForward);
+	if (safeRight.GetLengthSquared() <= 0.0001f)
+	{
+		safeRight = CrossProduct3D(Vec3(0.f, 1.f, 0.f), safeForward);
+	}
+	safeRight = safeRight.GetNormalized();
 
-	FMOD_VECTOR const position = { positionX, positionY, positionZ };
-	FMOD_VECTOR const velocity = { 0.f ,0.f, 0.f };
-	FMOD_VECTOR const forward = { forwardX, forwardY, forwardZ };
-	FMOD_VECTOR const up = { upX, upY, upZ };
+	Vec3 safeUp = CrossProduct3D(safeForward, safeRight).GetNormalized();
 
-	FMOD_RESULT result = m_fmodSystem->set3DListenerAttributes(listenerIndex, &position, &velocity, &forward, &up);
+	FMOD_VECTOR const position =
+	{
+		-listenerPosition.y,
+		 listenerPosition.z,
+		-listenerPosition.x
+	};
+
+	FMOD_VECTOR const velocity = { 0.f, 0.f, 0.f };
+
+	FMOD_VECTOR const forward =
+	{
+		-safeForward.y,
+		 safeForward.z,
+		-safeForward.x
+	};
+
+	FMOD_VECTOR const up =
+	{
+		-safeUp.y,
+		 safeUp.z,
+		-safeUp.x
+	};
+
+	FMOD_RESULT result = m_fmodSystem->set3DListenerAttributes(
+		listenerIndex,
+		&position,
+		&velocity,
+		&forward,
+		&up
+	);
+
 	ValidateResult(result);
 }
 
@@ -301,7 +346,6 @@ SoundPlaybackID AudioSystem::StartSoundAt(SoundID soundID, const Vec3& soundPosi
 
 	int loopCount = isLooped ? -1 : 0;
 	unsigned int playbackMode = isLooped ? FMOD_LOOP_NORMAL : FMOD_LOOP_OFF;
-	playbackMode |= FMOD_3D;
 	
 	float frequency = 0.f;
 	channelAssignedToSound->setMode(playbackMode);
