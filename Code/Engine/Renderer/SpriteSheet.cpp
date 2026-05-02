@@ -21,8 +21,8 @@ SpriteSheet::SpriteSheet(Texture& texture, IntVec2 spriteGridLayout)
 			SpriteDefinition& spriteDef = m_spriteDefs[spriteIndex];
 			spriteDef.m_UVs.m_mins.x = (static_cast<float>(spriteX) / static_cast<float>(spriteGridLayout.x)) + xOffset;
 			spriteDef.m_UVs.m_maxs.x = (static_cast<float>(spriteX + 1) / static_cast<float>(spriteGridLayout.x)) - xOffset;
-			spriteDef.m_UVs.m_mins.y = (static_cast<float>(spriteGridLayout.y - (spriteY + 1)) / static_cast<float>(spriteGridLayout.y)) + yOffset;
-			spriteDef.m_UVs.m_maxs.y = (static_cast<float>(spriteGridLayout.y - spriteY) / static_cast<float>(spriteGridLayout.y)) - yOffset;
+			spriteDef.m_UVs.m_mins.y = (float)(spriteGridLayout.y - (spriteY + 1)) / (float)spriteGridLayout.y + yOffset;
+			spriteDef.m_UVs.m_maxs.y = (float)(spriteGridLayout.y - spriteY) / (float)spriteGridLayout.y - yOffset;
 			spriteDef.m_spriteSheetIndex = spriteIndex;
 			spriteDef.m_spriteSheet = this;
 		}
