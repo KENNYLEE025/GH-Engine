@@ -38,7 +38,9 @@ SpriteSheet::~SpriteSheet()
 //-------------------------------------------------------------------------
 AABB2 SpriteSheet::GetUVsForSprite(int spriteIndex) const
 {
+
 	return m_spriteDefs[spriteIndex].m_UVs;
+
 }
 
 //-------------------------------------------------------------------------
