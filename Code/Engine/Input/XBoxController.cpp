@@ -74,6 +74,18 @@ bool XBoxController::WasButtonJustReleased(XBoxButtonID buttonID) const
 }
 
 //-----------------------------------------------------------------------------------------------
+void XBoxController::HandleButtonPressed(XBoxButtonID buttonID)
+{
+	m_buttons[(int)buttonID].m_isPressed = true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void XBoxController::HandleButtonReleased(XBoxButtonID buttonID)
+{
+	m_buttons[(int)buttonID].m_isPressed = false;
+}
+
+//-----------------------------------------------------------------------------------------------
 void XBoxController::PollNewStatus()
 {
 	XINPUT_STATE xboxControllerState;

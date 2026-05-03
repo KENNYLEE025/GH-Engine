@@ -26,6 +26,10 @@ public:
 	bool					WasButtonJustPressed(XBoxButtonID buttonID) const;
 	bool					WasButtonJustReleased(XBoxButtonID buttonID) const;
 	
+	void					HandleButtonPressed(XBoxButtonID buttonID);
+	void					HandleButtonReleased(XBoxButtonID buttonID);
+
+
 private:	// Typically accessed directly by InputSystem only
 	void					PollNewStatus();
 	void					Reset();
