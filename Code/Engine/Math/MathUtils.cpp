@@ -7,6 +7,7 @@
 #include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/OBB3.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
@@ -330,6 +331,23 @@ bool IsPointInsideZCylinder3D(Vec3 const& point, Vec2 cylinderCenterXY, float cy
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IsPointInsideOBB3D(Vec3 const& point, OBB3 const& box)
+{
+	Vec3 localPos = box.GetLocalPosForWorldPos(point);
+
+	if (localPos.x < -box.m_halfDimensions.x)	return false;
+	if (localPos.x > box.m_halfDimensions.x)	return false;
+
+	if (localPos.y < -box.m_halfDimensions.y)	return false;
+	if (localPos.y > box.m_halfDimensions.y)	return false;
+
+	if (localPos.z < -box.m_halfDimensions.z)	return false;
+	if (localPos.z > box.m_halfDimensions.z)	return false;
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideLineSegment2D(Vec2 referencePos, Vec2 start, Vec2 end)
 {
 	float floatError = 0.00001f;
@@ -582,6 +600,19 @@ Vec3 GetNearestPointOnZCylinder3D(Vec3 const& referencePos, Vec2 cylinderCenterX
 	float nearestZ = GetClamped(referencePos.z, cylinderMinMaxZ.m_min, cylinderMinMaxZ.m_max);
 
 	return Vec3(nearestXY.x, nearestXY.y, nearestZ);
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnOBB3D(Vec3 const& referencePos, OBB3 const& box)
+{
+	Vec3 localPos = box.GetLocalPosForWorldPos(referencePos);
+
+	float nearestLocalX = GetClamped(localPos.x, -box.m_halfDimensions.x, box.m_halfDimensions.x);
+	float nearestLocalY = GetClamped(localPos.y, -box.m_halfDimensions.y, box.m_halfDimensions.y);
+	float nearestLocalZ = GetClamped(localPos.z, -box.m_halfDimensions.z, box.m_halfDimensions.z);
+
+	Vec3 nearestLocalPos(nearestLocalX, nearestLocalY, nearestLocalZ);
+	return box.GetWorldPosForLocalPos(nearestLocalPos);
 }
 
 //-----------------------------------------------------------------------------------------------

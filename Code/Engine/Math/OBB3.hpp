@@ -20,6 +20,6 @@ public:
 	
 	Vec3 const	GetLocalPosForWorldPos(Vec3 const& worldPos) const;
 	Vec3 const	GetWorldPosForLocalPos(Vec3 const& localPos) const;
-	void		DrawCornerPoints(Vec3* out_fourCornerWorldPositions);
+	void		DrawCornerPoints(Vec3* out_eightCornerWorldPositions);
 	void		RotateAboutCenter(float rotationDeltaDegrees);
 };

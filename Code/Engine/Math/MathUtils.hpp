@@ -12,6 +12,7 @@ struct	IntVec2;
 struct	AABB2;
 struct	AABB3;
 struct	OBB2;
+struct	OBB3;
 
 //-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
@@ -97,6 +98,7 @@ bool	IsPointInsideInfiniteLine2D(Vec2 referencePos, Vec2 pointOnLine, Vec2 anoth
 bool	IsPointInsideAABB3D(Vec3 const& point, AABB3 const& box);
 bool	IsPointInsideSphere3D(Vec3 const& point, Vec3 const& center, float radius);
 bool	IsPointInsideZCylinder3D(Vec3 const& point, Vec2 cylinderACenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
+bool	IsPointInsideOBB3D(Vec3 const& point, OBB3 const& box);
 
 //-----------------------------------------------------------------------------------------------
 // Get Nearest Point on 2D Shape
@@ -113,6 +115,7 @@ Vec2	GetNearestPointOnTriangle2D(Vec2 referencePos, Vec2 ccw0, Vec2 ccw1, Vec2 c
 Vec3	GetNearestPointOnAABB3D(Vec3 const& referencePos, AABB3 const& box);
 Vec3	GetNearestPointOnSphere3D(Vec3 const& referencePos, Vec3 const& center, float radius);
 Vec3	GetNearestPointOnZCylinder3D(Vec3 const& referencePos, Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
+Vec3	GetNearestPointOnOBB3D(Vec3 const& referencePos, OBB3 const& box);
 
 //-----------------------------------------------------------------------------------------------
 // Push out of 2D Shape
