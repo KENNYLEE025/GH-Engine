@@ -56,7 +56,7 @@ void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRa
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForRing2D(std::vector<Vertex>& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color)
 {
-	  //Render 32 triangles
+	 //Render 32 triangles
 	int numSides = 32;
 	float degreesPerSide = 360.f / numSides;
 
