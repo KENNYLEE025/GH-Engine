@@ -6,6 +6,7 @@
 #include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/OBB3.hpp"
 #include "Engine/Math/Vec3.hpp"
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -254,7 +255,6 @@ void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const
 	verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y)));
 }
 
-// TODO: FIX
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(std::vector<Vertex>& verts, std::vector<unsigned int>& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
 {
@@ -448,6 +448,48 @@ void AddVertsForCone3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForOBB3D(std::vector<Vertex>& verts, OBB3 orientedBox, Rgba8 color)
+{
+	Vec3 center = orientedBox.m_center;
+	Vec3 iBasis = orientedBox.m_iBasisNormal * orientedBox.m_halfDimensions.x;
+	Vec3 jBasis = orientedBox.m_jBasisNormal * orientedBox.m_halfDimensions.y;
+	Vec3 kBasis = orientedBox.m_kBasisNormal * orientedBox.m_halfDimensions.z;
+
+	Vec3 c000 = center - iBasis - jBasis - kBasis;		// (-I, -J, -K)
+	Vec3 c001 = center - iBasis - jBasis + kBasis;		// (-I, -J, +K)
+	Vec3 c010 = center - iBasis + jBasis - kBasis;		// (-I, +J, -K)
+	Vec3 c011 = center - iBasis + jBasis + kBasis;		// (-I, +J, +K)
+
+	Vec3 c100 = center + iBasis - jBasis - kBasis;		// (+I, -J, -K)
+	Vec3 c101 = center + iBasis - jBasis + kBasis;		// (+I, -J, +K)
+	Vec3 c110 = center + iBasis + jBasis - kBasis;		// (+I, +J, -K)
+	Vec3 c111 = center + iBasis + jBasis + kBasis;		// (+I, +J, +K)
+
+	Vec2 uvBottomLeft(0.f, 0.f);
+	Vec2 uvBottomRight(1.f, 0.f);
+	Vec2 uvTopRight(1.f, 1.f);
+	Vec2 uvTopLeft(0.f, 1.f);
+
+	// +I face
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// -I face
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// +J face
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// -J face
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+
+	// +K face
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, color, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+
+	// -K face
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForArrow3D(std::vector<Vertex>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color, int numSlices)
 {
 	Vec3 axis = end - start;
@@ -501,6 +543,7 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rg
 	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
 }
 
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(
 	std::vector<Vertex>& verts,
 	Vec3 const& bottomLeft,
