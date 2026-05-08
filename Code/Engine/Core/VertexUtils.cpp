@@ -7,6 +7,7 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/OBB3.hpp"
+#include "Engine/Math/Plane3.hpp"
 #include "Engine/Math/Vec3.hpp"
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -487,6 +488,88 @@ void AddVertsForOBB3D(std::vector<Vertex>& verts, OBB3 orientedBox, Rgba8 color)
 
 	// -K face
 	AddVertsForQuad3D(verts, c000, c010, c110, c100, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, Rgba8 color)
+{
+	AddVertsForPlane3D(verts, plane, 100.f, color);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, float size, Rgba8 color)
+{
+	Vec3 normal = plane.m_normal.GetNormalized();
+	Vec3 planeCenter = normal * plane.m_distanceFromOriginAlongNormal;
+
+	Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+	if (fabsf(DotProduct3D(normal, referenceAxis)) > 0.99f)
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 iBasis = CrossProduct3D(referenceAxis, normal).GetNormalized();
+	Vec3 jBasis = CrossProduct3D(normal, iBasis).GetNormalized();
+
+	float halfSize = size * 0.5f;
+
+	Vec3 bottomLeft = planeCenter - (iBasis * halfSize) - (jBasis * halfSize);
+	Vec3 bottomRight = planeCenter + (iBasis * halfSize) - (jBasis * halfSize);
+	Vec3 topRight = planeCenter + (iBasis * halfSize) + (jBasis * halfSize);
+	Vec3 topLeft = planeCenter - (iBasis * halfSize) + (jBasis * halfSize);
+
+	AddVertsForQuad3D(verts, bottomLeft, bottomRight, topRight, topLeft, color);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3DGrid(std::vector<Vertex>& verts, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color)
+{
+	if (size <= 0.f)
+	{
+		return;
+	}
+
+	if (spacing <= 0.f)
+	{
+		return;
+	}
+
+	if (lineRadius <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 normal = plane.m_normal.GetNormalized();
+	Vec3 planeCenter = normal * plane.m_distanceFromOriginAlongNormal;
+
+	Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+	if (fabsf(DotProduct3D(normal, referenceAxis)) > 0.99f)
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 iBasis = CrossProduct3D(referenceAxis, normal).GetNormalized();
+	Vec3 jBasis = CrossProduct3D(normal, iBasis).GetNormalized();
+
+	float halfSize = size * 0.5f;
+	int numSteps = RoundDownToInt(halfSize / spacing);
+
+	for (int lineIndex = -numSteps; lineIndex <= numSteps; lineIndex++)
+	{
+		float offset = (float)lineIndex * spacing;
+
+		Vec3 iLineStart = planeCenter - (iBasis * halfSize) + (jBasis * offset);
+		Vec3 iLineEnd = planeCenter + (iBasis * halfSize) + (jBasis * offset);
+
+		AddVertsForCylinder3D(verts, iLineStart, iLineEnd, lineRadius, color, AABB2::ZERO_TO_ONE, 6);
+
+		Vec3 jLineStart = planeCenter - (jBasis * halfSize) + (iBasis * offset);
+		Vec3 jLineEnd = planeCenter + (jBasis * halfSize) + (iBasis * offset);
+
+		AddVertsForCylinder3D(verts, jLineStart, jLineEnd, lineRadius, color, AABB2::ZERO_TO_ONE, 6);
+	}
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
