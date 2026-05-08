@@ -8,6 +8,7 @@
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/OBB3.hpp"
+#include "Engine/Math/Plane3.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
@@ -345,6 +346,12 @@ bool IsPointInsideOBB3D(Vec3 const& point, OBB3 const& box)
 	if (localPos.z > box.m_halfDimensions.z)	return false;
 
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsidePlane3D(Vec3 const& point, Plane3 plane)
+{
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -742,6 +749,94 @@ bool DoZCylinderAndSphereOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, 
 	Vec3 nearestPoint = GetNearestPointOnZCylinder3D(sphereCenter, cylinderCenterXY, cylinderRadius, cylinderMinMaxZ);
 	float distanceSquared = GetDistanceSquared3D(sphereCenter, nearestPoint);
 	return distanceSquared <= (sphereRadius * sphereRadius);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoSphereAndOBBOverlap3D(Vec3 sphereCenter, float sphereRadius, OBB3 const& box)
+{
+	Vec3 nearestPoint = GetNearestPointOnOBB3D(sphereCenter, box);
+	float distanceSquared = GetDistanceSquared3D(sphereCenter, nearestPoint);
+	return distanceSquared <= sphereRadius * sphereRadius;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoSphereAndPlaneOverlap3D(Vec3 sphereCenter, float sphereRadius, Plane3 const& plane)
+{
+	Vec3 normal = plane.m_normal.GetNormalized();
+	float signedAltitude = DotProduct3D(sphereCenter, normal) - plane.m_distanceFromOriginAlongNormal;
+
+	return AbsValue(signedAltitude) <= sphereRadius;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAABBAndPlaneOverlap3D(AABB3 const& box, Plane3 const& plane)
+{
+	Vec3 normal = plane.m_normal.GetNormalized();
+
+	Vec3 corners[8];
+	corners[0] = Vec3(box.m_mins.x, box.m_mins.y, box.m_mins.z);
+	corners[1] = Vec3(box.m_mins.x, box.m_mins.y, box.m_maxs.z);
+	corners[2] = Vec3(box.m_mins.x, box.m_maxs.y, box.m_mins.z);
+	corners[3] = Vec3(box.m_mins.x, box.m_maxs.y, box.m_maxs.z);
+	corners[4] = Vec3(box.m_maxs.x, box.m_mins.y, box.m_mins.z);
+	corners[5] = Vec3(box.m_maxs.x, box.m_mins.y, box.m_maxs.z);
+	corners[6] = Vec3(box.m_maxs.x, box.m_maxs.y, box.m_mins.z);
+	corners[7] = Vec3(box.m_maxs.x, box.m_maxs.y, box.m_maxs.z);
+
+	bool foundPointInFront = false;
+	bool foundPointBehind = false;
+
+	for (int cornerIndex = 0; cornerIndex < 8; cornerIndex++)
+	{
+		float signedAltitude = DotProduct3D(corners[cornerIndex], normal) - plane.m_distanceFromOriginAlongNormal;
+
+		if (signedAltitude > 0.f)
+		{
+			foundPointInFront = true;
+		}
+		else if (signedAltitude < 0.f)
+		{
+			foundPointBehind = true;
+		}
+		else
+		{
+			return true;
+		}
+	}
+
+	return foundPointInFront && foundPointBehind;
+}
+
+//------------------------------DoOBBAndPlaneOverlap3D-----------------------------------------------------------------
+bool DoOBBAndPlaneOverlap3D(OBB3 orientedBox, Plane3 const& plane)
+{
+	Vec3 normal = plane.m_normal.GetNormalized();
+
+	Vec3 corners[8];
+	orientedBox.DrawCornerPoints(corners);
+
+	bool foundPointInFront = false;
+	bool foundPointBehind = false;
+
+	for (int cornerIndex = 0; cornerIndex < 8; cornerIndex++)
+	{
+		float signedAltitude = DotProduct3D(corners[cornerIndex], normal) - plane.m_distanceFromOriginAlongNormal;
+
+		if (signedAltitude > 0.f)
+		{
+			foundPointInFront = true;
+		}
+		else if (signedAltitude < 0.f)
+		{
+			foundPointBehind = true;
+		}
+		else
+		{
+			return true;
+		}
+	}
+
+	return foundPointInFront && foundPointBehind;
 }
 
 //-----------------------------------------------------------------------------------------------

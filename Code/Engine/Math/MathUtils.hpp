@@ -13,6 +13,7 @@ struct	AABB2;
 struct	AABB3;
 struct	OBB2;
 struct	OBB3;
+struct	Plane3;
 
 //-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
@@ -99,6 +100,7 @@ bool	IsPointInsideAABB3D(Vec3 const& point, AABB3 const& box);
 bool	IsPointInsideSphere3D(Vec3 const& point, Vec3 const& center, float radius);
 bool	IsPointInsideZCylinder3D(Vec3 const& point, Vec2 cylinderACenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
 bool	IsPointInsideOBB3D(Vec3 const& point, OBB3 const& box);
+bool	IsPointInsidePlane3D(Vec3 const& point, Plane3 plane);
 
 //-----------------------------------------------------------------------------------------------
 // Get Nearest Point on 2D Shape
@@ -126,12 +128,16 @@ bool	PushDiscOutOfFixedAABB2D(Vec2& mobileDiscCenter, float discRadius, AABB2 co
 
 //-----------------------------------------------------------------------------------------------
 // Do 3D Shapes Overlap
-bool DoAABBsOverlap3D(AABB3 const& boxA, AABB3 const& boxB);
-bool DoSpheresOverlap3D(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
-bool DoZCylindersOverlap3D(Vec2 cylinderACenterXY, float cylinderARadius, FloatRange cylinderMinMaxZ, Vec2 cylinderBCenterXY, float cylinderBRadius, FloatRange cylinderBMinMaxZ);
-bool DoSphereAndAABBOverlap3D(Vec3 sphereCenter, float sphereRadius, AABB3 box);
-bool DoZCylinderAndAABBOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, AABB3 box);
-bool DoZCylinderAndSphereOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, Vec3 sphereCenter, float sphereRadius);
+bool	DoAABBsOverlap3D(AABB3 const& boxA, AABB3 const& boxB);
+bool	DoSpheresOverlap3D(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
+bool	DoZCylindersOverlap3D(Vec2 cylinderACenterXY, float cylinderARadius, FloatRange cylinderMinMaxZ, Vec2 cylinderBCenterXY, float cylinderBRadius, FloatRange cylinderBMinMaxZ);
+bool	DoSphereAndAABBOverlap3D(Vec3 sphereCenter, float sphereRadius, AABB3 box);
+bool	DoZCylinderAndAABBOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, AABB3 box);
+bool	DoZCylinderAndSphereOverlap3D(Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ, Vec3 sphereCenter, float sphereRadius);
+bool	DoSphereAndOBBOverlap3D(Vec3 sphereCenter, float sphereRadius, OBB3 const& box);
+bool	DoSphereAndPlaneOverlap3D(Vec3 sphereCenter, float sphereRadius, Plane3 const& plane);
+bool	DoAABBAndPlaneOverlap3D(AABB3 const& box, Plane3 const& plane);
+bool	DoOBBAndPlaneOverlap3D(OBB3 orientedBox, Plane3 const& plane);
 
 //-----------------------------------------------------------------------------------------------
 // Transformation Utilities
@@ -143,7 +149,6 @@ void	TransformPositionXY3D(Vec3& posToTransform, Vec2 const& iBasis, Vec2 const&
 //-----------------------------------------------------------------------------------------------
 // Billboard Utilities
 Mat44 GetBillboardTransform(BillboardType billboardType, Mat44 const& targetTransform, const Vec3& billboardPosition, const Vec2& billboardScale = Vec2(1.f, 1.f));
-
 
 //-----------------------------------------------------------------------------------------------
 // Bytes Conversion
