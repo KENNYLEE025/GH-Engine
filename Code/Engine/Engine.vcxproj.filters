@@ -226,6 +226,12 @@
     <ClCompile Include="Math\Easing.cpp">
       <Filter>Math\BezierUtils</Filter>
     </ClCompile>
+    <ClCompile Include="Math\OBB3.cpp">
+      <Filter>Math\3DShapes</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Plane3.cpp">
+      <Filter>Math\3DShapes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer\Camera.hpp">
@@ -419,6 +425,12 @@
     </ClInclude>
     <ClInclude Include="Math\Easing.hpp">
       <Filter>Math\BezierUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\OBB3.hpp">
+      <Filter>Math\3DShapes</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Plane3.hpp">
+      <Filter>Math\3DShapes</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

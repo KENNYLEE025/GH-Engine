@@ -6,6 +6,9 @@
 
 struct AABB2;
 struct AABB3;
+struct OBB3;
+struct Plane3;
+
 
 //-----------------------------------------------------------------------------------------------
 struct RaycastResult2D
@@ -36,3 +39,5 @@ RaycastResult2D RaycastVsLineSegment2D(Vec2 rayStart, Vec2 rayForwardNormal, flo
 RaycastResult3D RaycastVsSphere3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, Vec3 sphereCenter, float sphereRadius);
 RaycastResult3D RaycastVsAABB3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, AABB3 box);
 RaycastResult3D RaycastVsZCylinder3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, Vec2 cylinderCenterXY, float cylinderRadius, FloatRange cylinderMinMaxZ);
+RaycastResult3D RaycastVsOBB3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, OBB3 const& box);
+RaycastResult3D RaycastVsPlane3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, Plane3 const& plane);

@@ -24,6 +24,9 @@ extern unsigned char const	KEYCODE_F12;
 extern unsigned char const	KEYCODE_ESC;
 extern unsigned char const	KEYCODE_TILDE;
 
+extern unsigned char const	KEYCODE_LEFT_BRACKET;
+extern unsigned char const	KEYCODE_RIGHT_BRACKET;
+
 extern unsigned char const	KEYCODE_UPARROW;
 extern unsigned char const	KEYCODE_DOWNARROW;
 extern unsigned char const	KEYCODE_LEFTARROW;

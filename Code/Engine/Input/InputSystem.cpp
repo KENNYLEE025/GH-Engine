@@ -21,6 +21,9 @@ unsigned char const KEYCODE_F12					= VK_F12;
 unsigned char const KEYCODE_ESC					= VK_ESCAPE;
 unsigned char const KEYCODE_TILDE				= 0xC0;
 
+unsigned char const KEYCODE_LEFT_BRACKET		= VK_OEM_4; // [ and {
+unsigned char const KEYCODE_RIGHT_BRACKET		= VK_OEM_6; // ] and }
+
 unsigned char const KEYCODE_UPARROW				= VK_UP;
 unsigned char const KEYCODE_DOWNARROW			= VK_DOWN;
 unsigned char const KEYCODE_LEFTARROW			= VK_LEFT;

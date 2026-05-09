@@ -4,6 +4,8 @@
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/FloatRange.hpp"
+#include "Engine/Math/OBB3.hpp"
+#include "Engine/Math/Plane3.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 
@@ -521,6 +523,84 @@ RaycastResult3D RaycastVsZCylinder3D(Vec3 rayStart, Vec3 rayForwardNormal, float
 		result.m_impactDist = nearestImpactDistance;
 		result.m_impactPos = nearestImpactPosition;
 		result.m_impactNormal = nearestImpactNormal;
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsOBB3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, OBB3 const& box)
+{
+	RaycastResult3D result;
+
+	Vec3 localRayStart = box.GetLocalPosForWorldPos(rayStart);
+
+	Vec3 rayEnd = rayStart + (rayForwardNormal * rayLength);
+	Vec3 localRayEnd = box.GetLocalPosForWorldPos(rayEnd);
+	Vec3 localRayForward = (localRayEnd - localRayStart).GetNormalized();
+
+	AABB3 localAABB(-box.m_halfDimensions, box.m_halfDimensions);
+
+	RaycastResult3D localResult = RaycastVsAABB3D(localRayStart, localRayForward, rayLength, localAABB);
+
+	if (!localResult.m_didImpact)
+	{
+		return result;
+	}
+
+	result.m_didImpact = true;
+	result.m_impactDist = localResult.m_impactDist;
+	result.m_impactPos = box.GetWorldPosForLocalPos(localResult.m_impactPos);
+
+	Vec3 localNormal = localResult.m_impactNormal;
+
+	result.m_impactNormal = Vec3::ZERO;
+	result.m_impactNormal += box.m_iBasisNormal * localNormal.x;
+	result.m_impactNormal += box.m_jBasisNormal * localNormal.y;
+	result.m_impactNormal += box.m_kBasisNormal * localNormal.z;
+	result.m_impactNormal = result.m_impactNormal.GetNormalized();
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsPlane3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, Plane3 const& plane)
+{
+	RaycastResult3D result;
+
+	float rayStartAltitude = DotProduct3D(rayStart, plane.m_normal) - plane.m_distanceFromOriginAlongNormal;
+	float rayForwardAltitudeDelta = DotProduct3D(rayForwardNormal, plane.m_normal);
+
+	// Ray is parallel to the plane.
+	if (rayForwardAltitudeDelta == 0.f)
+	{
+		return result;
+	}
+
+	float impactDist = -rayStartAltitude / rayForwardAltitudeDelta;
+
+	if (impactDist < 0.f)
+	{
+		return result;
+	}
+
+	if (impactDist > rayLength)
+	{
+		return result;
+	}
+
+	result.m_didImpact = true;
+	result.m_impactDist = impactDist;
+	result.m_impactPos = rayStart + (rayForwardNormal * impactDist);
+
+	// Normal should oppose the ray direction for cleaner impact visualization.
+	if (rayForwardAltitudeDelta < 0.f)
+	{
+		result.m_impactNormal = plane.m_normal;
+	}
+	else
+	{
+		result.m_impactNormal = -plane.m_normal;
 	}
 
 	return result;
