@@ -351,6 +351,7 @@ bool IsPointInsideOBB3D(Vec3 const& point, OBB3 const& box)
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsidePlane3D(Vec3 const& point, Plane3 plane)
 {
+	point, plane;
 	return false;
 }
 
