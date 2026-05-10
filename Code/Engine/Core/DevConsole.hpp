@@ -122,13 +122,15 @@ public:
 public:
 	static			AABB2 GetPaddedBounds(AABB2 bounds, float padX, float padY);
 
-	// Commands
 	static bool		Event_KeyPressed(EventArgs& args);
 	static bool		Event_CharInput(EventArgs& args);
+
+	// Commands
 	static bool		Command_Clear(EventArgs& args);
 	static bool		Command_Help(EventArgs& args);
 	static bool		Command_GameSpeed(EventArgs& args);
 	static bool		Command_Quit(EventArgs& args);
+	static bool		Command_GameCode(EventArgs& args);
 
 public:
 	static const Rgba8 COLOR_ERROR;
