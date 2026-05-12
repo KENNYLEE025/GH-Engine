@@ -23,50 +23,50 @@ public:
 	Camera();
 	~Camera() = default;
 
-	void		SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight, float near = 0.f, float far = 1.f);
-	void		SetPerspectiveView(float aspect, float fov, float near, float far);
+	void			SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight, float near = 0.f, float far = 1.f);
+	void			SetPerspectiveView(float aspect, float fov, float near, float far);
 
-	void		SetPositionAndOrientation(const Vec3& position, const EulerAngles& orientation);
-	void		SetPosition(const Vec3& position);
-	Vec3		GetPosition() const;
-	void		SetOrientation(const EulerAngles& orientation);
-	EulerAngles GetOrientation() const;
+	void			SetPositionAndOrientation(const Vec3& position, const EulerAngles& orientation);
+	void			SetPosition(const Vec3& position);
+	Vec3			GetPosition() const;
+	void			SetOrientation(const EulerAngles& orientation);
+	EulerAngles		GetOrientation() const;
 
-	Mat44		GetCameraToWorldTransform() const;
-	Mat44		GetWorldToCameraTransform() const;
-	Mat44		GetCameraToRenderTransform() const;
-	Mat44		GetRenderToClipTransform() const;
+	Mat44			GetCameraToWorldTransform() const;
+	Mat44			GetWorldToCameraTransform() const;
+	Mat44			GetCameraToRenderTransform() const;
+	Mat44			GetRenderToClipTransform() const;
 
-	void		SetCameraToRenderTransform(const Mat44 m);
+	void			SetCameraToRenderTransform(const Mat44 m);
 
 	
-	Vec2		GetOrthoBottomLeft() const;
-	Vec2		GetOrthoTopRight() const;
-	void		Translate2D(Vec2 shakeValue);
+	Vec2			GetOrthoBottomLeft() const;
+	Vec2			GetOrthoTopRight() const;
+	void			Translate2D(Vec2 shakeValue);
 
-	Mat44		GetOrthographicMatrix() const;
-	Mat44		GetPerspectiveMatrix() const;
-	Mat44		GetProjectionMatrix() const;
+	Mat44			GetOrthographicMatrix() const;
+	Mat44			GetPerspectiveMatrix() const;
+	Mat44			GetProjectionMatrix() const;
 
-	void		UpdateOrientation(EulerAngles angle, float deltaSeconds);
-	void		UpdatePosition(Vec3 position, float deltaSeconds);
+	void			UpdateOrientation(EulerAngles angle, float deltaSeconds);
+	void			UpdatePosition(Vec3 position, float deltaSeconds);
 
 
 	// Accessors and Mutators
-	void		SetCameraMode(CameraMode mode);
-	void		SetPerspectiveAspect(float aspect);
-	void		SetPerspectiveFOV(float fov);
-	void		SetPerspectiveNear(float zNear);
-	void		SetPerspectiveFar(float zFar);
+	void			SetCameraMode(CameraMode mode);
+	void			SetPerspectiveAspect(float aspect);
+	void			SetPerspectiveFOV(float fov);
+	void			SetPerspectiveNear(float zNear);
+	void			SetPerspectiveFar(float zFar);
 
-	CameraMode	GetCameraMode() const;
-	float		GetPerspectiveAspect() const;
-	float		GetPerspectiveFOV() const;
-	float		GetPerspectiveNear() const;
-	float		GetPerspectiveFar() const;
+	CameraMode		GetCameraMode() const;
+	float			GetPerspectiveAspect() const;
+	float			GetPerspectiveFOV() const;
+	float			GetPerspectiveNear() const;
+	float			GetPerspectiveFar() const;
 
-	void SetViewport(AABB2 const& viewport);
-	AABB2 const& GetViewport() const;
+	void			SetViewport(AABB2 const& viewport);
+	AABB2 const&	GetViewport() const;
 
 
 protected:

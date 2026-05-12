@@ -299,6 +299,7 @@ RaycastResult3D RaycastVsSphere3D(Vec3 rayStart, Vec3 rayForwardNormal, float ra
 	result.m_impactNormal = (result.m_impactPos - sphereCenter).GetNormalized();
 	return result;
 }
+
 //-----------------------------------------------------------------------------------------------
 RaycastResult3D RaycastVsAABB3D(Vec3 rayStart, Vec3 rayForwardNormal, float rayLength, AABB3 box)
 {
