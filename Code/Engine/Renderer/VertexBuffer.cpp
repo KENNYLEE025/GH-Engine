@@ -30,7 +30,9 @@ void VertexBuffer::Create()
 {
 	if (!m_device)
 	{
-		ERROR_AND_DIE("Device is null in Create()");
+		// OPENGL fallback
+		m_cpuBuffer.resize(m_size);
+		return;
 	}
 	if (m_buffer)
 	{

@@ -105,6 +105,14 @@ struct RendererConfig
 	RenderingType m_renderType = RenderingType::DIRECTX11;
 };
 
+//------------------------------------------------------------------------------------------------
+// OpenGL-specific members
+struct HDC__;
+struct HGLRC__;
+using HDC = HDC__*;
+using HGLRC = HGLRC__*;
+
+//------------------------------------------------------------------------------------------------
 struct LightConstants
 {
 	Vec3  SunDirection;
@@ -129,6 +137,11 @@ public:
 	void			Shutdown_DirectX11();
 	void			Shutdown_OpenGL();
 
+	// Startup - OpenGL Helpers
+	void			CreateRenderingContext();
+	void			DestroyRenderingContext();
+	void			CreateDefaultOpenGLState();
+
 	// Startup - DirectX11 Helpers
 	void			CreateDeviceAndSwapChain();
 	void			CreateDepthStencilResrouces();
@@ -145,7 +158,6 @@ public:
 	void			EndFrame();
 
 	// Rendering functions
-	void			CreateRenderingContext();
 	void			ClearScreen(Rgba8 const& clearColor);
 	void			BeginCamera(Camera const& camera);
 	void			EndCamera(Camera const& camera);
@@ -185,9 +197,10 @@ public:
 	void			SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity);
 
 	// State change function
+	void			SetStatesIfChanged();
+	void			ApplyOpenGLStatesIfChanged();
 	void			SetDX11Modes(RasterizerMode rasterizerMode, BlendMode blendMode, SamplerMode samplerMode, DepthMode depthMode);
 	void			SetBindings(Texture* texture, Shader* shader);
-	void			SetStatesIfChanged();
 	void			SetBlendMode(BlendMode blendMode);
 	void			SetSamplerMode(SamplerMode samplerMode);
 	void			SetRasterizerMode(RasterizerMode rasterizerMode);
@@ -225,9 +238,12 @@ public:
 	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
 	DepthMode					m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 
-	RenderingType m_renderType;
+	RenderingType				m_renderType;
 
-	ConstantBuffer* m_lightCBO = nullptr;
+	ConstantBuffer*				m_lightCBO = nullptr;
+
+	HDC							m_openGLDisplayContext		= nullptr;
+	HGLRC						m_openGLRenderingContext	= nullptr;
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
@@ -240,7 +256,7 @@ protected:
 
 	LightConstants  m_lightConstants;
 
-	const Texture* m_defaultTexture = nullptr;
+	Texture* m_defaultTexture = nullptr;
 
 #if defined(ENGINE_DEBUG_RENDER)
 	void* m_dxgiDebug = nullptr;

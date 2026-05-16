@@ -28,7 +28,9 @@ void IndexBuffer::Create()
 {
 	if (!m_device)
 	{
-		ERROR_AND_DIE("Device is null in IndexBuffer::Create()");
+		// OPENGL fallback
+		m_cpuIndex.resize(m_size / sizeof(unsigned int));
+		return;
 	}
 
 	if (m_buffer)

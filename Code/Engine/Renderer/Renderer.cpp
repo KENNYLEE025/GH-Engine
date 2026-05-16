@@ -1,9 +1,12 @@
-//#pragma comment(lib, "opengl32.lib")
+#pragma comment(lib, "opengl32.lib")
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/Renderer.hpp"
@@ -32,8 +35,6 @@
 #include <dxgidebug.h>
 #pragma comment(lib, "dxguid.lib")
 #endif
-
-HGLRC g_openGLRenderingContext = nullptr;
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct CameraConstants
@@ -75,7 +76,7 @@ void Renderer::Startup()
 	{
 		Startup_OpenGL();
 	}
-	if (m_renderType == RenderingType::DIRECTX11)
+	else if (m_renderType == RenderingType::DIRECTX11)
 	{
 		for (int i = 0; i < (int)RasterizerMode::COUNT; i++) 
 		{
@@ -105,6 +106,10 @@ void Renderer::Shutdown()
 	{
 		Shutdown_DirectX11();
 	}
+	else if (m_renderType == RenderingType::OPENGL)
+	{
+		Shutdown_OpenGL();
+	}
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -125,6 +130,16 @@ void Renderer::Startup_DirectX11()
 void Renderer::Startup_OpenGL()
 {
 	CreateRenderingContext();
+	CreateDefaultOpenGLState();
+	CreateDefaultAssets();
+
+	m_desiredBlendMode = BlendMode::ALPHA;
+	m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
+	m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
+
+	SetStatesIfChanged();
+	BindTexture(nullptr);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -234,7 +249,25 @@ void Renderer::Shutdown_DirectX11()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Shutdown_OpenGL()
 {
+	for (Shader* shader : m_loadedShaders)
+	{
+		delete shader;
+	}
+	m_loadedShaders.clear();
 
+	for (Texture* texture : m_loadedTextures)
+	{
+		delete texture;
+	}
+	m_loadedTextures.clear();
+
+	for (auto& kv : m_loadedFonts)
+	{
+		delete kv.second;
+	}
+	m_loadedFonts.clear();
+
+	DestroyRenderingContext();
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -538,12 +571,20 @@ void Renderer::CreateDefaultBuffers()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CreateDefaultAssets()
 {
-	m_defaultShader = CreateShader("Default", g_defaultShaderSource);
-	GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
-	m_currentShader = m_defaultShader;
-	
 	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
-	m_defaultTexture = CreateTextureFromImage(defaultImage);
+	
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_defaultShader = CreateShader("Default", g_defaultShaderSource);
+		GUARANTEE_OR_DIE(m_defaultShader, "Failed to create default shader");
+		m_currentShader = m_defaultShader;
+
+		m_defaultTexture = CreateTextureFromImage(defaultImage);
+	}
+	else if (m_renderType == RenderingType::OPENGL)
+	{
+		m_defaultTexture = CreateTextureFromData("Default", defaultImage.GetDimensions(), 4, (uint8_t*)defaultImage.GetRawData());
+	}
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -569,8 +610,8 @@ void Renderer::BeginFrame()
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_LEQUAL);
+		ApplyOpenGLStatesIfChanged();
+		return;
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
@@ -588,11 +629,9 @@ void Renderer::EndFrame()
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		// Swap buffers A and B; A being the completed render while B draws the next render for the next frame
-		HDC displayDeviceContext = reinterpret_cast<HDC>(g_engine->m_window->m_displayDeviceContext);
-		SwapBuffers(displayDeviceContext);
+		SwapBuffers(m_openGLDisplayContext);
 	}
-	
-	if (m_renderType == RenderingType::DIRECTX11)
+	else if (m_renderType == RenderingType::DIRECTX11)
 	{
 		HRESULT hr = m_swapChain->Present(1, 0);
 		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
@@ -605,7 +644,6 @@ void Renderer::EndFrame()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CreateRenderingContext()
 {
-
 	// Creates an OpenGL rendering context (RC) and binds it to the current window's device context (DC)
 	PIXELFORMATDESCRIPTOR pixelFormatDescriptor;
 	memset(&pixelFormatDescriptor, 0, sizeof(pixelFormatDescriptor));
@@ -613,25 +651,71 @@ void Renderer::CreateRenderingContext()
 	pixelFormatDescriptor.nVersion = 1;
 	pixelFormatDescriptor.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
 	pixelFormatDescriptor.iPixelType = PFD_TYPE_RGBA;
-	pixelFormatDescriptor.cColorBits = 24;
+	pixelFormatDescriptor.cColorBits = 32;
 	pixelFormatDescriptor.cDepthBits = 24;
 	pixelFormatDescriptor.cAccumBits = 0;
 	pixelFormatDescriptor.cStencilBits = 8;
 
-	HWND windowHandle = GetActiveWindow();
-	HDC displayDeviceContext = GetDC(windowHandle);
+	HWND windowHandle = (HWND)g_engine->m_window->GetHwnd();
+	m_openGLDisplayContext = GetDC(windowHandle);
 
-	int pixelFormatCode = ChoosePixelFormat(displayDeviceContext, &pixelFormatDescriptor);
-	SetPixelFormat(displayDeviceContext, pixelFormatCode, &pixelFormatDescriptor);
-	g_openGLRenderingContext = wglCreateContext(displayDeviceContext);
-	wglMakeCurrent(displayDeviceContext, g_openGLRenderingContext);
+	int pixelFormatCode = ChoosePixelFormat(m_openGLDisplayContext, &pixelFormatDescriptor);
+	GUARANTEE_OR_DIE(pixelFormatCode != 0, "ChoosePixelFormat failed");
 
-	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
-	
+	BOOL setPixelFormatResult = SetPixelFormat(m_openGLDisplayContext, pixelFormatCode, &pixelFormatDescriptor);
+	GUARANTEE_OR_DIE(setPixelFormatResult == TRUE, "SetPixelFormat failed");
+
+	m_openGLRenderingContext = wglCreateContext(m_openGLDisplayContext);
+	GUARANTEE_OR_DIE(m_openGLRenderingContext != nullptr, "wglCreateContext failed");
+
+	BOOL makeCurrentResult = wglMakeCurrent(m_openGLDisplayContext, m_openGLRenderingContext);
+	GUARANTEE_OR_DIE(makeCurrentResult == TRUE, "wglMakeCurrent failed");
+
 	IntVec2 client = g_engine->m_window->GetClientDimensions();
 	glViewport(0, 0, client.x, client.y);
+	
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LEQUAL);
+	glClearDepth(1.0);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::DestroyRenderingContext()
+{
+
+	if (m_openGLRenderingContext != nullptr)
+	{
+		wglMakeCurrent(nullptr, nullptr);
+		wglDeleteContext(m_openGLRenderingContext);
+		m_openGLRenderingContext = nullptr;
+	}
+
+	if (m_openGLDisplayContext != nullptr)
+	{
+		HWND windowHandle = (HWND)g_engine->m_window->GetHwnd();
+		ReleaseDC(windowHandle, m_openGLDisplayContext);
+		m_openGLDisplayContext = nullptr;
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::CreateDefaultOpenGLState()
+{
+	glViewport(0, 0, g_engine->m_window->GetClientDimensions().x, g_engine->m_window->GetClientDimensions().y);
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LEQUAL);
+	glDepthMask(GL_TRUE);
+	glClearDepth(1.0);
+
+	glDisable(GL_CULL_FACE);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -653,13 +737,92 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	}
 }
 
+//------------------------------------------------------------------------------------------------
+static void GLPerspective(float fovDegrees, float aspect, float zNear, float zFar)
+{
+	float fovRadians = ConvertDegreesToRadians(fovDegrees);
+	float f = 1.0f / tanf(fovRadians * 0.5f);
+
+	float m[16] = {};
+	m[0] = f / aspect;
+	m[5] = f;
+	m[10] = (zFar + zNear) / (zNear - zFar);
+	m[11] = -1.0f;
+	m[14] = (2.0f * zFar * zNear) / (zNear - zFar);
+
+	glMultMatrixf(m);
+}
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BeginCamera(Camera const& camera)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
+		IntVec2 clientSize = g_engine->m_window->GetClientDimensions();
+		AABB2 const& viewportBox = camera.GetViewport();
+
+		int viewportX = (int)(viewportBox.m_mins.x * clientSize.x);
+		int viewportY = (int)(viewportBox.m_mins.y * clientSize.y);
+		int viewportW = (int)((viewportBox.m_maxs.x - viewportBox.m_mins.x) * clientSize.x);
+		int viewportH = (int)((viewportBox.m_maxs.y - viewportBox.m_mins.y) * clientSize.y);
+
+		glViewport(viewportX, viewportY, viewportW, viewportH);
+
+		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity();
-		glOrtho(camera.GetOrthoBottomLeft().x, camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.0, 1.0);
+
+		glMatrixMode(GL_MODELVIEW);
+		glLoadIdentity();
+
+		if (camera.GetCameraMode() == eMode_Orthographic)
+		{
+			glMatrixMode(GL_PROJECTION);
+			glLoadIdentity();
+
+			glOrtho(
+				camera.GetOrthoBottomLeft().x,
+				camera.GetOrthoTopRight().x,
+				camera.GetOrthoBottomLeft().y,
+				camera.GetOrthoTopRight().y,
+				0.0,
+				1.0
+			);
+
+			glMatrixMode(GL_MODELVIEW);
+			glLoadIdentity();
+
+			return;
+		}
+
+		if (camera.GetCameraMode() == eMode_Perspective)
+		{
+			glMatrixMode(GL_PROJECTION);
+			glLoadIdentity();
+
+			GLPerspective(
+				camera.GetPerspectiveFOV(),
+				camera.GetPerspectiveAspect(),
+				camera.GetPerspectiveNear(),
+				camera.GetPerspectiveFar()
+			);
+
+			glMatrixMode(GL_MODELVIEW);
+			glLoadIdentity();
+
+			Mat44 openGLCameraToRender(
+				Vec3(0.f, 0.f, -1.f), // game +X forward -> OpenGL -Z
+				Vec3(-1.f, 0.f, 0.f), // game +Y left    -> OpenGL -X
+				Vec3(0.f, 1.f, 0.f), // game +Z up      -> OpenGL +Y
+				Vec3(0.f, 0.f, 0.f)
+			);
+
+			Mat44 modelView = openGLCameraToRender;
+			modelView.Append(camera.GetWorldToCameraTransform());
+
+			glMultMatrixf(modelView.GetAsFloatArray());
+			return;
+		}
+		return;
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
@@ -704,7 +867,7 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 				Vertex const& vert = vertexes[i];
 				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);	// RGBA color as 4 unsigned bytes
 				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);					// UV texture coordinates as 2 floats
-				glVertex2f(vert.m_position.x, vert.m_position.y);							// 3D vertex position as 3 floats
+				glVertex3f(vert.m_position.x, vert.m_position.y, vert.m_position.z);		// 3D vertex position as 3 floats
 			}
 		}
 		glEnd();	//GL_TRIANGLES
@@ -836,28 +999,28 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BindTexture(Texture* texture)
 {
-	if (texture)
+	if (texture == nullptr)
 	{
-		if (m_renderType == RenderingType::OPENGL)
+		texture = m_defaultTexture;
+	}
+
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		if (texture != nullptr)
 		{
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, texture->m_textureID);
 		}
-		if (m_renderType == RenderingType::DIRECTX11)
-		{
-			m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
-		}
-	}
-	else
-	{
-		if (m_renderType == RenderingType::OPENGL)
+		else
 		{
 			glDisable(GL_TEXTURE_2D);
 		}
-		if (m_renderType == RenderingType::DIRECTX11)
-		{
-			m_deviceContext->PSSetShaderResources(0, 1, &m_defaultTexture->m_shaderResourceView);
-		}
+		return;
+	}
+
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
 	}
 }
 
@@ -912,6 +1075,13 @@ Texture* Renderer::CreateTextureFromImage(const Image& image)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::BindShader(Shader* shader)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		// Fixed-function OpenGL path for now.
+		m_currentShader = shader;
+		return;
+	}
+
 	if (shader == nullptr)
 	{
 		shader = m_defaultShader;
@@ -923,9 +1093,12 @@ void Renderer::BindShader(Shader* shader)
 
 	m_currentShader = shader;
 
-	m_deviceContext->VSSetShader(shader->m_vertexShader, nullptr, 0);
-	m_deviceContext->PSSetShader(shader->m_pixelShader, nullptr, 0);
-	m_deviceContext->IASetInputLayout(shader->m_inputLayout);
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_deviceContext->VSSetShader(shader->m_vertexShader, nullptr, 0);
+		m_deviceContext->PSSetShader(shader->m_pixelShader, nullptr, 0);
+		m_deviceContext->IASetInputLayout(shader->m_inputLayout);
+	}
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -960,6 +1133,12 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return new VertexBuffer(nullptr, size, stride);
+	}
+
+	// DX11
 	VertexBuffer* vbo = new VertexBuffer(m_device, size, stride);
 	return vbo;
 }
@@ -967,6 +1146,14 @@ VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		IndexBuffer* ibo = new IndexBuffer(nullptr, size);
+		ibo->Create();
+		return ibo;
+	}
+	
+	// DX11
 	IndexBuffer* ibo = new IndexBuffer(m_device, size);
 	return ibo;
 }
@@ -974,6 +1161,17 @@ IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		GUARANTEE_OR_DIE(vbo != nullptr, "CopyCPUToGPU called with null OpenGL VertexBuffer");
+		GUARANTEE_OR_DIE(data != nullptr, "CopyCPUToGPU called with null vertex data");
+
+		vbo->m_size = size;
+		vbo->m_cpuBuffer.resize(size);
+		memcpy(vbo->m_cpuBuffer.data(), data, size);
+		return;
+	}
+
 	if (vbo->m_size < size)
 	{
 		DX_SAFE_RELEASE(vbo->m_buffer);
@@ -1005,6 +1203,21 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 //------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ibo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		GUARANTEE_OR_DIE(ibo != nullptr, "CopyCPUToGPU called with null OpenGL IndexBuffer");
+		GUARANTEE_OR_DIE(data != nullptr, "CopyCPUToGPU called with null index data");
+		GUARANTEE_OR_DIE((size % sizeof(unsigned int)) == 0, "OpenGL index buffer size must be multiple of unsigned int");
+
+		ibo->m_size = size;
+
+		unsigned int indexCount = size / sizeof(unsigned int);
+		ibo->m_cpuIndex.resize(indexCount);
+		memcpy(ibo->m_cpuIndex.data(), data, size);
+		return;
+	}
+
+
 	DX_SAFE_RELEASE(ibo->m_buffer);
 	D3D11_BUFFER_DESC bufferDesc = {};
 	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -1031,6 +1244,11 @@ void Renderer::CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ib
 //------------------------------------------------------------------------------------------------
 void Renderer::BindIndexBuffer(IndexBuffer* ibo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return;
+	}
+
 	if (!ibo || !ibo->m_buffer)
 	{
 		return;
@@ -1042,6 +1260,62 @@ void Renderer::BindIndexBuffer(IndexBuffer* ibo)
 //------------------------------------------------------------------------------------------------
 void Renderer::DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		GUARANTEE_OR_DIE(vbo != nullptr, "OpenGL DrawIndexedVertexBuffer called with null VertexBuffer");
+		GUARANTEE_OR_DIE(ibo != nullptr, "OpenGL DrawIndexedVertexBuffer called with null IndexBuffer");
+		GUARANTEE_OR_DIE(!vbo->m_cpuBuffer.empty(), "OpenGL VertexBuffer has no CPU data");
+		GUARANTEE_OR_DIE(!ibo->m_cpuIndex.empty(), "OpenGL IndexBuffer has no CPU data");
+
+		ApplyOpenGLStatesIfChanged();
+
+		unsigned int actualIndexCount = indexCount;
+		if (actualIndexCount > (unsigned int)ibo->m_cpuIndex.size())
+		{
+			actualIndexCount = (unsigned int)ibo->m_cpuIndex.size();
+		}
+
+		if (vbo->m_stride == sizeof(Vertex))
+		{
+			Vertex const* verts = reinterpret_cast<Vertex const*>(vbo->m_cpuBuffer.data());
+
+			glBegin(GL_TRIANGLES);
+			for (unsigned int i = 0; i < actualIndexCount; ++i)
+			{
+				unsigned int vertexIndex = ibo->m_cpuIndex[i];
+				Vertex const& vert = verts[vertexIndex];
+
+				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);
+				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);
+				glVertex3f(vert.m_position.x, vert.m_position.y, vert.m_position.z);
+			}
+			glEnd();
+
+			return;
+		}
+
+		if (vbo->m_stride == sizeof(VertexPCUTBN))
+		{
+			VertexPCUTBN const* verts = reinterpret_cast<VertexPCUTBN const*>(vbo->m_cpuBuffer.data());
+
+			glBegin(GL_TRIANGLES);
+			for (unsigned int i = 0; i < actualIndexCount; ++i)
+			{
+				unsigned int vertexIndex = ibo->m_cpuIndex[i];
+				VertexPCUTBN const& vert = verts[vertexIndex];
+
+				glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);
+				glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);
+				glVertex3f(vert.m_position.x, vert.m_position.y, vert.m_position.z);
+			}
+			glEnd();
+
+			return;
+		}
+
+		ERROR_AND_DIE("OpenGL DrawIndexedVertexBuffer unsupported vertex stride");
+	}
+	
 	SetStatesIfChanged();
 	BindVertexBuffer(vbo);
 	BindIndexBuffer(ibo);
@@ -1051,6 +1325,11 @@ void Renderer::DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsi
 //------------------------------------------------------------------------------------------------
 void Renderer::BindVertexBuffer(VertexBuffer* vbo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return;
+	}
+
 	UINT stride = vbo->m_stride;
 	UINT offset = 0;
 	ID3D11Buffer* buffer = vbo->m_buffer;
@@ -1060,6 +1339,23 @@ void Renderer::BindVertexBuffer(VertexBuffer* vbo)
 //------------------------------------------------------------------------------------------------
 void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		if (vbo->m_stride == sizeof(Vertex))
+		{
+			DrawVertexArray(vertexCount, reinterpret_cast<Vertex const*>(vbo->m_cpuBuffer.data()));
+			return;
+		}
+
+		if (vbo->m_stride == sizeof(VertexPCUTBN))
+		{
+			DrawVertexArray(vertexCount, reinterpret_cast<VertexPCUTBN const*>(vbo->m_cpuBuffer.data()));
+			return;
+		}
+
+		ERROR_AND_DIE("OpenGL DrawVertexBuffer unsupported vertex stride");
+	}
+
 	SetStatesIfChanged();
 	BindVertexBuffer(vbo);
 	m_deviceContext->Draw(vertexCount, 0);
@@ -1068,6 +1364,11 @@ void Renderer::DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount)
 //------------------------------------------------------------------------------------------------
 ConstantBuffer* Renderer::CreateConstantBuffer(const unsigned int size)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return new ConstantBuffer(size);
+	}
+
 	ID3D11Buffer* buffer = nullptr;
 	D3D11_BUFFER_DESC bufferDesc = {};
 	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -1089,6 +1390,19 @@ ConstantBuffer* Renderer::CreateConstantBuffer(const unsigned int size)
 //------------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer* cbo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		UNUSED(data);
+		UNUSED(size);
+		UNUSED(cbo);
+		return;
+	}
+
+	GUARANTEE_OR_DIE(m_deviceContext != nullptr, "CopyCPUToGPU ConstantBuffer called with null D3D11 device context");
+	GUARANTEE_OR_DIE(cbo != nullptr, "CopyCPUToGPU ConstantBuffer called with null ConstantBuffer");
+	GUARANTEE_OR_DIE(cbo->m_buffer != nullptr, "CopyCPUToGPU ConstantBuffer called with null D3D11 buffer");
+
+
 	D3D11_MAPPED_SUBRESOURCE resource = {};
 	HRESULT hr = m_deviceContext->Map(cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
 	if (!SUCCEEDED(hr))
@@ -1103,6 +1417,13 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, ConstantBuffer*
 //------------------------------------------------------------------------------------------------
 void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		UNUSED(slot);
+		UNUSED(cbo);
+		return;
+	}
+
 	m_deviceContext->VSSetConstantBuffers(slot, 1, &cbo->m_buffer);
 	m_deviceContext->PSSetConstantBuffers(slot, 1, &cbo->m_buffer);
 }
@@ -1127,6 +1448,12 @@ void Renderer::SetBindings(Texture* texture, Shader* shader)
 //------------------------------------------------------------------------------------------------
 void Renderer::SetStatesIfChanged()
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		ApplyOpenGLStatesIfChanged();
+		return;
+	}
+
 	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f};
 	UINT sampleMask = 0xffffffff;
 
@@ -1182,26 +1509,140 @@ void Renderer::SetStatesIfChanged()
 }
 
 //------------------------------------------------------------------------------------------------
+void Renderer::ApplyOpenGLStatesIfChanged()
+{
+	SetBlendMode(m_desiredBlendMode);
+	SetDepthMode(m_desiredDepthMode);
+	SetRasterizerMode(m_desiredRasterizerMode);
+	SetSamplerMode(m_desiredSamplerMode);
+}
+
+//------------------------------------------------------------------------------------------------
 void Renderer::SetSamplerMode(SamplerMode samplerMode)
 {
 	m_desiredSamplerMode = samplerMode;
+
+	if (m_renderType != RenderingType::OPENGL)
+	{
+		return;
+	}
+
+	switch (samplerMode)
+	{
+	case SamplerMode::POINT_CLAMP:
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+		break;
+
+	case SamplerMode::BILINEAR_CLAMP:
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+		break;
+
+	default:
+		ERROR_AND_DIE("Unknown SamplerMode");
+	}
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::SetRasterizerMode(RasterizerMode rasterizerMode)
 {
 	m_desiredRasterizerMode = rasterizerMode;
+
+	if (m_renderType != RenderingType::OPENGL)
+	{
+		return;
+	}
+
+	switch (rasterizerMode)
+	{
+	case RasterizerMode::SOLID_CULL_NONE:
+		glDisable(GL_CULL_FACE);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		break;
+
+	case RasterizerMode::SOLID_CULL_BACK:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_BACK);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		break;
+
+	case RasterizerMode::SOLID_CULL_FRONT:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_FRONT);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		break;
+
+	case RasterizerMode::WIREFRAME_CULL_NONE:
+		glDisable(GL_CULL_FACE);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		break;
+
+	case RasterizerMode::WIREFRAME_CULL_BACK:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_BACK);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		break;
+
+	default:
+		ERROR_AND_DIE("Unknown RasterizerMode");
+	}
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::SetDepthMode(DepthMode depthMode)
 {
 	m_desiredDepthMode = depthMode;
+
+	if (m_renderType != RenderingType::OPENGL)	return;
+
+	switch (depthMode)
+	{
+	case DepthMode::DISABLED:
+		glDisable(GL_DEPTH_TEST);
+		glDepthMask(GL_FALSE);
+		break;
+
+	case DepthMode::READ_ONLY_ALWAYS:
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_ALWAYS);
+		glDepthMask(GL_FALSE);
+		break;
+
+	case DepthMode::READ_ONLY_LESS_EQUAL:
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
+		glDepthMask(GL_FALSE);
+		break;
+
+	case DepthMode::READ_WRITE_LESS_EQUAL:
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
+		glDepthMask(GL_TRUE);
+		break;
+	
+	default:
+		ERROR_AND_DIE("Unknown DepthMode");
+	}
 }
 
 //------------------------------------------------------------------------------------------------
 void Renderer::SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8& modelColor)
 {
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		// Temporary fixed-function path.
+		// Model transforms/colors are currently applied per-vertex or ignored.
+		UNUSED(modelToWorldTransform);
+		UNUSED(modelColor);
+		return;
+	}
+
+
 	ModelConstants modelConstants = {};
 	modelConstants.ModelToWorldTransform = modelToWorldTransform;
 
@@ -1222,8 +1663,12 @@ void Renderer::SetLightConstants(Vec3 const& sunDirection, float sunIntensity, f
 	m_lightConstants.SunIntensity = sunIntensity;
 	m_lightConstants.AmbientIntensity = ambientIntensity;
 
-	CopyCPUToGPU(&m_lightConstants, sizeof(LightConstants), m_lightCBO);
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return;
+	}
 
+	CopyCPUToGPU(&m_lightConstants, sizeof(LightConstants), m_lightCBO);
 	BindConstantBuffer(k_lightConstantSlot, m_lightCBO);
 }
 
@@ -1251,7 +1696,7 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 		int bytesPerTexel = 0;					// ...and how many color components the image had (e.g. 3=RGB=24bit, 4=RGBA=32bit)
 
 		// Load (and decompress) the image RGB(A) bytes from a file on disk into a memory buffer (array of bytes)
-		stbi_set_flip_vertically_on_load(1); // We prefer uvTexCoords has origin (0,0) at BOTTOM LEFT
+		stbi_set_flip_vertically_on_load(0); // We prefer uvTexCoords has origin (0,0) at BOTTOM LEFT
 		unsigned char* texelData = stbi_load(imageFilePath, &dimensions.x, &dimensions.y, &bytesPerTexel, 0);
 
 		// Check if the load was successful
@@ -1277,113 +1722,130 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 //------------------------------------------------------------------------------------------------
 void Renderer::SetBlendMode(BlendMode blendMode)
 {
+	m_desiredBlendMode = blendMode;
+	
 	if (m_renderType == RenderingType::OPENGL)
 	{
-		if (blendMode == BlendMode::ALPHA) // enum class BlendMode, defined near top of Renderer.hpp
+		switch (blendMode)
 		{
+		case BlendMode::OPAQUE:
+			glDisable(GL_BLEND);
+			break;
+
+		case BlendMode::ALPHA:
+			glEnable(GL_BLEND);
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			
-		}
-		else if (blendMode == BlendMode::ADDITIVE)
-		{
+			break;
+
+		case BlendMode::ADDITIVE:
+			glEnable(GL_BLEND);
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+			break;
+
+		default:
+			ERROR_AND_DIE("Unknown BlendMode");
 		}
-		else
-		{
-			ERROR_AND_DIE(Stringf("Unknown / unsupported blend mode #%i", blendMode));
-		}
-	}
-	if (m_renderType == RenderingType::DIRECTX11)
-	{
-		m_desiredBlendMode = blendMode;
 	}
 }
 
 //------------------------------------------------------------------------------------------------
 Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource, VertexType vertexType)
 {
-	if (!m_device)
-	{
-		ERROR_AND_DIE("CreateShader called before device exists");
-	}
-	
 	// Create a new shader config and create a new shader with it.
 	ShaderConfig config;
 	config.m_name = shaderName;
 	Shader* shader = new Shader(config);
-
-	// Call CompileShaderToByteCode, passing a local std::vector of bytes, the hard-coded shader source, with the other parameters set to compile it as a vertex shader.
-	std::vector<unsigned char> vsByteCode;
-	if (!CompileShaderToByteCode(vsByteCode, shaderName, shaderSource, config.m_vertexEntryPoint.c_str(), "vs_5_0"))
+	
+	if (m_renderType == RenderingType::OPENGL)
 	{
-		delete shader;
-		return nullptr;
+		m_loadedShaders.push_back(shader);
+		return shader;
 	}
-
-	// Create a vertex shader by calling CreateVertexShader, using the vector of bytes instead of a blob.
-	HRESULT hr = m_device->CreateVertexShader(vsByteCode.data(), vsByteCode.size(), nullptr, &shader->m_vertexShader);
-	if (!SUCCEEDED(hr))
+	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		delete shader;
-		ERROR_AND_DIE("Failed to create vertex shader");
-	}
-
-	// Call CompileShaderToByteCode again, passing a local std::vector of bytes, the hard-coded shader source, but with the other parameters set to compile it as a pixel shader.
-	std::vector<unsigned char> psByteCode;
-	if (!CompileShaderToByteCode(psByteCode, shaderName, shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0"))
-	{
-		delete shader;
-		return nullptr;
-	}
-
-	// Create a pixel shader by calling CreatePixelShader, using the vector of bytes instead of a blob.
-	hr = m_device->CreatePixelShader(psByteCode.data(), psByteCode.size(), nullptr, &shader->m_pixelShader);
-	if (!SUCCEEDED(hr))
-	{
-		delete shader;
-		ERROR_AND_DIE("Failed to create pixel shader");
-	}
-
-	// Create an input layout and store it on the new shader we created
-	if (vertexType == Vertex_PCU)
-	{
-		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
+		if (!m_device)
 		{
-			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		};
+			delete shader;
+			ERROR_AND_DIE("CreateShader called before device exists");
+		}
 
-		UINT numElements = ARRAYSIZE(inputElementDesc);
-		hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+		// Call CompileShaderToByteCode, passing a local std::vector of bytes, the hard-coded shader source, with the other parameters set to compile it as a vertex shader.
+		std::vector<unsigned char> vsByteCode;
+		if (!CompileShaderToByteCode(vsByteCode, shaderName, shaderSource, config.m_vertexEntryPoint.c_str(), "vs_5_0"))
+		{
+			delete shader;
+			return nullptr;
+		}
+
+		// Create a vertex shader by calling CreateVertexShader, using the vector of bytes instead of a blob.
+		HRESULT hr = m_device->CreateVertexShader(vsByteCode.data(), vsByteCode.size(), nullptr, &shader->m_vertexShader);
 		if (!SUCCEEDED(hr))
 		{
 			delete shader;
-			ERROR_AND_DIE("Failed to create input layout for VertexPCU");
+			ERROR_AND_DIE("Failed to create vertex shader");
 		}
-	}
-	else if (vertexType == Vertex_PCUTBN)
-	{
-		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
-		{
-			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		};
 
-		UINT numElements = ARRAYSIZE(inputElementDesc);
-		hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+		// Call CompileShaderToByteCode again, passing a local std::vector of bytes, the hard-coded shader source, but with the other parameters set to compile it as a pixel shader.
+		std::vector<unsigned char> psByteCode;
+		if (!CompileShaderToByteCode(psByteCode, shaderName, shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0"))
+		{
+			delete shader;
+			return nullptr;
+		}
+
+		// Create a pixel shader by calling CreatePixelShader, using the vector of bytes instead of a blob.
+		hr = m_device->CreatePixelShader(psByteCode.data(), psByteCode.size(), nullptr, &shader->m_pixelShader);
 		if (!SUCCEEDED(hr))
 		{
 			delete shader;
-			ERROR_AND_DIE("Failed to create input layout for VertexPCUTBN");
+			ERROR_AND_DIE("Failed to create pixel shader");
 		}
+
+		// Create an input layout and store it on the new shader we created
+		if (vertexType == Vertex_PCU)
+		{
+			D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
+			{
+				{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			};
+
+			UINT numElements = ARRAYSIZE(inputElementDesc);
+			hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+			if (!SUCCEEDED(hr))
+			{
+				delete shader;
+				ERROR_AND_DIE("Failed to create input layout for VertexPCU");
+			}
+		}
+		else if (vertexType == Vertex_PCUTBN)
+		{
+			D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
+			{
+				{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+				{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			};
+
+			UINT numElements = ARRAYSIZE(inputElementDesc);
+			hr = m_device->CreateInputLayout(inputElementDesc, numElements, vsByteCode.data(), vsByteCode.size(), &shader->m_inputLayout);
+			if (!SUCCEEDED(hr))
+			{
+				delete shader;
+				ERROR_AND_DIE("Failed to create input layout for VertexPCUTBN");
+			}
+		}
+
+		// Add the newly created shader to our cache and return it.
+		m_loadedShaders.push_back(shader);
+		return shader;
 	}
 	
-	// Add the newly created shader to our cache and return it.
+	// If not OPENGL or DX11, default to just pushing the shader
 	m_loadedShaders.push_back(shader);
 	return shader;
 }
