@@ -232,6 +232,9 @@
     <ClCompile Include="Math\Plane3.cpp">
       <Filter>Math\3DShapes</Filter>
     </ClCompile>
+    <ClCompile Include="Math\IntVec3.cpp">
+      <Filter>Math\VecUtils</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer\Camera.hpp">
@@ -431,6 +434,9 @@
     </ClInclude>
     <ClInclude Include="Math\Plane3.hpp">
       <Filter>Math\3DShapes</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\IntVec3.hpp">
+      <Filter>Math\VecUtils</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
