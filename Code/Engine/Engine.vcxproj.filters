@@ -44,9 +44,6 @@
     <Filter Include="Math\2DShapes">
       <UniqueIdentifier>{d5b98f23-5f9c-43d8-95c3-074471d4cee1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Math\VecUtils">
-      <UniqueIdentifier>{6fdb7744-a9e8-407b-b00a-e73ef2d3242f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Math\3DShapes">
       <UniqueIdentifier>{94daf4a4-4dcf-4265-a9cb-6b40dfa4a228}</UniqueIdentifier>
     </Filter>
@@ -61,6 +58,9 @@
     </Filter>
     <Filter Include="Math\BezierUtils">
       <UniqueIdentifier>{1d12d49f-09c2-43a9-b625-52c8847613de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\VectorUtils">
+      <UniqueIdentifier>{6fdb7744-a9e8-407b-b00a-e73ef2d3242f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -176,16 +176,16 @@
       <Filter>Math\2DShapes</Filter>
     </ClCompile>
     <ClCompile Include="Math\IntVec2.cpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClCompile>
     <ClCompile Include="Math\Vec2.cpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClCompile>
     <ClCompile Include="Math\Vec3.cpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClCompile>
     <ClCompile Include="Math\Vec4.cpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClCompile>
     <ClCompile Include="Math\FloatRange.cpp">
       <Filter>Math\NumberUtils</Filter>
@@ -233,7 +233,7 @@
       <Filter>Math\3DShapes</Filter>
     </ClCompile>
     <ClCompile Include="Math\IntVec3.cpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -376,16 +376,16 @@
       <Filter>Math\2DShapes</Filter>
     </ClInclude>
     <ClInclude Include="Math\IntVec2.hpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClInclude>
     <ClInclude Include="Math\Vec2.hpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClInclude>
     <ClInclude Include="Math\Vec3.hpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClInclude>
     <ClInclude Include="Math\Vec4.hpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClInclude>
     <ClInclude Include="Math\FloatRange.hpp">
       <Filter>Math\NumberUtils</Filter>
@@ -436,7 +436,7 @@
       <Filter>Math\3DShapes</Filter>
     </ClInclude>
     <ClInclude Include="Math\IntVec3.hpp">
-      <Filter>Math\VecUtils</Filter>
+      <Filter>Math\VectorUtils</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

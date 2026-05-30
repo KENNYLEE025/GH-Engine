@@ -206,6 +206,33 @@ void AddVertsForArrow2D(std::vector<Vertex>& verts, Vec2 const& start, Vec2 cons
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
+{
+	int numSides = 16;
+	float halfAperture = apertureDegrees * 0.5f;
+	float degreesPerSide = apertureDegrees / static_cast<float>(numSides);
+
+	for (int sideNum = 0; sideNum < numSides; sideNum++)
+	{
+		float startDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum);
+		float endDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum + 1);
+
+		float cosStart = CosDegrees(startDegrees);
+		float sinStart = SinDegrees(startDegrees);
+		float cosEnd = CosDegrees(endDegrees);
+		float sinEnd = SinDegrees(endDegrees);
+
+		Vec3 tipPos(tip.x, tip.y, 0.f);
+		Vec3 startPos(tip.x + (radius * cosStart), tip.y + (radius * sinStart), 0.f);
+		Vec3 endPos(tip.x + (radius * cosEnd), tip.y + (radius * sinEnd), 0.f);
+
+		verts.push_back(Vertex(tipPos, color, Vec2(0.f, 0.f)));
+		verts.push_back(Vertex(startPos, color, Vec2(1.f, 0.f)));
+		verts.push_back(Vertex(endPos, color, Vec2(0.f, 1.f)));
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 AABB2 GetVertexBounds2D(const std::vector<Vertex>& verts)
 {
 	if (verts.empty())
@@ -244,6 +271,8 @@ AABB2 GetVertexBounds2D(const std::vector<Vertex>& verts)
 	return AABB2(Vec2(minX, minY), Vec2(maxX, maxY));
 }
 
+
+#pragma region VertexPCU
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
 {
@@ -627,17 +656,7 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rg
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
-void AddVertsForQuad3D(
-	std::vector<Vertex>& verts,
-	Vec3 const& bottomLeft,
-	Vec3 const& bottomRight,
-	Vec3 const& topRight,
-	Vec3 const& topLeft,
-	Rgba8 const& color,
-	Vec2 const& uvBottomLeft,
-	Vec2 const& uvBottomRight,
-	Vec2 const& uvTopRight,
-	Vec2 const& uvTopLeft)
+void AddVertsForQuad3D(std::vector<Vertex>& verts, Vec3 const& bottomLeft, Vec3 const& bottomRight, Vec3 const& topRight, Vec3 const& topLeft, Rgba8 const& color, Vec2 const& uvBottomLeft, Vec2 const& uvBottomRight, Vec2 const& uvTopRight, Vec2 const& uvTopLeft)
 {
 	verts.push_back(Vertex(topLeft,     color, uvTopLeft));
 	verts.push_back(Vertex(bottomLeft,  color, uvBottomLeft));
@@ -671,33 +690,6 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, std::vec
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
-void AddVertsForSector2D(std::vector<Vertex>& verts, Vec2 tip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color)
-{
-	int numSides = 16;
-	float halfAperture = apertureDegrees * 0.5f;
-	float degreesPerSide = apertureDegrees / static_cast<float>(numSides);
-
-	for (int sideNum = 0; sideNum < numSides; sideNum++)
-	{
-		float startDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum);
-		float endDegrees = forwardDegrees - halfAperture + degreesPerSide * static_cast<float>(sideNum + 1);
-
-		float cosStart = CosDegrees(startDegrees);
-		float sinStart = SinDegrees(startDegrees);
-		float cosEnd = CosDegrees(endDegrees);
-		float sinEnd = SinDegrees(endDegrees);
-
-		Vec3 tipPos(tip.x, tip.y, 0.f);
-		Vec3 startPos(tip.x + (radius * cosStart), tip.y + (radius * sinStart), 0.f);
-		Vec3 endPos(tip.x + (radius * cosEnd), tip.y + (radius * sinEnd), 0.f);
-
-		verts.push_back(Vertex(tipPos, color, Vec2(0.f, 0.f)));
-		verts.push_back(Vertex(startPos, color, Vec2(1.f, 0.f)));
-		verts.push_back(Vertex(endPos, color, Vec2(0.f, 1.f)));
-	}
-}
-
-//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForBillboardQuad3D(std::vector<Vertex>& verts, Vec2 const& size, Vec2 const& pivot, AABB2 const& uvs,Rgba8 const& color)
 {
 	float left = -pivot.x * size.x;
@@ -712,24 +704,472 @@ void AddVertsForBillboardQuad3D(std::vector<Vertex>& verts, Vec2 const& size, Ve
 
 	AddVertsForQuad3D(verts, bl, br, tr, tl, color, uvs);
 }
+#pragma endregion VertexPCU
+
+#pragma region VertexPCUTBN
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForQuad3D(std::vector<VertexPCUTBN>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
+{
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+
+	verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForQuad3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
+{
+	indexes;
+
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+
+	verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForQuad3D(std::vector<VertexPCUTBN>& verts, Vec3 const& bottomLeft, Vec3 const& bottomRight, Vec3 const& topRight, Vec3 const& topLeft, Rgba8 const& color, Vec2 const& uvBottomLeft, Vec2 const& uvBottomRight, Vec2 const& uvTopRight, Vec2 const& uvTopLeft)
+{
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, uvBottomLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, biTangent, normal));
+
+	verts.push_back(VertexPCUTBN(topRight, color, uvTopRight, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, biTangent, normal));
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, const Vec3& center, float radius, const Rgba8& color, [[maybe_unused]] const AABB2& UVs, int numSlices, int numStacks)
+{
+	if (numSlices < 3 || numStacks < 2 || radius <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	float degreesPerStack = 180.f / (float)numStacks;
+	float degreesPerSlice = 360.f / (float)numSlices;
+
+	for (int stackIndex = 0; stackIndex < numStacks; stackIndex++)
+	{
+		for (int sliceIndex = 0; sliceIndex < numSlices; sliceIndex++)
+		{
+			float pitchBottom = stackIndex * degreesPerStack;
+			float pitchTop = (stackIndex + 1) * degreesPerStack;
+			float yawLeft = sliceIndex * degreesPerSlice;
+			float yawRight = (sliceIndex + 1) * degreesPerSlice;
+
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
+			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
+
+			float bottomV = 1.f - (float)stackIndex / (float)numStacks;
+			float topV = 1.f - (float)(stackIndex + 1) / (float)numStacks;
+			float leftU = (float)sliceIndex / (float)numSlices;
+			float rightU = (float)(sliceIndex + 1) / (float)numSlices;
+
+			verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(leftU, bottomV), tangent, biTangent, normal));
+			verts.push_back(VertexPCUTBN(topRight, color, Vec2(rightU, topV), tangent, biTangent, normal));
+			verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(rightU, bottomV), tangent, biTangent, normal));
+
+			verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(leftU, bottomV), tangent, biTangent, normal));
+			verts.push_back(VertexPCUTBN(topLeft, color, Vec2(leftU, topV), tangent, biTangent, normal));
+			verts.push_back(VertexPCUTBN(topRight, color, Vec2(rightU, topV), tangent, biTangent, normal));
+		}
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
+{
+	if (numSlices < 3 || radius <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 axis = end - start;
+	float height = axis.GetLength();
+
+	if (height <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 I = axis / height;
+
+	Vec3 referenceAxis;
+	if (fabsf(I.z) < 0.999f)
+	{
+		referenceAxis = Vec3(0.f, 0.f, 1.f);
+	}
+	else
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
+	Vec3 K = CrossProduct3D(I, J);
+
+	Vec3 bottomCenter = start;
+	Vec3 topCenter = end;
+
+	float degreesPerSlice = 360.f / (float)numSlices;
+
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	for (int sliceCount = 0; sliceCount < numSlices; sliceCount++)
+	{
+		float theta0 = degreesPerSlice * (float)sliceCount;
+		float theta1 = degreesPerSlice * (float)(sliceCount + 1);
+
+		float cos0 = CosDegrees(theta0);
+		float sin0 = SinDegrees(theta0);
+		float cos1 = CosDegrees(theta1);
+		float sin1 = SinDegrees(theta1);
+
+		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
+		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
+
+		Vec3 bottomLeft = bottomCenter + left;
+		Vec3 bottomRight = bottomCenter + right;
+		Vec3 topLeft = topCenter + left;
+		Vec3 topRight = topCenter + right;
+
+		Vec2 centerUV = Vec2(0.5f * (UVs.m_mins.x + UVs.m_maxs.x), 0.5f * (UVs.m_mins.y + UVs.m_maxs.y));
+		Vec2 bottomLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 bottomRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 topLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+		Vec2 topRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
+
+		float u0 = RangeMapClamped((float)sliceCount, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float u1 = RangeMapClamped((float)(sliceCount + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+
+		float vBottom = UVs.m_mins.y;
+		float vTop = UVs.m_maxs.y;
+
+		verts.push_back(VertexPCUTBN(bottomCenter, color, centerUV, tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomRight, color, bottomRightUV, tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomLeft, color, bottomLeftUV, tangent, biTangent, normal));
+
+		verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(u0, vBottom), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(u1, vBottom), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(topRight, color, Vec2(u1, vTop), tangent, biTangent, normal));
+
+		verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(u0, vBottom), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(topRight, color, Vec2(u1, vTop), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(topLeft, color, Vec2(u0, vTop), tangent, biTangent, normal));
+
+		verts.push_back(VertexPCUTBN(topCenter, color, centerUV, tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(topLeft, color, topLeftUV, tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(topRight, color, topRightUV, tangent, biTangent, normal));
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForCone3D(std::vector<VertexPCUTBN>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color, const AABB2& UVs, int numSlices)
+{
+	if (radius <= 0.f || numSlices < 3)
+	{
+		return;
+	}
+
+	Vec3 axis = end - start;
+	float height = axis.GetLength();
+
+	if (height <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 I = axis / height;
+
+	Vec3 referenceAxis;
+	if (fabsf(I.z) < 0.999f)
+	{
+		referenceAxis = Vec3(0.f, 0.f, 1.f);
+	}
+	else
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
+	Vec3 K = CrossProduct3D(I, J);
+
+	Vec3 bottomCenter = start;
+	Vec3 tip = end;
+
+	float degreesPerSlice = 360.f / (float)numSlices;
+
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
+
+	for (int i = 0; i < numSlices; i++)
+	{
+		float theta0 = degreesPerSlice * (float)i;
+		float theta1 = degreesPerSlice * (float)(i + 1);
+
+		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
+		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
+
+		Vec3 bottomLeft = bottomCenter + left;
+		Vec3 bottomRight = bottomCenter + right;
+
+		verts.push_back(VertexPCUTBN(bottomCenter, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+
+		verts.push_back(VertexPCUTBN(tip, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+		verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForOBB3D(std::vector<VertexPCUTBN>& verts, OBB3 orientedBox, Rgba8 color)
+{
+	Vec3 center = orientedBox.m_center;
+	Vec3 iBasis = orientedBox.m_iBasisNormal * orientedBox.m_halfDimensions.x;
+	Vec3 jBasis = orientedBox.m_jBasisNormal * orientedBox.m_halfDimensions.y;
+	Vec3 kBasis = orientedBox.m_kBasisNormal * orientedBox.m_halfDimensions.z;
+
+	Vec3 c000 = center - iBasis - jBasis - kBasis;
+	Vec3 c001 = center - iBasis - jBasis + kBasis;
+	Vec3 c010 = center - iBasis + jBasis - kBasis;
+	Vec3 c011 = center - iBasis + jBasis + kBasis;
+
+	Vec3 c100 = center + iBasis - jBasis - kBasis;
+	Vec3 c101 = center + iBasis - jBasis + kBasis;
+	Vec3 c110 = center + iBasis + jBasis - kBasis;
+	Vec3 c111 = center + iBasis + jBasis + kBasis;
+
+	Vec2 uvBottomLeft(0.f, 0.f);
+	Vec2 uvBottomRight(1.f, 0.f);
+	Vec2 uvTopRight(1.f, 1.f);
+	Vec2 uvTopLeft(0.f, 1.f);
+
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, color, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, Rgba8 color)
+{
+	AddVertsForPlane3D(verts, plane, 100.f, color);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, Rgba8 color)
+{
+	Vec3 normal = plane.m_normal.GetNormalized();
+	Vec3 planeCenter = normal * plane.m_distanceFromOriginAlongNormal;
+
+	Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+	if (fabsf(DotProduct3D(normal, referenceAxis)) > 0.99f)
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 iBasis = CrossProduct3D(referenceAxis, normal).GetNormalized();
+	Vec3 jBasis = CrossProduct3D(normal, iBasis).GetNormalized();
+
+	float halfSize = size * 0.5f;
+
+	Vec3 bottomLeft = planeCenter - (iBasis * halfSize) - (jBasis * halfSize);
+	Vec3 bottomRight = planeCenter + (iBasis * halfSize) - (jBasis * halfSize);
+	Vec3 topRight = planeCenter + (iBasis * halfSize) + (jBasis * halfSize);
+	Vec3 topLeft = planeCenter - (iBasis * halfSize) + (jBasis * halfSize);
+
+	AddVertsForQuad3D(verts, bottomLeft, bottomRight, topRight, topLeft, color);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForPlane3DGrid(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color)
+{
+	if (size <= 0.f)
+	{
+		return;
+	}
+
+	if (spacing <= 0.f)
+	{
+		return;
+	}
+
+	if (lineRadius <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 normal = plane.m_normal.GetNormalized();
+	Vec3 planeCenter = normal * plane.m_distanceFromOriginAlongNormal;
+
+	Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+	if (fabsf(DotProduct3D(normal, referenceAxis)) > 0.99f)
+	{
+		referenceAxis = Vec3(0.f, 1.f, 0.f);
+	}
+
+	Vec3 iBasis = CrossProduct3D(referenceAxis, normal).GetNormalized();
+	Vec3 jBasis = CrossProduct3D(normal, iBasis).GetNormalized();
+
+	float halfSize = size * 0.5f;
+	int numSteps = RoundDownToInt(halfSize / spacing);
+
+	for (int lineIndex = -numSteps; lineIndex <= numSteps; lineIndex++)
+	{
+		float offset = (float)lineIndex * spacing;
+
+		Vec3 iLineStart = planeCenter - (iBasis * halfSize) + (jBasis * offset);
+		Vec3 iLineEnd = planeCenter + (iBasis * halfSize) + (jBasis * offset);
+
+		AddVertsForCylinder3D(verts, iLineStart, iLineEnd, lineRadius, color, AABB2::ZERO_TO_ONE, 6);
+
+		Vec3 jLineStart = planeCenter - (jBasis * halfSize) + (iBasis * offset);
+		Vec3 jLineEnd = planeCenter + (jBasis * halfSize) + (iBasis * offset);
+
+		AddVertsForCylinder3D(verts, jLineStart, jLineEnd, lineRadius, color, AABB2::ZERO_TO_ONE, 6);
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForArrow3D(std::vector<VertexPCUTBN>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color, int numSlices)
+{
+	Vec3 axis = end - start;
+	float length = axis.GetLength();
+
+	if (length <= 0.f)
+	{
+		return;
+	}
+
+	Vec3 direction = axis.GetNormalized();
+
+	float arrowheadOffset = 0.25f;
+	float radiusScaleFactor = 0.25f;
+	float headLength = length * arrowheadOffset;
+	float stemLength = length - headLength;
+
+	Vec3 stemEnd = start + (direction * stemLength);
+	AddVertsForCylinder3D(verts, start, stemEnd, radius * radiusScaleFactor, color, AABB2::ZERO_TO_ONE, numSlices);
+	AddVertsForCone3D(verts, stemEnd, end, radius, color, AABB2::ZERO_TO_ONE, numSlices);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForAABB3D(std::vector<VertexPCUTBN>& verts, const AABB3& bounds, const Rgba8& singleColor, const AABB2& UVs)
+{
+	Vec3 c000(bounds.m_mins.x, bounds.m_mins.y, bounds.m_mins.z);
+	Vec3 c001(bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z);
+	Vec3 c010(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z);
+	Vec3 c011(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z);
+
+	Vec3 c100(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z);
+	Vec3 c101(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z);
+	Vec3 c110(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z);
+	Vec3 c111(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_maxs.z);
+
+	Vec2 uvBottomLeft(UVs.m_mins.x, UVs.m_mins.y);
+	Vec2 uvBottomRight(UVs.m_maxs.x, UVs.m_mins.y);
+	Vec2 uvTopRight(UVs.m_maxs.x, UVs.m_maxs.y);
+	Vec2 uvTopLeft(UVs.m_mins.x, UVs.m_maxs.y);
+
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, singleColor, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, singleColor, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, singleColor, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForAABB3D(std::vector<VertexPCUTBN>& verts, const AABB3& bounds, std::vector<Rgba8>& colors, const AABB2& UVs)
+{
+	Vec3 c000(bounds.m_mins.x, bounds.m_mins.y, bounds.m_mins.z);
+	Vec3 c001(bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z);
+	Vec3 c010(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z);
+	Vec3 c011(bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z);
+
+	Vec3 c100(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z);
+	Vec3 c101(bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z);
+	Vec3 c110(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z);
+	Vec3 c111(bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_maxs.z);
+
+	AddVertsForQuad3D(verts, c101, c100, c110, c111, colors[0], UVs);
+	AddVertsForQuad3D(verts, c011, c010, c000, c001, colors[1], UVs);
+	AddVertsForQuad3D(verts, c111, c110, c010, c011, colors[2], UVs);
+	AddVertsForQuad3D(verts, c001, c000, c100, c101, colors[3], UVs);
+	AddVertsForQuad3D(verts, c011, c001, c101, c111, colors[4], UVs);
+	AddVertsForQuad3D(verts, c000, c010, c110, c100, colors[5], UVs);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForBillboardQuad3D(std::vector<VertexPCUTBN>& verts, Vec2 const& size, Vec2 const& pivot, AABB2 const& uvs, Rgba8 const& color)
+{
+	float left = -pivot.x * size.x;
+	float right = left + size.x;
+	float bottom = -pivot.y * size.y;
+	float top = bottom + size.y;
+
+	Vec3 bottomLeft(0.f, left, bottom);
+	Vec3 bottomRight(0.f, right, bottom);
+	Vec3 topRight(0.f, right, top);
+	Vec3 topLeft(0.f, left, top);
+
+	AddVertsForBillboardQuad3D(verts, bottomLeft, bottomRight, topRight, topLeft, color, uvs);
+}
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForBillboardQuad3D(std::vector<VertexPCUTBN>& verts, Vec3 const& bottomLeft, Vec3 const& bottomRight, Vec3 const& topRight, Vec3 const& topLeft, Rgba8 const& color, AABB2 const& uvs)
 {
-	Vec3 tangent = (bottomRight - bottomLeft).GetNormalized();
-	Vec3 bitangent = (topLeft - bottomLeft).GetNormalized();
-	Vec3 normal = CrossProduct3D(tangent, bitangent).GetNormalized();
+	Vec3 tangent = Vec3::ZERO;
+	Vec3 biTangent = Vec3::ZERO;
+	Vec3 normal = Vec3::ZERO;
 
 	Vec2 uvBottomLeft = Vec2(uvs.m_mins.x, uvs.m_maxs.y);
 	Vec2 uvBottomRight = Vec2(uvs.m_maxs.x, uvs.m_maxs.y);
 	Vec2 uvTopRight = Vec2(uvs.m_maxs.x, uvs.m_mins.y);
 	Vec2 uvTopLeft = Vec2(uvs.m_mins.x, uvs.m_mins.y);
 
-	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, bitangent, normal));
-	verts.push_back(VertexPCUTBN(bottomLeft, color, uvBottomLeft, tangent, bitangent, normal));
-	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, uvBottomLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, biTangent, normal));
 
-	verts.push_back(VertexPCUTBN(topRight, color, uvTopRight, tangent, bitangent, normal));
-	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, bitangent, normal));
-	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, bitangent, normal));
+	verts.push_back(VertexPCUTBN(topRight, color, uvTopRight, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, uvTopLeft, tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, uvBottomRight, tangent, biTangent, normal));
 }
+
+#pragma endregion VertexPCUTBN
