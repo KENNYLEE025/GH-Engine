@@ -39,9 +39,9 @@ void AddVertsForAABB3D(std::vector<Vertex>& verts, const AABB3& bounds, const Rg
 void AddVertsForSphere3D(std::vector<Vertex>& verts, const Vec3& center, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32, int numStacks = 16);
 void AddVertsForCylinder3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32);
 void AddVertsForCone3D(std::vector<Vertex>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32);
-void AddVertsForOBB3D(std::vector<Vertex>& verts, OBB3 orientedBox, Rgba8 color);
-void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, Rgba8 color);
-void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, float size, Rgba8 color);
+void AddVertsForOBB3D(std::vector<Vertex>& verts, OBB3 orientedBox, Rgba8 color = Rgba8::WHITE);
+void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, Rgba8 color = Rgba8::WHITE);
+void AddVertsForPlane3D(std::vector<Vertex>& verts, Plane3 const& plane, float size, Rgba8 color = Rgba8::WHITE);
 void AddVertsForPlane3DGrid(std::vector<Vertex>& verts, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color);							// Default: 100x100
 void AddVertsForArrow3D(std::vector<Vertex>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color = Rgba8::WHITE, int numSlices = 32);
 
@@ -56,8 +56,8 @@ void AddVertsForAABB3D(std::vector<VertexPCUTBN>& verts, const AABB3& bounds, co
 void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, const Vec3& center, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32, int numStacks = 16);
 void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32);
 void AddVertsForCone3D(std::vector<VertexPCUTBN>& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32);
-void AddVertsForOBB3D(std::vector<VertexPCUTBN>& verts, OBB3 orientedBox, Rgba8 color);
-void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, Rgba8 color);
-void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, Rgba8 color);
-void AddVertsForPlane3DGrid(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color);							// Default: 100x100
+void AddVertsForOBB3D(std::vector<VertexPCUTBN>& verts, OBB3 orientedBox, Rgba8 color = Rgba8::WHITE);
+void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, Rgba8 color = Rgba8::WHITE);
+void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, Rgba8 color = Rgba8::WHITE);
+void AddVertsForPlane3DGrid(std::vector<VertexPCUTBN>& verts, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color = Rgba8::WHITE);							// Default: 100x100
 void AddVertsForArrow3D(std::vector<VertexPCUTBN>& verts, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color = Rgba8::WHITE, int numSlices = 32);
