@@ -271,7 +271,6 @@ AABB2 GetVertexBounds2D(const std::vector<Vertex>& verts)
 }
 
 
-#pragma region VertexPCU
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
 {
@@ -1201,7 +1200,18 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 			Vec2 topRightUV = Vec2(rightU, topV);
 			Vec2 topLeftUV = Vec2(leftU, topV);
 
-			AddVertsForQuad3D(verts, indices, bottomLeftPoint, bottomRightPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, bottomRightUV, topRightUV, topLeftUV);
+			if(stackIndex == 0)
+			{
+				AddVertsForTriangle3D(verts, indices, bottomLeftPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, topRightUV, topLeftUV);
+			}
+			else if (stackIndex == numStacks - 1)
+			{
+				AddVertsForTriangle3D(verts, indices, bottomLeftPoint, bottomRightPoint, topLeftPoint, color, bottomLeftUV, bottomRightUV, topLeftUV);
+			}
+			else
+			{
+				AddVertsForQuad3D(verts, indices, bottomLeftPoint, bottomRightPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, bottomRightUV, topRightUV, topLeftUV);
+			}
 		}
 	}
 }
@@ -1235,16 +1245,12 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 	}
 
 	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
-	Vec3 K = CrossProduct3D(I, J);
+	Vec3 K = CrossProduct3D(I, J).GetNormalized();
 
 	Vec3 bottomCenter = start;
 	Vec3 topCenter = end;
 
 	float degreesPerSlice = 360.f / (float)numSlices;
-
-	Vec3 tangent = Vec3::ZERO;
-	Vec3 biTangent = Vec3::ZERO;
-	Vec3 normal = Vec3::ZERO;
 
 	for (int sliceCount = 0; sliceCount < numSlices; sliceCount++)
 	{
@@ -1285,7 +1291,6 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		AddVertsForTriangle3D(verts, indices, bottomCenter, bottomRight, bottomLeft, color, centerUV, bottomRightUV, bottomLeftUV);
 		AddVertsForTriangle3D(verts, indices, topCenter, topLeft, topRight, color, centerUV, topLeftUV, topRightUV);
 	}
-	
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1317,7 +1322,7 @@ void AddVertsForCone3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned in
 	}
 
 	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
-	Vec3 K = CrossProduct3D(I, J);
+	Vec3 K = CrossProduct3D(I, J).GetNormalized();
 
 	Vec3 bottomCenter = start;
 	Vec3 tip = end;
@@ -1384,21 +1389,6 @@ void AddVertsForOBB3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int
 	AddVertsForQuad3D(verts, indices, c001, c000, c100, c101, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
 	AddVertsForQuad3D(verts, indices, c011, c001, c101, c111, color, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
 	AddVertsForQuad3D(verts, indices, c000, c010, c110, c100, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
-}
-
-//--------------------------------------------------------------------------------------------------------------------------------------------------
-void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, Plane3 const& plane, Rgba8 color)
-{
-}
-
-//--------------------------------------------------------------------------------------------------------------------------------------------------
-void AddVertsForPlane3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, Plane3 const& plane, float size, Rgba8 color)
-{
-}
-
-//--------------------------------------------------------------------------------------------------------------------------------------------------
-void AddVertsForPlane3DGrid(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, Plane3 const& plane, float size, float spacing, float lineRadius, Rgba8 color)
-{
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
