@@ -1200,7 +1200,7 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 			Vec2 topRightUV = Vec2(rightU, topV);
 			Vec2 topLeftUV = Vec2(leftU, topV);
 
-			if(stackIndex == 0)
+			if (stackIndex == 0)
 			{
 				AddVertsForTriangle3D(verts, indices, bottomLeftPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, topRightUV, topLeftUV);
 			}
@@ -1287,7 +1287,7 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		Vec2 sideTopLeftUV = Vec2(u0, vTop);
 		Vec2 sideTopRightUV = Vec2(u1, vTop);
 
-		AddVertsForQuad3D(verts, indices, bottomRight, bottomLeft, topLeft, topRight, color, sideBottomRightUV, sideBottomLeftUV, sideTopLeftUV, sideTopRightUV);
+		AddVertsForQuad3D(verts, indices, bottomLeft, bottomRight, topRight, topLeft, color, sideBottomLeftUV, sideBottomRightUV, sideTopRightUV, sideTopLeftUV);
 		AddVertsForTriangle3D(verts, indices, bottomCenter, bottomRight, bottomLeft, color, centerUV, bottomRightUV, bottomLeftUV);
 		AddVertsForTriangle3D(verts, indices, topCenter, topLeft, topRight, color, centerUV, topLeftUV, topRightUV);
 	}
