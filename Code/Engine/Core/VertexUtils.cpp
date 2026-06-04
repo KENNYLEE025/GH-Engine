@@ -1162,6 +1162,13 @@ void AddVertsForAABB3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned in
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, const Vec3& center, float radius, const Rgba8& color, const AABB2& UVs, int numSlices, int numStacks)
 {
+
+	UVs;		// TODO Refactor
+	if (numSlices < 3 || numStacks < 2 || radius <= 0.f)
+	{
+		return;
+	}
+
 	if (numSlices < 3 || numStacks < 2 || radius <= 0.f)
 	{
 		return;
@@ -1174,26 +1181,21 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 	{
 		for (int sliceIndex = 0; sliceIndex < numSlices; sliceIndex++)
 		{
-			float pitchBottom = -90.f + (stackIndex * degreesPerStack);
-			float pitchTop = -90.f + ((stackIndex + 1) * degreesPerStack);
-
+			float pitchBottom = stackIndex * degreesPerStack;
+			float pitchTop = (stackIndex + 1) * degreesPerStack;
 			float yawLeft = sliceIndex * degreesPerSlice;
 			float yawRight = (sliceIndex + 1) * degreesPerSlice;
 
-			Vec3 bottomLeftPoint = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
-			Vec3 bottomRightPoint = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
-			Vec3 topRightPoint = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
-			Vec3 topLeftPoint = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
+			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
 
-			float bottomVPercent = 1.f - ((float)stackIndex / (float)numStacks);
-			float topVPercent = 1.f - ((float)(stackIndex + 1) / (float)numStacks);
-			float leftUPercent = (float)sliceIndex / (float)numSlices;
-			float rightUPercent = (float)(sliceIndex + 1) / (float)numSlices;
 
-			float bottomV = RangeMapClamped(bottomVPercent, 0.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y);
-			float topV = RangeMapClamped(topVPercent, 0.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y);
-			float leftU = RangeMapClamped(leftUPercent, 0.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x);
-			float rightU = RangeMapClamped(rightUPercent, 0.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x);
+			float bottomV = 1.f - (float)stackIndex / (float)numStacks;
+			float topV = 1.f - (float)(stackIndex + 1) / (float)numStacks;
+			float leftU = (float)sliceIndex / (float)numSlices;
+			float rightU = (float)(sliceIndex + 1) / (float)numSlices;
 
 			Vec2 bottomLeftUV = Vec2(leftU, bottomV);
 			Vec2 bottomRightUV = Vec2(rightU, bottomV);
@@ -1202,15 +1204,15 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 
 			if (stackIndex == 0)
 			{
-				AddVertsForTriangle3D(verts, indices, bottomLeftPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, topRightUV, topLeftUV);
+				AddVertsForTriangle3D(verts, indices, bottomLeft, topRight, topLeft, color, bottomLeftUV, topRightUV, topLeftUV);
 			}
 			else if (stackIndex == numStacks - 1)
 			{
-				AddVertsForTriangle3D(verts, indices, bottomLeftPoint, bottomRightPoint, topLeftPoint, color, bottomLeftUV, bottomRightUV, topLeftUV);
+				AddVertsForTriangle3D(verts, indices, bottomLeft, bottomRight, topLeft, color, bottomLeftUV, bottomRightUV, topLeftUV);
 			}
 			else
 			{
-				AddVertsForQuad3D(verts, indices, bottomLeftPoint, bottomRightPoint, topRightPoint, topLeftPoint, color, bottomLeftUV, bottomRightUV, topRightUV, topLeftUV);
+				AddVertsForQuad3D(verts, indices, bottomLeft, bottomRight, topRight, topLeft, color, bottomLeftUV, bottomRightUV, topRightUV, topLeftUV);
 			}
 		}
 	}

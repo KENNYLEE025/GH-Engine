@@ -116,7 +116,7 @@ void Renderer::Shutdown()
 void Renderer::Startup_DirectX11()
 {
 	CreateDeviceAndSwapChain();	
-	CreateDepthStencilResrouces();
+	CreateDepthStencilResources();
 	CreateDefaultBuffers();
 	CreateRasterizerStates();
 	CreateBlendStates();
@@ -315,7 +315,7 @@ void Renderer::CreateDeviceAndSwapChain()
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void Renderer::CreateDepthStencilResrouces()
+void Renderer::CreateDepthStencilResources()
 {
 	D3D11_TEXTURE2D_DESC depthTextureDesc = {};
 	depthTextureDesc.Width = g_engine->m_window->GetClientDimensions().x;
@@ -1806,6 +1806,7 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource,
 		{
 			D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
 			{
+				// IMPORTANT: MUST MATCH WITH CONSTANT BUFFERS (SEE DEFAULTSHADER.HLSL FOR NAMING CONVENTIONS FOR "POSITION", "COLOR", AND "TEXCOORD")
 				{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
 				{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 				{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -1823,6 +1824,7 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource,
 		{
 			D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
 			{
+				// IMPORTANT: MUST MATCH WITH CONSTANT BUFFERS (SEE DIFFUSE.HLSL FOR NAMING CONVENTIONS)
 				{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
 				{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 				{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -1838,6 +1840,10 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource,
 				delete shader;
 				ERROR_AND_DIE("Failed to create input layout for VertexPCUTBN");
 			}
+		}
+		else
+		{
+			ERROR_AND_DIE("Invalid vertex type: Must be VERTEX_PCU or VERTEX_PCUTBN");
 		}
 
 		// Add the newly created shader to our cache and return it.

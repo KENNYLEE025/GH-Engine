@@ -144,7 +144,7 @@ public:
 
 	// Startup - DirectX11 Helpers
 	void			CreateDeviceAndSwapChain();
-	void			CreateDepthStencilResrouces();
+	void			CreateDepthStencilResources();
 	void			CreateRasterizerStates();
 	void			CreateBlendStates();
 	void			CreateSamplerStates();
@@ -210,8 +210,8 @@ public:
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
 
 public:
-	VertexBuffer*			m_immediateVBO		  = nullptr;
-	VertexBuffer*			m_immediateVBO_PCUTBN = nullptr;
+	VertexBuffer*			m_immediateVBO			= nullptr;
+	VertexBuffer*			m_immediateVBO_PCUTBN	= nullptr;
 
 	// Core DX11 Member Variables
 	ID3D11RenderTargetView*		m_renderTargetView	= nullptr;
@@ -233,6 +233,7 @@ public:
 	SamplerMode					m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
 	ID3D11SamplerState*			m_samplerStates[(int)(SamplerMode::COUNT)];
 
+	// Depth Stencil DX11 Member Variables
 	ID3D11Texture2D*			m_depthStencilTexture = nullptr;
 	ID3D11DepthStencilView*		m_depthStencilDSV = nullptr;
 	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
@@ -240,8 +241,10 @@ public:
 
 	RenderingType				m_renderType;
 
+	// Light Constants DX11 Member Variables
 	ConstantBuffer*				m_lightCBO = nullptr;
 
+	// OpenGL Context Variables
 	HDC							m_openGLDisplayContext		= nullptr;
 	HGLRC						m_openGLRenderingContext	= nullptr;
 
