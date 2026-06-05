@@ -1204,15 +1204,15 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 
 			if (stackIndex == 0)
 			{
-				AddVertsForTriangle3D(verts, indices, bottomLeft, topRight, topLeft, color, bottomLeftUV, topRightUV, topLeftUV);
+				AddVertsForTriangle3D(verts, indices, bottomLeft, topLeft, topRight, color, bottomLeftUV, topLeftUV, topRightUV);
 			}
 			else if (stackIndex == numStacks - 1)
 			{
-				AddVertsForTriangle3D(verts, indices, bottomLeft, bottomRight, topLeft, color, bottomLeftUV, bottomRightUV, topLeftUV);
+				AddVertsForTriangle3D(verts, indices, bottomLeft, topLeft, bottomRight, color, bottomLeftUV, topLeftUV, bottomRightUV);
 			}
 			else
 			{
-				AddVertsForQuad3D(verts, indices, bottomLeft, bottomRight, topRight, topLeft, color, bottomLeftUV, bottomRightUV, topRightUV, topLeftUV);
+				AddVertsForQuad3D(verts, indices, bottomLeft, topLeft, topRight, bottomRight, color, bottomLeftUV, topLeftUV, topRightUV, bottomRightUV);
 			}
 		}
 	}
