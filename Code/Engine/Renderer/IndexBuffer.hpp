@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
@@ -28,4 +29,7 @@ private:
 	unsigned int m_size = 0;
 
 	std::vector<unsigned int> m_cpuIndex;
+
+	std::string m_debugName;
+
 };

@@ -5,6 +5,8 @@
 
 #include <d3d11.h>
 
+
+
 //-----------------------------------------------------------------------------------------------
 VertexBuffer::VertexBuffer(ID3D11Device* device, unsigned int size, unsigned int stride)
 {
@@ -18,6 +20,13 @@ VertexBuffer::VertexBuffer(ID3D11Device* device, unsigned int size, unsigned int
 //-----------------------------------------------------------------------------------------------
 VertexBuffer::~VertexBuffer()
 {	
+#if defined(ENGINE_DEBUG_RENDER)
+	if (m_buffer)
+	{
+		DebuggerPrintf("Releasing VertexBuffer: %s\n", m_debugName.c_str());
+	}
+#endif
+
 	if (m_buffer)
 	{
 		m_buffer->Release();

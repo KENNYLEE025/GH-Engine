@@ -1316,16 +1316,16 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		Vec3 leftBitangent = CrossProduct3D(leftNormal, sideTangent).GetNormalized();
 		Vec3 rightBitangent = CrossProduct3D(rightNormal, sideTangent).GetNormalized();
 
-		float u0 = RangeMapClamped((float)sliceCount, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
-		float u1 = RangeMapClamped((float)(sliceCount + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float uLeft = RangeMapClamped((float)sliceCount, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+		float uRight = RangeMapClamped((float)(sliceCount + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
 
 		float vBottom = UVs.m_mins.y;
 		float vTop = UVs.m_maxs.y;
-
-		Vec2 sideBottomLeftUV = Vec2(u0, vBottom);
-		Vec2 sideBottomRightUV = Vec2(u1, vBottom);
-		Vec2 sideTopLeftUV = Vec2(u0, vTop);
-		Vec2 sideTopRightUV = Vec2(u1, vTop);
+		
+		Vec2 sideBottomLeftUV = Vec2(uLeft, vBottom);
+		Vec2 sideBottomRightUV = Vec2(uRight, vBottom);
+		Vec2 sideTopLeftUV = Vec2(uLeft, vTop);
+		Vec2 sideTopRightUV = Vec2(uRight, vTop);
 
 		verts.push_back(VertexPCUTBN(bottomLeft, color, sideBottomLeftUV, sideTangent, leftBitangent, leftNormal));
 		verts.push_back(VertexPCUTBN(bottomRight, color, sideBottomRightUV, sideTangent, rightBitangent, rightNormal));

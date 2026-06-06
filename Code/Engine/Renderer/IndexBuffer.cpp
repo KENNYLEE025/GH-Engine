@@ -16,6 +16,12 @@ IndexBuffer::IndexBuffer(ID3D11Device* device, unsigned int size)
 //-----------------------------------------------------------------------------------------------
 IndexBuffer::~IndexBuffer()
 {
+#if defined(ENGINE_DEBUG_RENDER)
+	if (m_buffer)
+	{
+		DebuggerPrintf("Releasing IndexBuffer: %s\n", m_debugName.c_str());
+	}
+#endif
 	if (m_buffer)
 	{
 		m_buffer->Release();

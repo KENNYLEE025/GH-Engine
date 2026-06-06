@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+#include <string>
+
 
 //-----------------------------------------------------------------------------------------------
 struct ID3D11Device;
@@ -31,4 +33,6 @@ private:
 	unsigned int m_stride = 0;
 
 	std::vector<unsigned char> m_cpuBuffer;
+
+	std::string m_debugName;
 };

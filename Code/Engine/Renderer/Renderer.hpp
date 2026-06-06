@@ -177,13 +177,13 @@ public:
 	BitmapFont*		CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
 
 	// Vertex Buffer functions (DirectX 11)
-	VertexBuffer*	CreateVertexBuffer(const unsigned int size, unsigned int stride);
+	VertexBuffer*	CreateVertexBuffer(const unsigned int size, unsigned int stride, char const* debugName = nullptr);
 	void			CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* vbo);
 	void			BindVertexBuffer(VertexBuffer* vbo);
 	void			DrawVertexBuffer(VertexBuffer* vbo, unsigned int vertexCount);
 
 	// Index Buffer functions (DirectX 11)
-	IndexBuffer*	CreateIndexBuffer(unsigned int size);
+	IndexBuffer*	CreateIndexBuffer(unsigned int size, char const* debugName = nullptr);
 	void			CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ibo);
 	void			BindIndexBuffer(IndexBuffer* ibo);
 	void			DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount);
@@ -280,3 +280,7 @@ private:
 public:
 	RendererConfig m_config;
 };
+
+#if defined(ENGINE_DEBUG_RENDER)
+static void SetD3D11ObjectName(ID3D11DeviceChild* object, char const* name);
+#endif (ENGINE_DEBUG_RENDER)

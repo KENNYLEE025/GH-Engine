@@ -36,6 +36,10 @@
 #pragma comment(lib, "dxguid.lib")
 #endif
 
+#if defined(ENGINE_DEBUG_RENDER)
+#include <d3dcommon.h>
+#endif
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 struct CameraConstants
 {
@@ -245,6 +249,19 @@ void Renderer::Shutdown_DirectX11()
 	m_dxgiDebugModule = nullptr;
 #endif
 }
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+#if defined(ENGINE_DEBUG_RENDER)
+static void SetD3D11ObjectName(ID3D11DeviceChild* object, char const* name)
+{
+	if (object == nullptr || name == nullptr)
+	{
+		return;
+	}
+
+	object->SetPrivateData(WKPDID_D3DDebugObjectName, (UINT)strlen(name), name);
+}
+#endif
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Shutdown_OpenGL()
@@ -1131,7 +1148,7 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride)
+VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride, char const* debugName)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
@@ -1140,11 +1157,23 @@ VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int
 
 	// DX11
 	VertexBuffer* vbo = new VertexBuffer(m_device, size, stride);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	if (debugName)
+	{
+		vbo->m_debugName = debugName;
+	}
+	if (vbo && vbo->m_buffer)
+	{
+		SetD3D11ObjectName(vbo->m_buffer, vbo->m_debugName.c_str());
+	}
+#endif
+
 	return vbo;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size)
+IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size, char const* debugName)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
@@ -1155,6 +1184,18 @@ IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size)
 	
 	// DX11
 	IndexBuffer* ibo = new IndexBuffer(m_device, size);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	if (debugName)
+	{
+		ibo->m_debugName = debugName;
+	}
+	if (ibo && ibo->m_buffer)
+	{
+		SetD3D11ObjectName(ibo->m_buffer, ibo->m_debugName.c_str());
+	}
+#endif
+
 	return ibo;
 }
 
@@ -1198,6 +1239,13 @@ void Renderer::CopyCPUToGPU(const void* data, unsigned int size, VertexBuffer* v
 
 	memcpy(resource.pData, data, size);
 	m_deviceContext->Unmap(vbo->m_buffer, 0);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	if (!vbo->m_debugName.empty() && vbo->m_buffer)
+	{
+		SetD3D11ObjectName(vbo->m_buffer, vbo->m_debugName.c_str());
+	}
+#endif
 }
 
 //------------------------------------------------------------------------------------------------
@@ -1239,6 +1287,13 @@ void Renderer::CopyCPUToGPU(void const* data, unsigned int size, IndexBuffer* ib
 	memcpy(resource.pData, data, size);
 
 	m_deviceContext->Unmap(ibo->m_buffer, 0);
+
+#if defined(ENGINE_DEBUG_RENDER)
+	if (!ibo->m_debugName.empty() && ibo->m_buffer)
+	{
+		SetD3D11ObjectName(ibo->m_buffer, ibo->m_debugName.c_str());
+	}
+#endif
 }
 
 //------------------------------------------------------------------------------------------------
