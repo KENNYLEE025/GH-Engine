@@ -21,7 +21,7 @@ Texture& BitmapFont::GetTexture()
 }
 
 //-----------------------------------------------------------------------------------------------
-void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint, float cellAspectScale)
+void BitmapFont::AddVertsForText2D(std::vector<Vertex>& vertexArray, std::string const& text, Vec2 textMins, float cellHeight, Rgba8 tint, float cellAspectScale)
 {
 	Vec2 currentDrawPosition = textMins;
 	for (char character : text)
@@ -144,7 +144,7 @@ void BitmapFont::AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string 
 		if (drawGlyphCount > 0)
 		{
 			std::string drawText = currentFullLine.substr(0, drawGlyphCount);
-			AddVertsForText2D(verts, Vec2(xLineStart, currentLineBottomY), scaledCellHeight, drawText, tint, cellAspectScale);
+			AddVertsForText2D(verts, drawText, Vec2(xLineStart, currentLineBottomY), scaledCellHeight, tint, cellAspectScale);
 			glpyhsLeft -= drawGlyphCount;
 		}
 

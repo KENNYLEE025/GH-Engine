@@ -27,7 +27,7 @@ public:
 	Texture&	GetTexture();
 
 	// Same for Terrain textures
-	void		AddVertsForText2D(std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f);
+	void		AddVertsForText2D(std::vector<Vertex>& vertexArray, std::string const& text, Vec2 textMins, float cellHeight, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f);
 	void		AddVertsForTextInBox2D(std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint = Rgba8::WHITE, float cellAspectScale = 1.f, Vec2 alignment = Vec2(.5f, .5f), TextBoxMode mode = TextBoxMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999);
 	void		AddVertsForText3DAtOriginXForward(std::vector<Vertex>& verts, float cellHeight, std::string const& text, Rgba8 const& tint = Rgba8::WHITE, float cellAspect = 1.0f, Vec2 const& alignment = Vec2(0.5f, 0.5f), int maxGlyphsToDraw = 999);
 	float		GetTextWidth(float cellHeight, std::string const& text, float cellAspectScale = 1.f);
