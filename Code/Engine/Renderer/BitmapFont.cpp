@@ -217,7 +217,8 @@ float BitmapFont::GetTextWidth(float cellHeight, std::string const& text, float 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect(int glyphUnicode) const
 {
-	int spriteIndex = glyphUnicode; int numSprites = m_fontGlyphsSpriteSheet.GetNumSprites();
+	int spriteIndex = glyphUnicode; 
+	int numSprites = m_fontGlyphsSpriteSheet.GetNumSprites();
 	if (spriteIndex < 0 || spriteIndex >= numSprites)
 	{
 		return m_fontDefaultAspect;
