@@ -67,6 +67,8 @@ enum class SamplerMode
 {
 	POINT_CLAMP,
 	BILINEAR_CLAMP,
+	POINT_WRAP,
+	BILINEAR_WRAP,
 	COUNT
 };
 
