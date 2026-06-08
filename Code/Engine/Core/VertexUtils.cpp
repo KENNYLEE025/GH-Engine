@@ -1264,12 +1264,12 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 {
 	if (numSlices < 3 || radius <= 0.f)		return;
 
-	Vec3 axis = end - start;
-	float height = axis.GetLength();
+	Vec3 cylinderRelativeAxis = end - start;
+	float height = cylinderRelativeAxis.GetLength();
 
 	if (height <= 0.f)	return;
 
-	Vec3 I = axis / height;
+	Vec3 I = cylinderRelativeAxis / height;
 
 	Vec3 referenceAxis;
 	if (fabsf(I.z) < 0.999f)
@@ -1301,8 +1301,8 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		float cos1 = CosDegrees(theta1);
 		float sin1 = SinDegrees(theta1);
 
-		Vec3 left = (J * (radius * CosDegrees(theta0))) + (K * (radius * SinDegrees(theta0)));
-		Vec3 right = (J * (radius * CosDegrees(theta1))) + (K * (radius * SinDegrees(theta1)));
+		Vec3 left = (J * (radius * cos0)) + (K * (radius * sin0));
+		Vec3 right = (J * (radius * cos1)) + (K * (radius * sin1));
 
 		Vec3 bottomLeft = bottomCenter + left;
 		Vec3 bottomRight = bottomCenter + right;
@@ -1326,14 +1326,6 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		Vec2 sideBottomRightUV = Vec2(uRight, vBottom);
 		Vec2 sideTopLeftUV = Vec2(uLeft, vTop);
 		Vec2 sideTopRightUV = Vec2(uRight, vTop);
-
-		verts.push_back(VertexPCUTBN(bottomLeft, color, sideBottomLeftUV, sideTangent, leftBitangent, leftNormal));
-		verts.push_back(VertexPCUTBN(bottomRight, color, sideBottomRightUV, sideTangent, rightBitangent, rightNormal));
-		verts.push_back(VertexPCUTBN(topRight, color, sideTopRightUV, sideTangent, rightBitangent, rightNormal));
-
-		verts.push_back(VertexPCUTBN(bottomLeft, color, sideBottomLeftUV, sideTangent, leftBitangent, leftNormal));
-		verts.push_back(VertexPCUTBN(topRight, color, sideTopRightUV, sideTangent, rightBitangent, rightNormal));
-		verts.push_back(VertexPCUTBN(topLeft, color, sideTopLeftUV, sideTangent, leftBitangent, leftNormal));
 
 		Vec2 bottomLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 		Vec2 bottomRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
