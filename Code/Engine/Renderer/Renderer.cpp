@@ -1954,6 +1954,7 @@ bool Renderer::CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, 
 		if (errorBlob != NULL)
 		{
 			DebuggerPrintf((char*)errorBlob->GetBufferPointer());
+			ERROR_RECOVERABLE(Stringf("Error when loading shader: %s\n%s", name, (char*)errorBlob->GetBufferPointer()));
 			errorBlob->Release();
 		}
 		return false;
