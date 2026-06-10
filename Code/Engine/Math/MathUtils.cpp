@@ -128,6 +128,14 @@ Vec2 GetProjectedVector2D(Vec2 const& vectorToProject, Vec2 const& vectorToProje
 }
 
 //-----------------------------------------------------------------------------------------------
+bool DoAABBsOverlap2D(AABB2 boxA, AABB2 boxB)
+{
+	bool overlapX = boxA.m_mins.x <= boxB.m_maxs.x && boxA.m_maxs.x >= boxB.m_mins.x;
+	bool overlapY = boxA.m_mins.y <= boxB.m_maxs.y && boxA.m_maxs.y >= boxB.m_mins.y;
+	return overlapX && overlapY;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB) 
 {
 	float distanceSquared = GetDistanceSquared2D(centerA, centerB);

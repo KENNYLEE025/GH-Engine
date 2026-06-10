@@ -79,6 +79,7 @@ Vec2	GetProjectedVector2D(Vec2 const& vectorToProject, Vec2 const& vectorToProje
 
 //-----------------------------------------------------------------------------------------------
 // Shape Overlap
+bool	DoAABBsOverlap2D(AABB2 boxA, AABB2 boxB);
 bool	DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB);
 bool	DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB);
 
