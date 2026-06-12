@@ -59,6 +59,7 @@ struct ModelConstants
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
 static const int k_lightConstantSlot = 1;
+static const int k_perFrameConstantSlot = 4;
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)
@@ -185,6 +186,9 @@ void Renderer::Shutdown_DirectX11()
 
 	delete m_lightCBO;
 	m_lightCBO = nullptr;
+
+	delete m_perFrameCBO;
+	m_perFrameCBO = nullptr;
 
 	for (Shader* shader : m_loadedShaders)
 	{
@@ -604,9 +608,11 @@ void Renderer::CreateDefaultBuffers()
 {
 	m_immediateVBO = CreateVertexBuffer(sizeof(Vertex), sizeof(Vertex));
 	m_immediateVBO_PCUTBN = CreateVertexBuffer(sizeof(VertexPCUTBN), sizeof(VertexPCUTBN));
+
 	m_cameraCBO = CreateConstantBuffer(sizeof(CameraConstants));
 	m_modelCBO = CreateConstantBuffer(sizeof(ModelConstants));
 	m_lightCBO = CreateConstantBuffer(sizeof(LightConstants));
+	m_perFrameCBO = CreateConstantBuffer(sizeof(PerFrameConstants));
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1748,6 +1754,23 @@ void Renderer::SetLightConstants(Vec3 const& sunDirection, float sunIntensity, f
 
 	CopyCPUToGPU(&m_lightConstants, sizeof(LightConstants), m_lightCBO);
 	BindConstantBuffer(k_lightConstantSlot, m_lightCBO);
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetPerFrameConstants(float floatTime, int debugInt, float debugFloat, float padding)
+{
+	m_perFrameConstants.c_debugFloat = floatTime;
+	m_perFrameConstants.c_debugInt = debugInt;
+	m_perFrameConstants.c_debugFloat = debugFloat;
+	m_perFrameConstants.PADDING = padding;
+
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		return;
+	}
+
+	CopyCPUToGPU(&m_perFrameConstants, sizeof(PerFrameConstants), m_perFrameCBO);
+	BindConstantBuffer(k_perFrameConstantSlot, m_perFrameCBO);
 }
 
 //------------------------------------------------------------------------------------------------

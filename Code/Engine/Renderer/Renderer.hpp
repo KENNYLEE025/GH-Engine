@@ -124,6 +124,15 @@ struct LightConstants
 	Vec3  Padding; // aligns to 16 bytes
 };
 
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+struct PerFrameConstants
+{
+	float   c_time;
+	int     c_debugInt;
+	float   c_debugFloat;
+	float   PADDING;
+};
+
 //------------------------------------------------------------------------------------------------
 class Renderer
 {
@@ -198,6 +207,9 @@ public:
 	// Light Constants (DirectX 11)
 	void			SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity);
 
+	// Per Frame Constants (DirectX 11)
+	void			SetPerFrameConstants(float floatTime, int debugInt, float debugFloat, float padding);
+
 	// State change function
 	void			SetStatesIfChanged();
 	void			ApplyOpenGLStatesIfChanged();
@@ -246,9 +258,15 @@ public:
 	// Light Constants DX11 Member Variables
 	ConstantBuffer*				m_lightCBO = nullptr;
 
+	// Per Frame Constants DX11 Member Variables
+	ConstantBuffer*				m_perFrameCBO = nullptr;
+
 	// OpenGL Context Variables
 	HDC							m_openGLDisplayContext		= nullptr;
 	HGLRC						m_openGLRenderingContext	= nullptr;
+
+	LightConstants  m_lightConstants;
+	PerFrameConstants m_perFrameConstants;
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
@@ -258,8 +276,6 @@ protected:
 
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
-
-	LightConstants  m_lightConstants;
 
 	Texture* m_defaultTexture = nullptr;
 
