@@ -1037,7 +1037,7 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void Renderer::BindTexture(Texture* texture)
+void Renderer::BindTexture(Texture* texture, int textureSlotNumber)
 {
 	if (texture == nullptr)
 	{
@@ -1060,7 +1060,7 @@ void Renderer::BindTexture(Texture* texture)
 
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		m_deviceContext->PSSetShaderResources(0, 1, &texture->m_shaderResourceView);
+		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &texture->m_shaderResourceView);
 	}
 }
 

@@ -167,7 +167,7 @@ public:
 	// Drawing functions
 	void			DrawVertexArray(int numVertexes, Vertex const* vertexes);
 	void			DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes);
-	void			BindTexture(Texture* textureOrNull);
+	void			BindTexture(Texture* textureOrNull, int textureSlotNumber = 0);
 
 	// Shader functions
 	Shader*			CreateShader(char const* shaderName, char const* shaderSource, VertexType vertexType = VertexType::Vertex_PCU);
