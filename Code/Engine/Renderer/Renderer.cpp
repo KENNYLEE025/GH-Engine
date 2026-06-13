@@ -927,7 +927,7 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
 		m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
-		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
+ 		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
 	
 		if ((int)m_desiredSamplerMode > 0 && (int)m_desiredSamplerMode <= (int)SamplerMode::COUNT)
 		{
@@ -935,7 +935,6 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		}
 
 		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
-		// m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
 		DrawVertexBuffer(m_immediateVBO, numVertexes);
 	}
 }
