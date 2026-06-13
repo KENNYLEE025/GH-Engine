@@ -1456,11 +1456,11 @@ void AddVertsForOBB3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int
 	Vec2 uvTopRight(1.f, 1.f);
 	Vec2 uvTopLeft(0.f, 1.f);
 
-	AddVertsForQuad3D(verts, indices, c101, c100, c110, c111, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
-	AddVertsForQuad3D(verts, indices, c011, c010, c000, c001, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
-	AddVertsForQuad3D(verts, indices, c111, c110, c010, c011, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
-	AddVertsForQuad3D(verts, indices, c001, c000, c100, c101, color, uvTopLeft, uvBottomLeft, uvBottomRight, uvTopRight);
-	AddVertsForQuad3D(verts, indices, c011, c001, c101, c111, color, uvTopRight, uvTopLeft, uvBottomLeft, uvBottomRight);
+	AddVertsForQuad3D(verts, indices, c101, c100, c110, c111, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+	AddVertsForQuad3D(verts, indices, c011, c010, c000, c001, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+	AddVertsForQuad3D(verts, indices, c111, c110, c010, c011, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+	AddVertsForQuad3D(verts, indices, c001, c000, c100, c101, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
+	AddVertsForQuad3D(verts, indices, c011, c001, c101, c111, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
 	AddVertsForQuad3D(verts, indices, c000, c010, c110, c100, color, uvBottomLeft, uvBottomRight, uvTopRight, uvTopLeft);
 }
 
