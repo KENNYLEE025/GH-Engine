@@ -41,21 +41,6 @@
 #endif
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-struct CameraConstants
-{
-	Mat44 WorldToCameraTransform;		   // View transform
-	Mat44 CameraToRenderTransform;		   // Non-standard transform from game to DirectX conventions
-	Mat44 RenderToClipTransform;		   // Projection transform
-};
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-struct ModelConstants
-{
-	Mat44 ModelToWorldTransform;
-	float ModelColor[4];
-};
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
 static const int k_lightConstantSlot = 1;
@@ -877,6 +862,8 @@ void Renderer::BeginCamera(Camera const& camera)
 		cameraConstantStruct.WorldToCameraTransform = camera.GetWorldToCameraTransform();
 		cameraConstantStruct.CameraToRenderTransform = camera.GetCameraToRenderTransform();
 		cameraConstantStruct.RenderToClipTransform	= camera.GetRenderToClipTransform();
+		cameraConstantStruct.CameraPositionToWorld = camera.GetPosition();
+		cameraConstantStruct.CameraConstantPadding = 0.f;
 
 		CopyCPUToGPU(&cameraConstantStruct, sizeof(CameraConstants), m_cameraCBO);
 		BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
@@ -1711,6 +1698,21 @@ void Renderer::SetDepthMode(DepthMode depthMode)
 	default:
 		ERROR_AND_DIE("Unknown DepthMode");
 	}
+}
+
+//------------------------------------------------------------------------------------------------
+void Renderer::SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding)
+{
+	if (m_renderType == RenderingType::OPENGL)	return;
+
+	m_cameraConstants.WorldToCameraTransform = worldToCameraTransform;
+	m_cameraConstants.CameraToRenderTransform = cameraToRenderTransform;
+	m_cameraConstants.RenderToClipTransform = renderToClipTransform;
+	m_cameraConstants.CameraPositionToWorld = cameraPositionToWorld;
+	m_cameraConstants.CameraConstantPadding = cameraConstantPadding;
+
+	CopyCPUToGPU(&m_cameraConstants, sizeof(CameraConstants), m_cameraCBO);
+	BindConstantBuffer(k_cameraConstantSlot, m_cameraCBO);
 }
 
 //------------------------------------------------------------------------------------------------

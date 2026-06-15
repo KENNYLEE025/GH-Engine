@@ -133,6 +133,23 @@ struct PerFrameConstants
 	float   PADDING;
 };
 
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+struct CameraConstants
+{
+	Mat44 WorldToCameraTransform;		   // View transform
+	Mat44 CameraToRenderTransform;		   // Non-standard transform from game to DirectX conventions
+	Mat44 RenderToClipTransform;		   // Projection transform
+	Vec3 CameraPositionToWorld;
+	float CameraConstantPadding;
+};
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+struct ModelConstants
+{
+	Mat44 ModelToWorldTransform;
+	float ModelColor[4];
+};
+
 //------------------------------------------------------------------------------------------------
 class Renderer
 {
@@ -220,53 +237,57 @@ public:
 	void			SetRasterizerMode(RasterizerMode rasterizerMode);
 	void			SetDepthMode(DepthMode depthMode);
 
+	void SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding);
+
 	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
 
 public:
-	VertexBuffer*			m_immediateVBO			= nullptr;
-	VertexBuffer*			m_immediateVBO_PCUTBN	= nullptr;
+	RenderingType				m_renderType;
+
+	VertexBuffer*				m_immediateVBO									= nullptr;
+	VertexBuffer*				m_immediateVBO_PCUTBN							= nullptr;
 
 	// Core DX11 Member Variables
-	ID3D11RenderTargetView*		m_renderTargetView	= nullptr;
-	ID3D11Device*				m_device			= nullptr;
-	ID3D11DeviceContext*		m_deviceContext		= nullptr;
-	IDXGISwapChain*				m_swapChain			= nullptr;
+	ID3D11RenderTargetView*		m_renderTargetView								= nullptr;
+	ID3D11Device*				m_device										= nullptr;
+	ID3D11DeviceContext*		m_deviceContext									= nullptr;
+	IDXGISwapChain*				m_swapChain										= nullptr;
 	
-	ID3D11RasterizerState*		m_rasterizerState	= nullptr;
-	RasterizerMode				m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_NONE;
+	// Rasterizer DX11 Member Variables
+	ID3D11RasterizerState*		m_rasterizerState								= nullptr;
+	RasterizerMode				m_desiredRasterizerMode							= RasterizerMode::SOLID_CULL_NONE;
 	ID3D11RasterizerState*		m_rasterizerStates[(int)(RasterizerMode::COUNT)];
 
 	// Blending DX11 Member Variables
-	ID3D11BlendState*			m_blendState = nullptr;
-	BlendMode					m_desiredBlendMode = BlendMode::ALPHA;
-	ID3D11BlendState*			m_blendStates[(int)(BlendMode::BLEND_STATES)] = {};
+	ID3D11BlendState*			m_blendState									= nullptr;
+	BlendMode					m_desiredBlendMode								= BlendMode::ALPHA;
+	ID3D11BlendState*			m_blendStates[(int)(BlendMode::BLEND_STATES)]	= {};
 
 	// Sampling DX11 Member Variables
-	ID3D11SamplerState*			m_samplerState = nullptr;
-	SamplerMode					m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
-	ID3D11SamplerState*			m_samplerStates[(int)(SamplerMode::COUNT)];
+	ID3D11SamplerState*			m_samplerState									= nullptr;
+	SamplerMode					m_desiredSamplerMode							= SamplerMode::POINT_CLAMP;
+	ID3D11SamplerState* m_samplerStates[(int)(SamplerMode::COUNT)]				= {};
 
 	// Depth Stencil DX11 Member Variables
-	ID3D11Texture2D*			m_depthStencilTexture = nullptr;
-	ID3D11DepthStencilView*		m_depthStencilDSV = nullptr;
-	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT] = {};
-	DepthMode					m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
-
-	RenderingType				m_renderType;
+	ID3D11Texture2D*			m_depthStencilTexture							= nullptr;
+	ID3D11DepthStencilView*		m_depthStencilDSV								= nullptr;
+	ID3D11DepthStencilState*	m_depthStencilStates[(int)DepthMode::COUNT]		= {};
+	DepthMode					m_desiredDepthMode								= DepthMode::READ_WRITE_LESS_EQUAL;
 
 	// Light Constants DX11 Member Variables
-	ConstantBuffer*				m_lightCBO = nullptr;
+	ConstantBuffer*				m_lightCBO										= nullptr;
 
 	// Per Frame Constants DX11 Member Variables
-	ConstantBuffer*				m_perFrameCBO = nullptr;
+	ConstantBuffer*				m_perFrameCBO									= nullptr;
 
 	// OpenGL Context Variables
-	HDC							m_openGLDisplayContext		= nullptr;
-	HGLRC						m_openGLRenderingContext	= nullptr;
+	HDC							m_openGLDisplayContext							= nullptr;
+	HGLRC						m_openGLRenderingContext						= nullptr;
 
 	LightConstants  m_lightConstants;
 	PerFrameConstants m_perFrameConstants;
+	CameraConstants m_cameraConstants;
 
 protected:
 	std::vector<Shader*> m_loadedShaders;
