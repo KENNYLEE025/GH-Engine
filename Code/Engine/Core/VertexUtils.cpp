@@ -1182,49 +1182,58 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 	{
 		for (int sliceIndex = 0; sliceIndex < numSlices; sliceIndex++)
 		{
+			// --- Calculate quad face for sphere based on pitch and yaw
 			float pitchBottom = stackIndex * degreesPerStack;
 			float pitchTop = (stackIndex + 1) * degreesPerStack;
 			float yawLeft = sliceIndex * degreesPerSlice;
 			float yawRight = (sliceIndex + 1) * degreesPerSlice;
 
+			// --- Convert to world-space positions as four corners
 			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawLeft, radius);
 			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees(pitchBottom, yawRight, radius);
 			Vec3 topRight = center + Vec3::MakeFromPolarDegrees(pitchTop, yawRight, radius);
 			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees(pitchTop, yawLeft, radius);
 
-			float bottomV = RangeMapClamped((float)stackIndex, 0.f, (float)numStacks, UVs.m_maxs.y, UVs.m_mins.y);
-			float topV = RangeMapClamped((float)(stackIndex + 1), 0.f, (float)numStacks, UVs.m_maxs.y, UVs.m_mins.y);
+			// --- Calculate UVs for quad face (Clamp to return to original starting index for slice and stacks if current is last (wrap-around check))
 			float leftU = RangeMapClamped((float)sliceIndex, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
 			float rightU = RangeMapClamped((float)(sliceIndex + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
+			float bottomV = RangeMapClamped((float)stackIndex, 0.f, (float)numStacks, UVs.m_maxs.y, UVs.m_mins.y);
+			float topV = RangeMapClamped((float)(stackIndex + 1), 0.f, (float)numStacks, UVs.m_maxs.y, UVs.m_mins.y);
 
+			// --- Store the calculated UV's to variable
 			Vec2 bottomLeftUV = Vec2(leftU, bottomV);
 			Vec2 bottomRightUV = Vec2(rightU, bottomV);
 			Vec2 topRightUV = Vec2(rightU, topV);
 			Vec2 topLeftUV = Vec2(leftU, topV);
 
+			// --- Calculate normals for ALL corners (The normalized vector pointing from center to corner)
 			Vec3 bottomLeftNormal = (bottomLeft - center).GetNormalized();
 			Vec3 bottomRightNormal = (bottomRight - center).GetNormalized();
 			Vec3 topRightNormal = (topRight - center).GetNormalized();
 			Vec3 topLeftNormal = (topLeft - center).GetNormalized();
 
+			// --- Use worldUp as axis to rotate when moving horizontally around the sphere
 			Vec3 worldUp = Vec3(0.f, 0.f, 1.f);
 
+			// --- Calculate tangent for ALL corners (Normalized perpendicular to worldUp and normal vector)
 			Vec3 bottomLeftTangent = CrossProduct3D(worldUp, bottomLeftNormal).GetNormalized();
 			Vec3 bottomRightTangent = CrossProduct3D(worldUp, bottomRightNormal).GetNormalized();
 			Vec3 topRightTangent = CrossProduct3D(worldUp, topRightNormal).GetNormalized();
 			Vec3 topLeftTangent = CrossProduct3D(worldUp, topLeftNormal).GetNormalized();
 
+			// --- Handle the pole case (tangents cannot be zero). Default it to world positive X direction (1, 0, 0)
 			if (bottomLeftTangent == Vec3::ZERO) bottomLeftTangent = Vec3(1.f, 0.f, 0.f);
 			if (bottomRightTangent == Vec3::ZERO) bottomRightTangent = Vec3(1.f, 0.f, 0.f);
 			if (topRightTangent == Vec3::ZERO) topRightTangent = Vec3(1.f, 0.f, 0.f);
 			if (topLeftTangent == Vec3::ZERO) topLeftTangent = Vec3(1.f, 0.f, 0.f);
 
+			// --- Calculate bitangent for ALL corners (Cross product of Normal and Tangent IN THIS ORDER)
 			Vec3 bottomLeftBitangent = CrossProduct3D(bottomLeftNormal, bottomLeftTangent).GetNormalized();
 			Vec3 bottomRightBitangent = CrossProduct3D(bottomRightNormal, bottomRightTangent).GetNormalized();
 			Vec3 topRightBitangent = CrossProduct3D(topRightNormal, topRightTangent).GetNormalized();
 			Vec3 topLeftBitangent = CrossProduct3D(topLeftNormal, topLeftTangent).GetNormalized();
 
-			if (stackIndex == 0)
+			if (stackIndex == 0)	// Beginning stack
 			{
 				unsigned int index = (unsigned int)verts.size();
 
@@ -1236,7 +1245,7 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 				indices.push_back(index + 1);
 				indices.push_back(index + 2);
 			}
-			else if (stackIndex == numStacks - 1)
+			else if (stackIndex == numStacks - 1)	// End of stack
 			{
 				unsigned int index = (unsigned int)verts.size();
 
@@ -1248,7 +1257,7 @@ void AddVertsForSphere3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigned 
 				indices.push_back(index + 1);
 				indices.push_back(index + 2);
 			}
-			else
+			else		// Middle of stack
 			{
 				unsigned int index = (unsigned int)verts.size();
 
@@ -1284,6 +1293,9 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 
 	Vec3 I = cylinderRelativeAxis / height;
 
+	// --- Pick a reference axis that is not parallel to I
+	//			If the cylinder is not almost vertical, use world +Z as the reference.
+	//			If the cylinder is almost vertical, use world +Y instead.
 	Vec3 referenceAxis;
 	if (fabsf(I.z) < 0.999f)
 	{
@@ -1294,6 +1306,9 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		referenceAxis = Vec3(0.f, 1.f, 0.f);
 	}
 
+	// I = along the cylinder axis
+	// J = one sideways direction around the circular cross-section
+	// K = the other sideways direction around the circular cross-section
 	Vec3 J = CrossProduct3D(referenceAxis, I).GetNormalized();
 	Vec3 K = CrossProduct3D(I, J).GetNormalized();
 
@@ -1306,6 +1321,7 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 
 	for (int sliceCount = 0; sliceCount < numSlices; sliceCount++)
 	{
+		// --- Calculate angular range for this slice
 		float theta0 = degreesPerSlice * (float)sliceCount;
 		float theta1 = degreesPerSlice * (float)(sliceCount + 1);
 
@@ -1314,14 +1330,17 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		float cos1 = CosDegrees(theta1);
 		float sin1 = SinDegrees(theta1);
 
+		// --- Convert angle around the cylinder into radial offsets
 		Vec3 left = (J * (radius * cos0)) + (K * (radius * sin0));
 		Vec3 right = (J * (radius * cos1)) + (K * (radius * sin1));
 
+		// Build the four side-surface positions for this slice
 		Vec3 bottomLeft = bottomCenter + left;
 		Vec3 bottomRight = bottomCenter + right;
 		Vec3 topLeft = topCenter + left;
 		Vec3 topRight = topCenter + right;
 
+		// --- Calculate smooth side normals. (Because left and right are radial offsets from the cylinder axis, normalizing them gives the correct outward side normals)
 		Vec3 leftNormal = left.GetNormalized();
 		Vec3 rightNormal = right.GetNormalized();
 
@@ -1331,8 +1350,10 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		Vec3 leftTangent = CrossProduct3D(I, leftNormal).GetNormalized();
 		Vec3 rightTangent = CrossProduct3D(I, rightNormal).GetNormalized();
 
+		// --- The bitangent for the side follows the cylinder axis.
 		Vec3 sideBitangent = I;
 
+		// --- Fallback tangent (Similar to spheres but use J this time if there's a degenerate case)
 		if (leftTangent == Vec3::ZERO)
 		{
 			leftTangent = J;
@@ -1343,9 +1364,9 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 			rightTangent = J;
 		}
 
+		// --- Calculate side UVs.
 		float uLeft = RangeMapClamped((float)sliceCount, 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
 		float uRight = RangeMapClamped((float)(sliceCount + 1), 0.f, (float)numSlices, UVs.m_mins.x, UVs.m_maxs.x);
-
 		float vBottom = UVs.m_mins.y;
 		float vTop = UVs.m_maxs.y;
 
@@ -1354,11 +1375,13 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		Vec2 sideTopLeftUV = Vec2(uLeft, vTop);
 		Vec2 sideTopRightUV = Vec2(uRight, vTop);
 
+		// --- Calculate cap UVs.
 		Vec2 bottomLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 		Vec2 bottomRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(-sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 		Vec2 topLeftUV(RangeMapClamped(cos0, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin0, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 		Vec2 topRightUV(RangeMapClamped(cos1, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x), RangeMapClamped(sin1, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y));
 
+		// Calculate cap tangents, bitangents, and normals.
 		Vec3 bottomNormal = -I;
 		Vec3 topNormal = I;
 		Vec3 capTangent = J;
@@ -1367,7 +1390,7 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 
 		unsigned int index = (unsigned int)verts.size();
 
-		// Smooth cylinder side
+		// --- Smooth cylinder side
 		verts.push_back(VertexPCUTBN(bottomLeft, color, sideBottomLeftUV, leftTangent, sideBitangent, leftNormal));
 		verts.push_back(VertexPCUTBN(bottomRight, color, sideBottomRightUV, rightTangent, sideBitangent, rightNormal));
 		verts.push_back(VertexPCUTBN(topRight, color, sideTopRightUV, rightTangent, sideBitangent, rightNormal));
@@ -1376,12 +1399,12 @@ void AddVertsForCylinder3D(std::vector<VertexPCUTBN>& verts, std::vector<unsigne
 		verts.push_back(VertexPCUTBN(topRight, color, sideTopRightUV, rightTangent, sideBitangent, rightNormal));
 		verts.push_back(VertexPCUTBN(topLeft, color, sideTopLeftUV, leftTangent, sideBitangent, leftNormal));
 
-		// Flat bottom cap
+		// --- Flat bottom cap
 		verts.push_back(VertexPCUTBN(bottomCenter, color, centerUV, capTangent, bottomBitangent, bottomNormal));
 		verts.push_back(VertexPCUTBN(bottomRight, color, bottomRightUV, capTangent, bottomBitangent, bottomNormal));
 		verts.push_back(VertexPCUTBN(bottomLeft, color, bottomLeftUV, capTangent, bottomBitangent, bottomNormal));
 
-		// Flat top cap
+		// --- Flat top cap
 		verts.push_back(VertexPCUTBN(topCenter, color, centerUV, capTangent, topBitangent, topNormal));
 		verts.push_back(VertexPCUTBN(topLeft, color, topLeftUV, capTangent, topBitangent, topNormal));
 		verts.push_back(VertexPCUTBN(topRight, color, topRightUV, capTangent, topBitangent, topNormal));
