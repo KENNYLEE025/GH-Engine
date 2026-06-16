@@ -1988,3 +1988,15 @@ bool Renderer::CompileShaderToByteCode(std::vector<unsigned char>& outByteCode, 
 	shaderBlob->Release();
 	return true;
 }
+
+//------------------------------------------------------------------------------------------------
+ID3D11Device* Renderer::GetDevice() const
+{
+	return m_device;
+}
+
+//------------------------------------------------------------------------------------------------
+ID3D11DeviceContext* Renderer::GetDeviceContext() const
+{
+	return m_deviceContext;
+}

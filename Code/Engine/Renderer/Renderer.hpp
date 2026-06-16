@@ -241,6 +241,10 @@ public:
 
 	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
+	
+	// Device DX11 Member Functions
+	ID3D11Device*		GetDevice() const;
+	ID3D11DeviceContext* GetDeviceContext() const;
 
 public:
 	RenderingType				m_renderType;
