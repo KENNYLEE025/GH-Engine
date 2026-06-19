@@ -921,7 +921,6 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 			m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
 		}
 
-		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
 		DrawVertexBuffer(m_immediateVBO, numVertexes);
 	}
 }
@@ -1588,7 +1587,7 @@ void Renderer::ApplyOpenGLStatesIfChanged()
 }
 
 //------------------------------------------------------------------------------------------------
-void Renderer::SetSamplerMode(SamplerMode samplerMode)
+void Renderer::SetSamplerMode(SamplerMode samplerMode, int samplerSlot)
 {
 	m_desiredSamplerMode = samplerMode;
 
@@ -1604,6 +1603,7 @@ void Renderer::SetSamplerMode(SamplerMode samplerMode)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+		m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
 		break;
 
 	case SamplerMode::BILINEAR_WRAP:
@@ -1611,6 +1611,7 @@ void Renderer::SetSamplerMode(SamplerMode samplerMode)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+		m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
 		break;
 
 	default:

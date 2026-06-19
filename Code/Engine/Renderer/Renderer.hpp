@@ -254,7 +254,7 @@ public:
 	void			SetDX11Modes(RasterizerMode rasterizerMode, BlendMode blendMode, SamplerMode samplerMode, DepthMode depthMode);
 	void			SetBindings(Texture* texture, Shader* shader);
 	void			SetBlendMode(BlendMode blendMode);
-	void			SetSamplerMode(SamplerMode samplerMode);
+	void			SetSamplerMode(SamplerMode samplerMode, int samplerSlot = 0);
 	void			SetRasterizerMode(RasterizerMode rasterizerMode);
 	void			SetDepthMode(DepthMode depthMode);
 
