@@ -10,7 +10,6 @@ Engine::Engine(EngineConfig const& config)
 {
 	g_engine = this;
 
-
 	// Create all engine subsystems
 	if (config.m_eventsConfig.m_isEnabled)		m_events		= new EventSystem(config.m_eventsConfig);
 	if (config.m_windowConfig.m_isEnabled)		m_window		= new Window(config.m_windowConfig);
@@ -18,6 +17,7 @@ Engine::Engine(EngineConfig const& config)
 	if (config.m_devConsoleConfig.m_isEnabled)	m_console		= new DevConsole(config.m_devConsoleConfig);
 	if (config.m_inputConfig.m_isEnabled)		m_input			= new InputSystem(config.m_inputConfig);
 	if (config.m_audioConfig.m_isEnabled)		m_audio			= new AudioSystem(config.m_audioConfig);
+	if (config.m_imguiConfig.m_isEnabled)		m_imgui			= new ImGuiUtils();
 
 	// Start up all engine subsystems
 	if (config.m_eventsConfig.m_isEnabled)		m_events->Startup();
@@ -26,6 +26,7 @@ Engine::Engine(EngineConfig const& config)
 	if (config.m_devConsoleConfig.m_isEnabled)	m_console->Startup();
 	if (config.m_inputConfig.m_isEnabled)		m_input->Startup();
 	if (config.m_audioConfig.m_isEnabled)		m_audio->Startup();
+	if (config.m_imguiConfig.m_isEnabled)		m_imgui->Startup(m_window->GetHwnd(), m_renderer);
 
 	DebugRenderConfig debugRendererConfig;
 	debugRendererConfig.m_renderer = m_renderer;
@@ -42,6 +43,7 @@ Engine::~Engine()
 	if (m_audio)	m_audio->Shutdown();
 	if (m_input)	m_input->Shutdown();
 	if (m_console)	m_console->Shutdown();
+	if (m_imgui)	m_imgui->Shutdown();
 	if (m_renderer)	m_renderer->Shutdown();
 	if (m_window)	m_window->Shutdown();
 	if (m_events)	m_events->Shutdown();
@@ -55,6 +57,9 @@ Engine::~Engine()
 
 	delete m_console;
 	m_console = nullptr;
+
+	delete m_imgui;
+	m_imgui = nullptr;
 
 	delete m_renderer;
 	m_renderer = nullptr;	
@@ -73,10 +78,11 @@ void Engine::BeginFrame()
 
 	if (m_events)	m_events->BeginFrame();
 	if (m_window)	m_window->BeginFrame();
-	if (m_renderer) m_renderer->BeginFrame();
-	if (m_console)	m_console->BeginFrame();
 	if (m_input)	m_input->BeginFrame();
 	if (m_audio)	m_audio->BeginFrame();
+	if (m_renderer) m_renderer->BeginFrame();
+	if (m_imgui)	m_imgui->BeginFrame();
+	if (m_console)	m_console->BeginFrame();
 
 	DebugRenderBeginFrame();
 }
@@ -84,12 +90,74 @@ void Engine::BeginFrame()
 //-----------------------------------------------------------------------------------------------
 void Engine::EndFrame()
 {
-	if (m_events)	m_events->EndFrame();
-	if (m_input)	m_input->EndFrame();
+	DebugRenderEndFrame();
+
+	if (m_imgui)	m_imgui->EndFrame();
 	if (m_console)	m_console->EndFrame();
+	if (m_audio)	m_audio->EndFrame();
+	if (m_input)	m_input->EndFrame();
 	if (m_renderer)	m_renderer->EndFrame();
 	if (m_window)	m_window->EndFrame();
-	if (m_audio)	m_audio->EndFrame();
+	if (m_events)	m_events->EndFrame();
+}
 
-	DebugRenderEndFrame();
+//-----------------------------------------------------------------------------------------------
+bool Engine::IsDevConsoleTakingInput() const
+{
+	return m_console != nullptr && m_console->GetMode() != HIDDEN;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Engine::IsImGuiTakingKeyboardInput() const
+{
+	if (IsDevConsoleTakingInput())
+	{
+		return false;
+	}
+
+	return m_imgui != nullptr && m_imgui->IsEnabled() && m_imgui->WantsKeyboard();
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Engine::IsImGuiTakingMouseInput() const
+{
+	if (IsDevConsoleTakingInput())
+	{
+		return false;
+	}
+
+	return m_imgui != nullptr && m_imgui->IsEnabled() && m_imgui->WantsMouse();
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Engine::IsGameKeyboardInputAllowed() const
+{
+	return !IsDevConsoleTakingInput() && !IsImGuiTakingKeyboardInput();
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Engine::IsGameMouseInputAllowed() const
+{
+	return !IsDevConsoleTakingInput() && !IsImGuiTakingMouseInput();
+}
+
+//-----------------------------------------------------------------------------------------------
+bool Engine::ShouldUsePointerCursor() const
+{
+	if (IsDevConsoleTakingInput())
+	{
+		return true;
+	}
+
+	if (m_imgui != nullptr && m_imgui->IsEnabled() && m_imgui->IsDemoWindowEnabled())
+	{
+		return true;
+	}
+
+	if (IsImGuiTakingMouseInput() || IsImGuiTakingKeyboardInput())
+	{
+		return true;
+	}
+
+	return false;
 }

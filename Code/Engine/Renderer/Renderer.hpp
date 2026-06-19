@@ -115,13 +115,34 @@ using HDC = HDC__*;
 using HGLRC = HGLRC__*;
 
 //------------------------------------------------------------------------------------------------
+struct LightProperties
+{
+	Vec4 c_color;
+
+	Vec3 c_worldPosition;
+	float c_firstPadding;
+
+	Vec3 c_spotForward;
+	float c_ambience;
+
+	float innerRadius;
+	float outerRadius;
+	float innerDotProductThreshold;
+	float outerDotProductThreshold;
+};
+
+//------------------------------------------------------------------------------------------------
 struct LightConstants
 {
 	Vec3  SunDirection;
 	float SunIntensity;
 
+	Vec4 SunColor;
+	int NumLights;
+	LightProperties lightProperties[8];
+
 	float AmbientIntensity;
-	Vec3  Padding; // aligns to 16 bytes
+	Vec2  LIGHTPADDING; // aligns to 16 bytes
 };
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -237,7 +258,7 @@ public:
 	void			SetRasterizerMode(RasterizerMode rasterizerMode);
 	void			SetDepthMode(DepthMode depthMode);
 
-	void SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding);
+	void			SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding);
 
 	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
@@ -271,7 +292,7 @@ public:
 	// Sampling DX11 Member Variables
 	ID3D11SamplerState*			m_samplerState									= nullptr;
 	SamplerMode					m_desiredSamplerMode							= SamplerMode::POINT_CLAMP;
-	ID3D11SamplerState* m_samplerStates[(int)(SamplerMode::COUNT)]				= {};
+	ID3D11SamplerState*			m_samplerStates[(int)(SamplerMode::COUNT)]				= {};
 
 	// Depth Stencil DX11 Member Variables
 	ID3D11Texture2D*			m_depthStencilTexture							= nullptr;

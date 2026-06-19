@@ -43,8 +43,8 @@
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
-static const int k_lightConstantSlot = 1;
-static const int k_perFrameConstantSlot = 4;
+static const int k_lightConstantSlot = 8;		// TODO: MAYBE MOVE TO GAME CODE 
+static const int k_perFrameConstantSlot = 1;
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Renderer::Renderer(RendererConfig const& config)

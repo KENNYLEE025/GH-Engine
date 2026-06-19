@@ -1,12 +1,13 @@
 #pragma once
 
 #include "Engine/Audio/AudioSystem.hpp"
+#include "Engine/Core/Clock.hpp"
 #include "Engine/Core/DevConsole.hpp"
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
+#include "Engine/Tools/ImGuiUtils.hpp"
 #include "Engine/Window/Window.hpp"
-#include "Engine/Core/Clock.hpp"
 
 //-----------------------------------------------------------------------------------------------
 class Engine;
@@ -16,6 +17,7 @@ class InputSystem;
 class AudioSystem;
 class EventSystem;
 class DevConsole;
+class ImGuiUtils;
 
 //-----------------------------------------------------------------------------------------------
 extern Engine* g_engine;
@@ -29,6 +31,7 @@ struct EngineConfig
 	InputConfig			m_inputConfig;
 	RendererConfig		m_renderConfig;
 	WindowConfig		m_windowConfig;
+	ImGuiConfig			m_imguiConfig;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -41,6 +44,13 @@ public:
 	void			BeginFrame();
 	void			EndFrame();
 
+	bool			IsDevConsoleTakingInput() const;
+	bool			IsImGuiTakingKeyboardInput() const;
+	bool			IsImGuiTakingMouseInput() const;
+	bool			IsGameKeyboardInputAllowed() const;
+	bool			IsGameMouseInputAllowed() const;
+	bool			ShouldUsePointerCursor() const;
+
 public:
 	Window*			m_window		= nullptr;
 	Renderer*		m_renderer		= nullptr;
@@ -48,7 +58,8 @@ public:
 	AudioSystem*	m_audio			= nullptr;
 	EventSystem*	m_events		= nullptr;
 	DevConsole*		m_console		= nullptr;
-	
+	ImGuiUtils*		m_imgui			= nullptr;
+
 	Clock&			m_systemClock;
 
 public:

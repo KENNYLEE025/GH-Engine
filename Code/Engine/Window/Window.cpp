@@ -4,9 +4,18 @@
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include "ThirdParty/ImGui/imgui.h"
+#include "ThirdParty/ImGui/imgui_impl_win32.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
+	HWND hWnd,
+	UINT msg,
+	WPARAM wParam,
+	LPARAM lParam
+);
 
 //-----------------------------------------------------------------------------------------------
 Window::Window(WindowConfig const& config)
@@ -62,6 +71,15 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 {
 	// Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
 	// This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
+
+	if (g_engine != nullptr && g_engine->m_imgui != nullptr && g_engine->m_imgui->IsEnabled() && !g_engine->IsDevConsoleTakingInput())
+	{
+		if (ImGui_ImplWin32_WndProcHandler(windowHandle, wmMessageCode, wParam, lParam))
+		{
+			return true;
+		}
+	}
+
 
 	switch (wmMessageCode)
 	{
@@ -171,15 +189,15 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 //-----------------------------------------------------------------------------------------------
 void Window::CreateOSWindow()
 {
-	HMODULE applicationInstanceHandle = ::GetModuleHandle(NULL);
+	HMODULE applicationInstanceHandle = ::GetModuleHandle(NULL);								// Windows knows which application owns this window/class/resources.
 
-	::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+	::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);				// Do not automatically scale/blurry-stretch my app. Manually handle high-DPI displays properly
 
 	// Define a window style/class
 	WNDCLASSEX windowClassDescription;
 	memset(&windowClassDescription, 0, sizeof(windowClassDescription));
 	windowClassDescription.cbSize = sizeof(windowClassDescription);
-	windowClassDescription.style = CS_OWNDC; // Redraw on move, request own Display Context
+	windowClassDescription.style = CS_OWNDC;													// Redraw on move, request own Display Context
 	windowClassDescription.lpfnWndProc = static_cast<WNDPROC>(WindowsMessageHandlingProcedure); // Register our Windows message-handling function
 	windowClassDescription.hInstance = ::GetModuleHandle(NULL);
 	windowClassDescription.hIcon = NULL;

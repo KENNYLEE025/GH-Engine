@@ -32,6 +32,8 @@ public:
 	bool WantsKeyboard() const;
 	bool WantsMouse() const;
 
+	bool WantsControllerButton() const;
+
 private:
 	Renderer* m_renderer = nullptr;
 

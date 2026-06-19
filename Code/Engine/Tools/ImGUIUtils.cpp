@@ -11,16 +11,8 @@
 //-----------------------------------------------------------------------------------------------
 void ImGuiUtils::Startup(void* windowHandle, Renderer* renderer)
 {
-	if (m_hasStarted)
-	{
-		return;
-	}
-
-	if (windowHandle == nullptr || renderer == nullptr)
-	{
-		return;
-	}
-
+	if (m_hasStarted)	return;
+	if (windowHandle == nullptr || renderer == nullptr)	return;
 	m_renderer = renderer;
 
 	IMGUI_CHECKVERSION();
@@ -28,17 +20,15 @@ void ImGuiUtils::Startup(void* windowHandle, Renderer* renderer)
 
 	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+	io.IniFilename = nullptr;
 
 	ImGui::StyleColorsDark();
 
 	HWND hwnd = static_cast<HWND>(windowHandle);
 
 	ImGui_ImplWin32_Init(hwnd);
-
-	ImGui_ImplDX11_Init(
-		m_renderer->GetDevice(),
-		m_renderer->GetDeviceContext()
-	);
+	ImGui_ImplDX11_Init(m_renderer->GetDevice(), m_renderer->GetDeviceContext());
 
 	m_hasStarted = true;
 }
@@ -46,10 +36,7 @@ void ImGuiUtils::Startup(void* windowHandle, Renderer* renderer)
 //-----------------------------------------------------------------------------------------------
 void ImGuiUtils::Shutdown()
 {
-	if (!m_hasStarted)
-	{
-		return;
-	}
+	if (!m_hasStarted)		return;
 
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
@@ -62,10 +49,7 @@ void ImGuiUtils::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void ImGuiUtils::BeginFrame()
 {
-	if (!m_isEnabled || !m_hasStarted)
-	{
-		return;
-	}
+	if (!m_isEnabled || !m_hasStarted)	return;
 
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
@@ -75,10 +59,7 @@ void ImGuiUtils::BeginFrame()
 //-----------------------------------------------------------------------------------------------
 void ImGuiUtils::RenderDemoWindow()
 {
-	if (!m_isEnabled || !m_hasStarted)
-	{
-		return;
-	}
+	if (!m_isEnabled || !m_hasStarted)	return;
 
 	if (m_showDemoWindow)
 	{
@@ -89,10 +70,7 @@ void ImGuiUtils::RenderDemoWindow()
 //-----------------------------------------------------------------------------------------------
 void ImGuiUtils::EndFrame()
 {
-	if (!m_isEnabled || !m_hasStarted)
-	{
-		return;
-	}
+	if (!m_isEnabled || !m_hasStarted)	return;
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -119,10 +97,7 @@ void ImGuiUtils::ToggleEnabled()
 //-----------------------------------------------------------------------------------------------
 bool ImGuiUtils::WantsKeyboard() const
 {
-	if (!m_isEnabled || !m_hasStarted)
-	{
-		return false;
-	}
+	if (!m_isEnabled || !m_hasStarted)	return false;
 
 	return ImGui::GetIO().WantCaptureKeyboard;
 }
@@ -130,10 +105,7 @@ bool ImGuiUtils::WantsKeyboard() const
 //-----------------------------------------------------------------------------------------------
 bool ImGuiUtils::WantsMouse() const
 {
-	if (!m_isEnabled || !m_hasStarted)
-	{
-		return false;
-	}
+	if (!m_isEnabled || !m_hasStarted)	return false;
 
 	return ImGui::GetIO().WantCaptureMouse;
 }
