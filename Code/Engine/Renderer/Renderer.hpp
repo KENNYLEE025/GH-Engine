@@ -119,7 +119,7 @@ struct Lights
 {
 	Vec4 c_color;
 
-	Vec3 c_worldPosition;
+	Vec3 c_lightWorldPosition;
 	float c_firstPadding = 0.f;
 
 	Vec3 c_spotForward;
