@@ -953,7 +953,13 @@ void Renderer::DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes)
 		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
 		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
 
-		m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
+		ID3D11SamplerState* samplers[3] =
+		{
+			m_samplerState,
+			m_samplerState,
+			m_samplerState
+		};
+		m_deviceContext->PSSetSamplers(0, 3, samplers);
 
 		DrawVertexBuffer(m_immediateVBO_PCUTBN, numVertexes);
 	}
@@ -1567,7 +1573,14 @@ void Renderer::SetStatesIfChanged()
 		
 	GUARANTEE_OR_DIE(desiredSamplerState != nullptr, "Requested sampler mode has no created sampler state");
 	m_samplerState = desiredSamplerState;
-	m_deviceContext->PSSetSamplers(0, 1, &m_samplerState);
+
+	ID3D11SamplerState* samplers[3] =
+	{
+		m_samplerState,
+		m_samplerState,
+		m_samplerState
+	};
+	m_deviceContext->PSSetSamplers(0, 3, samplers);
 
 #if defined(ENGINE_DEBUG_RENDER)
 	ID3D11DepthStencilState* cur = nullptr;
