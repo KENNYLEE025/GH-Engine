@@ -84,6 +84,16 @@ void Rgba8::GetAsFloats(float* colorAsFloats) const
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec4 Rgba8::GetAsVec4() const
+{
+	float const floatR = static_cast<float>(r) / 255.f;
+	float const floatG = static_cast<float>(g) / 255.f;
+	float const floatB = static_cast<float>(b) / 255.f;
+	float const floatA = static_cast<float>(a) / 255.f;
+	return Vec4(floatR, floatG, floatB, floatA);
+}
+
+//-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::DARK_RED	= Rgba8(127, 0, 0, 255);
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
 const Rgba8 Rgba8::ORANGE	= Rgba8(255, 127, 0, 255);

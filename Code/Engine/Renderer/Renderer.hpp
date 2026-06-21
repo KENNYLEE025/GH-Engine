@@ -115,34 +115,32 @@ using HDC = HDC__*;
 using HGLRC = HGLRC__*;
 
 //------------------------------------------------------------------------------------------------
-struct LightProperties
+struct Lights
 {
 	Vec4 c_color;
 
 	Vec3 c_worldPosition;
-	float c_firstPadding;
+	float c_firstPadding = 0.f;
 
 	Vec3 c_spotForward;
-	float c_ambience;
+	float c_ambience = 0.f;
 
-	float innerRadius;
-	float outerRadius;
-	float innerDotProductThreshold;
-	float outerDotProductThreshold;
+	float innerRadius = 0.f;
+	float outerRadius = 0.f;
+	float innerDotProductThreshold = 0.f;
+	float outerDotProductThreshold = 0.f;
 };
 
 //------------------------------------------------------------------------------------------------
 struct LightConstants
 {
-	Vec3  SunDirection;
-	float SunIntensity;
+	// Vec3  SunDirection;
+	// float SunIntensity;
 
 	Vec4 SunColor;
-	int NumLights;
-	LightProperties lightProperties[8];
-
-	float AmbientIntensity;
-	Vec2  LIGHTPADDING; // aligns to 16 bytes
+	Vec3 SunNormal;
+	int NumLights = 0;
+	Lights lightProperties[8];
 };
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -243,7 +241,7 @@ public:
 	void			BindConstantBuffer(int slot, ConstantBuffer* cbo);
 
 	// Light Constants (DirectX 11)
-	void			SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity);
+	void			SetLightConstants(LightConstants const& lightConstants);
 
 	// Per Frame Constants (DirectX 11)
 	void			SetPerFrameConstants(float floatTime, int debugInt, float debugFloat, float padding);
@@ -260,8 +258,9 @@ public:
 
 	void			SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding);
 
+
 	// Model Constants function
-	void			SetModelConstants(const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE);
+	void			SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8& modelColor = Rgba8::WHITE);
 	
 	// Device DX11 Member Functions
 	ID3D11Device*		GetDevice() const;

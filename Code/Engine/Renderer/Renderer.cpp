@@ -43,7 +43,7 @@
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 static const int k_cameraConstantSlot = 2;
 static const int k_modelConstantSlot = 3;
-static const int k_lightConstantSlot = 8;		// TODO: MAYBE MOVE TO GAME CODE 
+static const int k_lightConstantSlot = 4;
 static const int k_perFrameConstantSlot = 1;
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1497,6 +1497,7 @@ void Renderer::BindConstantBuffer(int slot, ConstantBuffer* cbo)
 	m_deviceContext->PSSetConstantBuffers(slot, 1, &cbo->m_buffer);
 }
 
+
 //------------------------------------------------------------------------------------------------
 void Renderer::SetDX11Modes(RasterizerMode rasterizerMode, BlendMode blendMode, SamplerMode samplerMode, DepthMode depthMode)
 {
@@ -1743,11 +1744,9 @@ void Renderer::SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8
 }
 
 //------------------------------------------------------------------------------------------------
-void Renderer::SetLightConstants(Vec3 const& sunDirection, float sunIntensity, float ambientIntensity)
+void Renderer::SetLightConstants(LightConstants const& lightConstants)
 {
-	m_lightConstants.SunDirection = sunDirection;
-	m_lightConstants.SunIntensity = sunIntensity;
-	m_lightConstants.AmbientIntensity = ambientIntensity;
+	m_lightConstants = lightConstants;
 
 	if (m_renderType == RenderingType::OPENGL)
 	{

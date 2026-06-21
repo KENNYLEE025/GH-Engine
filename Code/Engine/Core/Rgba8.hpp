@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/Math/Vec4.hpp"
 //-----------------------------------------------------------------------------------------------
 struct Rgba8
 {
@@ -23,6 +24,7 @@ public:
 	Rgba8		InvertColor() const;
 
 	void		GetAsFloats(float* colorAsFloats) const;
+	Vec4		GetAsVec4() const;
 
 	bool operator==(Rgba8 const& compare);
 
