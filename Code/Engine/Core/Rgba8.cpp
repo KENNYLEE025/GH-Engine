@@ -94,6 +94,16 @@ Vec4 Rgba8::GetAsVec4() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Rgba8 Rgba8::ConvertColor_Vec4ToRGBA(Vec4 colorVector) const
+{
+	unsigned char color_r = static_cast<unsigned char>(colorVector.x * 255.f);
+	unsigned char color_g = static_cast<unsigned char>(colorVector.y * 255.f);
+	unsigned char color_b = static_cast<unsigned char>(colorVector.z * 255.f);
+	unsigned char color_a = static_cast<unsigned char>(colorVector.w * 255.f);
+	return Rgba8(color_r, color_g, color_b, color_a);
+}
+
+//-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::DARK_RED	= Rgba8(127, 0, 0, 255);
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
 const Rgba8 Rgba8::ORANGE	= Rgba8(255, 127, 0, 255);

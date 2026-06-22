@@ -26,6 +26,8 @@ public:
 	void		GetAsFloats(float* colorAsFloats) const;
 	Vec4		GetAsVec4() const;
 
+	Rgba8 ConvertColor_Vec4ToRGBA(Vec4 color) const;
+
 	bool operator==(Rgba8 const& compare);
 
 public:
