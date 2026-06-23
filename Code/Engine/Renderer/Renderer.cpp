@@ -603,8 +603,8 @@ void Renderer::CreateDefaultBuffers()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::CreateDefaultAssets()
 {
+	// Default White Image
 	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
-	
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		m_defaultShader = CreateShader("Default", g_defaultShaderSource);
@@ -617,6 +617,8 @@ void Renderer::CreateDefaultAssets()
 	{
 		m_defaultTexture = CreateTextureFromData("Default", defaultImage.GetDimensions(), 4, (uint8_t*)defaultImage.GetRawData());
 	}
+
+		
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
