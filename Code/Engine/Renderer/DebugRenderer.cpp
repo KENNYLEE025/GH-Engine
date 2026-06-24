@@ -190,7 +190,6 @@ void DebugRenderWorld(const Camera& camera)
 	if (!m_isDebugRenderVisible)	return;
 	
 	m_config.m_renderer->BeginCamera(camera);
-	
 
 	m_config.m_renderer->SetBlendMode(BlendMode::OPAQUE);
 	m_config.m_renderer->SetDepthMode(DepthMode::DISABLED);
