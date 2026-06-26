@@ -1,3 +1,4 @@
+/// THIS WILL BE DEPRECATED IN FUTURE DEVELOPMENTS
 #pragma once
 
 #include "Engine/Core/Vertex.hpp"

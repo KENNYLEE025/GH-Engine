@@ -1,3 +1,5 @@
+/// THIS WILL BE DEPRECATED IN FUTURE DEVELOPMENTS
+
 #include "Engine/Core/OBJLoader.hpp"
 #include "Engine/Core/FileUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
@@ -41,7 +43,7 @@ bool OBJLoader::LoadOBJToVertexArray(std::vector<VertexPCUTBN>& outVerts, std::s
 
 		// Fan triangulation:
 		// quad [0,1,2,3] => triangles (0,1,2) and (0,2,3)
-		for (size_t i = 1; i + 1 < face.m_indices.size(); ++i)
+		for (int i = 1; i + 1 < (int)face.m_indices.size(); i++)
 		{
 			VertexPCUTBN v0 = MakeVertexFromOBJIndex(face.m_indices[0], positions, uvs, normals, options);
 			VertexPCUTBN v1 = MakeVertexFromOBJIndex(face.m_indices[i], positions, uvs, normals, options);
@@ -132,7 +134,7 @@ bool OBJLoader::LoadOBJToModel(OBJModel& outModel, std::string const& filename, 
 
 		std::vector<VertexPCUTBN>& verts = outModel.m_submeshes[submeshIndex].m_verts;
 
-		for (size_t i = 1; i + 1 < face.m_indices.size(); ++i)
+		for (int i = 1; i + 1 < (int)face.m_indices.size(); i++)
 		{
 			VertexPCUTBN v0 = MakeVertexFromOBJIndex(face.m_indices[0], positions, uvs, normals, options);
 			VertexPCUTBN v1 = MakeVertexFromOBJIndex(face.m_indices[i], positions, uvs, normals, options);
