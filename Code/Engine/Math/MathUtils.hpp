@@ -1,12 +1,12 @@
 #pragma once
 
-#include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/Vec4.hpp"
+#include "Engine/Math/Vec3.hpp"
+#include "Engine/Core/Rgba8.hpp"
 
-//-----------------------------------------------------------------------------------------------
-struct	Vec2;
-struct	Vec3;
-struct	Vec4;
+// -----------------------------------------------------------------------------------------------
 class	FloatRange;
 struct	IntVec2;
 struct	AABB2;
@@ -17,7 +17,7 @@ struct	Plane3;
 
 //-----------------------------------------------------------------------------------------------
 constexpr float PI = 3.14159265358979323846f;
-
+constexpr float EPSILON = 0.00001f;
 //-----------------------------------------------------------------------------------------------
 enum class BillboardType
 {
@@ -168,3 +168,7 @@ float GetMax(float a, float b);
 float GetMin(float a, float b);
 int GetMax(int a, int b);
 int GetMin(int a, int b);
+
+bool AreVectorsAlmostEqual(Vec3 compareA, Vec3 compareB);
+bool AreVectorsAlmostEqual(Vec2 compareA, Vec2 compareB);
+bool AreColorsEqual(Rgba8 compareA, Rgba8 compareB);

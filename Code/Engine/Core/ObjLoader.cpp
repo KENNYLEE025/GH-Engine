@@ -282,7 +282,7 @@ void OBJLoader::ParseOBJText(std::string const& objText, std::vector<Vec3>& outP
 
 			for (size_t tokenIndex = 1; tokenIndex < tokens.size(); ++tokenIndex)
 			{
-				OBJVertexIndex index;
+				OBJVertexIndex_Old index;
 				if (ParseFaceToken(tokens[tokenIndex], index))
 				{
 					face.m_indices.push_back(index);
@@ -298,9 +298,9 @@ void OBJLoader::ParseOBJText(std::string const& objText, std::vector<Vec3>& outP
 }
 
 //-----------------------------------------------------------------------------------------------
-bool OBJLoader::ParseFaceToken(std::string const& token, OBJVertexIndex& outIndex)
+bool OBJLoader::ParseFaceToken(std::string const& token, OBJVertexIndex_Old& outIndex)
 {
-	outIndex = OBJVertexIndex();
+	outIndex = OBJVertexIndex_Old();
 
 	Strings parts = SplitStringOnDelimiter(token, '/');
 
@@ -323,7 +323,7 @@ bool OBJLoader::ParseFaceToken(std::string const& token, OBJVertexIndex& outInde
 }
 
 //-----------------------------------------------------------------------------------------------
-VertexPCUTBN OBJLoader::MakeVertexFromOBJIndex(OBJVertexIndex const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions const& options)
+VertexPCUTBN OBJLoader::MakeVertexFromOBJIndex(OBJVertexIndex_Old const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions const& options)
 {
 	VertexPCUTBN vert = {};
 	vert.m_position = Vec3::ZERO;

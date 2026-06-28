@@ -20,7 +20,7 @@ struct OBJImportOptions
 };
 
 //-----------------------------------------------------------------------------------------------
-struct OBJVertexIndex
+struct OBJVertexIndex_Old
 {
 	int m_positionIndex = -1;
 	int m_uvIndex = -1;
@@ -44,7 +44,7 @@ struct OBJModel
 //-----------------------------------------------------------------------------------------------
 struct OBJFace
 {
-	std::vector<OBJVertexIndex> m_indices;
+	std::vector<OBJVertexIndex_Old> m_indices;
 	std::string m_materialName;
 };
 
@@ -56,12 +56,12 @@ public:
 	static bool LoadOBJToModel(OBJModel& outModel, std::string const& filename, OBJImportOptions const& options = OBJImportOptions());
 
 private:
-	OBJVertexIndex m_objVertexIndex;
+	OBJVertexIndex_Old m_objVertexIndex;
 
 private:
 	static void ParseOBJText(std::string const& objText, std::vector<Vec3>& outPositions, std::vector<Vec2>& outUVs, std::vector<Vec3>& outNormals, std::vector<OBJFace>& outFaces, std::string& outMaterialLibName);
-	static bool ParseFaceToken(std::string const& token, OBJVertexIndex& outIndex);
-	static VertexPCUTBN MakeVertexFromOBJIndex(OBJVertexIndex const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions const& options);
+	static bool ParseFaceToken(std::string const& token, OBJVertexIndex_Old& outIndex);
+	static VertexPCUTBN MakeVertexFromOBJIndex(OBJVertexIndex_Old const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions const& options);
 
 	static Vec3 ApplyImportOptionsToPosition(Vec3 const& position, OBJImportOptions const& options);
 	static Vec3 ApplyImportOptionsToNormal(Vec3 const& normal, OBJImportOptions const& options);

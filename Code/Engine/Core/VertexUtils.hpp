@@ -74,3 +74,14 @@ void AddVertsForCylinder3D			(std::vector<VertexPCUTBN>& verts, std::vector<unsi
 void AddVertsForCone3D				(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, const Vec3& start, const Vec3& end, float radius, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32);
 void AddVertsForOBB3D				(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, OBB3 orientedBox, Rgba8 color = Rgba8::WHITE);
 void AddVertsForArrow3D				(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indices, Vec3 const& start, Vec3 const& end, float radius, Rgba8 const& color = Rgba8::WHITE, int numSlices = 32);
+
+
+// OBJ Utilities-------------------------------------------------------
+void GenerateNormalsPerSurface(std::vector<VertexPCUTBN>& verts);
+void GenerateNormalsPerVertex(std::vector<VertexPCUTBN>& verts);
+void GenerateNormalsFromSmoothingGroups(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int> const& indexes, std::vector<int> smoothingGroup);
+void Indexify(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes);
+void GenerateTangentsFromUVs(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes);
+void GenerateTangentsArbitrary(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes);
+
+bool IsVertexPCUTBNEqual(VertexPCUTBN compareA, VertexPCUTBN compareB);

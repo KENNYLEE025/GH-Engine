@@ -213,6 +213,7 @@ public:
 	void			DrawVertexArray(int numVertexes, Vertex const* vertexes);
 	void			DrawVertexArray(int numVertexes, VertexPCUTBN const* vertexes);
 	void			BindTexture(Texture* textureOrNull, int textureSlotNumber = 0);
+	void			BindTextureByName(std::string textureName, int textureSlotNumber = 0);
 
 	// Shader functions
 	Shader*			CreateShader(char const* shaderName, char const* shaderSource, VertexType vertexType = VertexType::Vertex_PCU);
@@ -318,6 +319,16 @@ protected:
 
 	Shader* m_currentShader = nullptr;
 	Shader* m_defaultShader = nullptr;
+
+	Texture* m_defaultNormalTexture = nullptr;
+	std::string m_normalTextureName = "DefaultNormalTexture";
+	
+	Texture* m_defaultSGETexture = nullptr;		// Spec Gloss Emit
+	std::string m_sgeTextureName = "DefaultSGETexture";
+
+	Texture* m_defaultMissingTexture = nullptr;
+	std::string m_missingTextureName = "MissingTexture";
+
 
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;

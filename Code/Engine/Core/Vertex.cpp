@@ -1,4 +1,5 @@
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Vertex::Vertex( Vertex const& copyFrom )

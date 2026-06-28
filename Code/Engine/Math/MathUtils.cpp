@@ -1,5 +1,3 @@
-#include "MathUtils.hpp"
-#include "MathUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 #include "Engine/Math/AABB2.hpp"
@@ -15,6 +13,8 @@
 #include "Engine/Renderer/Camera.hpp"
 
 #include <cmath>
+
+
 
 //-----------------------------------------------------------------------------------------------
 float ConvertDegreesToRadians(float degrees) 
@@ -1209,4 +1209,28 @@ int GetMin(int a, int b)
 		return a;
 	}
 	return b;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool AreVectorsAlmostEqual(Vec3 compareA, Vec3 compareB)
+{
+	return AbsValue(compareA.x - compareB.x) < EPSILON
+		&& AbsValue(compareA.y - compareB.y) < EPSILON
+		&& AbsValue(compareA.z - compareB.z) < EPSILON;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool AreVectorsAlmostEqual(Vec2 compareA, Vec2 compareB)
+{
+	return AbsValue(compareA.x - compareB.x) < EPSILON
+		&& AbsValue(compareA.y - compareB.y) < EPSILON;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool AreColorsEqual(Rgba8 compareA, Rgba8 compareB)
+{
+	return compareA.r == compareB.r
+		&& compareA.g == compareB.g
+		&& compareA.b == compareB.b
+		&& compareA.a == compareB.a;
 }

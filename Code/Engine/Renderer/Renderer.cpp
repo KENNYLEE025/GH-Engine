@@ -604,7 +604,17 @@ void Renderer::CreateDefaultBuffers()
 void Renderer::CreateDefaultAssets()
 {
 	// Default White Image
-	Image defaultImage(IntVec2(2, 2), Rgba8::WHITE);
+	Image defaultImage = Image(IntVec2(2, 2), Rgba8::WHITE);
+	
+	Image missingNormalTexture = Image(IntVec2(2, 2), Rgba8(127, 127, 255, 255));
+
+	Image missingSGEImage = Image(IntVec2(2, 2), Rgba8(127, 127, 0, 255));
+	
+	Image missingTexture = Image(IntVec2(2, 2), Rgba8::BLACK);
+	missingTexture.SetTexelColor(IntVec2(0, 0), Rgba8::MAGENTA);
+	missingTexture.SetTexelColor(IntVec2(1, 1), Rgba8::MAGENTA);
+
+
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		m_defaultShader = CreateShader("Default", g_defaultShaderSource);
@@ -612,6 +622,11 @@ void Renderer::CreateDefaultAssets()
 		m_currentShader = m_defaultShader;
 
 		m_defaultTexture = CreateTextureFromImage(defaultImage);
+
+		m_defaultNormalTexture = CreateTextureFromImage(missingNormalTexture);
+		m_defaultSGETexture = CreateTextureFromImage(missingSGEImage);
+		m_defaultMissingTexture = CreateTextureFromImage(missingTexture);
+
 	}
 	else if (m_renderType == RenderingType::OPENGL)
 	{
@@ -1060,6 +1075,23 @@ void Renderer::BindTexture(Texture* texture, int textureSlotNumber)
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &texture->m_shaderResourceView);
+	}
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void Renderer::BindTextureByName(std::string textureName, int textureSlotNumber)
+{
+	if (m_normalTextureName == textureName)
+	{
+		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultNormalTexture->m_shaderResourceView);
+	}
+	else if (m_sgeTextureName == textureName)
+	{
+		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultSGETexture->m_shaderResourceView);
+	}
+	else
+	{
+		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultTexture->m_shaderResourceView);
 	}
 }
 

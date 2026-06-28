@@ -1,5 +1,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 
+#include "Engine/Core/EngineCommon.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/AABB3.hpp"
@@ -1632,3 +1634,395 @@ void AddVertsForBillboardQuad3D(std::vector<VertexPCUTBN>& verts, Vec3 const& bo
 }
 
 #pragma endregion VertexPCUTBN
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void GenerateNormalsPerSurface(std::vector<VertexPCUTBN>& verts)
+{
+	if (verts.empty())	return;
+	GUARANTEE_OR_DIE((verts.size() % 3) == 0, "GenerateNormalsPerSurface requires triangle-list verts");
+
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex += 3)
+	{
+		VertexPCUTBN& v0 = verts[vertIndex + 0];
+		VertexPCUTBN& v1 = verts[vertIndex + 1];
+		VertexPCUTBN& v2 = verts[vertIndex + 2];
+
+		Vec3 edge01 = v1.m_position - v0.m_position;
+		Vec3 edge02 = v2.m_position - v0.m_position;
+
+		Vec3 surfaceNormal = CrossProduct3D(edge01, edge02);
+		if (surfaceNormal.GetLengthSquared() > 0.f)
+		{
+			surfaceNormal = surfaceNormal.GetNormalized();
+		}
+		else
+		{
+			surfaceNormal = Vec3(0.f, 0.f, 1.f);
+		}
+
+		v0.m_normal = surfaceNormal;
+		v1.m_normal = surfaceNormal;
+		v2.m_normal = surfaceNormal;
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void GenerateNormalsPerVertex(std::vector<VertexPCUTBN>& verts)
+{
+	if (verts.empty())	return;
+	GUARANTEE_OR_DIE((verts.size() % 3) == 0, "GenerateNormalsPerSurface requires triangle-list verts");
+
+	for (VertexPCUTBN& vert : verts)
+	{
+		vert.m_normal = Vec3::ZERO;
+	}
+
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex += 3)
+	{
+		VertexPCUTBN& v0 = verts[vertIndex + 0];
+		VertexPCUTBN& v1 = verts[vertIndex + 1];
+		VertexPCUTBN& v2 = verts[vertIndex + 2];
+
+		Vec3 edge01 = v1.m_position - v0.m_position;
+		Vec3 edge02 = v2.m_position - v0.m_position;
+
+		Vec3 surfaceNormal = CrossProduct3D(edge01, edge02);
+		if (surfaceNormal.GetLengthSquared() > 0.f)
+		{
+			surfaceNormal = surfaceNormal.GetNormalized();
+		}
+		else
+		{
+			continue;
+		}
+
+		for (VertexPCUTBN& vert : verts)
+		{
+			if (AreVectorsAlmostEqual(vert.m_position, v0.m_position) || AreVectorsAlmostEqual(vert.m_position, v1.m_position) || AreVectorsAlmostEqual(vert.m_position, v2.m_position))
+			{
+				vert.m_normal += surfaceNormal;
+			}
+		}
+	}
+
+	for (VertexPCUTBN& vert : verts)
+	{
+		if (vert.m_normal.GetLengthSquared() > 0.f)
+		{
+			vert.m_normal = vert.m_normal.GetNormalized();
+		}
+		else
+		{
+			vert.m_normal = Vec3(0.f, 0.f, 1.f);
+		}
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void GenerateNormalsFromSmoothingGroups(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int> const& indexes, std::vector<int> smoothingGroup)
+{
+	if (verts.empty())	return;
+	if (indexes.empty())	return;
+
+	GUARANTEE_OR_DIE((verts.size() % 3) == 0, "GenerateNormalsPerSurface requires triangle-list verts");
+	GUARANTEE_OR_DIE(indexes.size() / 3 == smoothingGroup.size(), "Smoothing group count must match triangle count");
+
+	for (VertexPCUTBN& vert : verts)
+	{
+		vert.m_normal = Vec3::ZERO;
+	}
+
+	int triangleCount = (int)indexes.size() / 3;
+
+	for (int triangleIndex = 0; triangleIndex < triangleCount; triangleIndex++)
+	{
+		int indexStart = triangleIndex * 3;
+
+		unsigned int i0 = indexes[indexStart + 0];
+		unsigned int i1 = indexes[indexStart + 1];
+		unsigned int i2 = indexes[indexStart + 2];
+
+		GUARANTEE_OR_DIE(i0 < verts.size(), "GenerateNormalsFromSmoothingGroups index out of range");
+		GUARANTEE_OR_DIE(i1 < verts.size(), "GenerateNormalsFromSmoothingGroups index out of range");
+		GUARANTEE_OR_DIE(i2 < verts.size(), "GenerateNormalsFromSmoothingGroups index out of range");
+
+		VertexPCUTBN& v0 = verts[i0];
+		VertexPCUTBN& v1 = verts[i1];
+		VertexPCUTBN& v2 = verts[i2];
+
+		Vec3 edge01 = v1.m_position - v0.m_position;
+		Vec3 edge02 = v2.m_position - v0.m_position;
+
+		Vec3 surfaceNormal = CrossProduct3D(edge01, edge02);
+
+		if (surfaceNormal.GetLengthSquared() <= 0.f)
+		{
+			continue;
+		}
+
+		surfaceNormal = surfaceNormal.GetNormalized();
+
+		int currentSmoothingGroup = smoothingGroup[triangleIndex];
+
+		if (currentSmoothingGroup == 0)
+		{
+			// Smoothing off: this triangle should be flat shaded.
+			v0.m_normal = surfaceNormal;
+			v1.m_normal = surfaceNormal;
+			v2.m_normal = surfaceNormal;
+		}
+		else
+		{
+			// Smoothing on: accumulate surface normals.
+			v0.m_normal += surfaceNormal;
+			v1.m_normal += surfaceNormal;
+			v2.m_normal += surfaceNormal;
+		}
+	}
+
+	for (VertexPCUTBN& vert : verts)
+	{
+		if (vert.m_normal.GetLengthSquared() > 0.f)
+		{
+			vert.m_normal = vert.m_normal.GetNormalized();
+		}
+		else
+		{
+			vert.m_normal = Vec3(0.f, 0.f, 1.f);
+		}
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void Indexify(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes)
+{
+	std::vector<VertexPCUTBN> uniqueVerts;
+	indexes.clear();
+
+	for (VertexPCUTBN const& vert : verts)
+	{
+		bool isVertexDuplicate = false;
+
+		for (int uniqueVertIndex = 0; uniqueVertIndex < (int)uniqueVerts.size(); uniqueVertIndex++)
+		{
+			if (IsVertexPCUTBNEqual(vert, uniqueVerts[uniqueVertIndex]))
+			{
+				indexes.push_back((unsigned int)uniqueVertIndex);
+				isVertexDuplicate = true;
+				break;
+			}
+		}
+
+		if (!isVertexDuplicate)
+		{
+			uniqueVerts.push_back(vert);
+			indexes.push_back((unsigned int)uniqueVerts.size() - 1);
+		}
+	}
+
+	verts = uniqueVerts;
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void GenerateTangentsFromUVs(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes)
+{
+	if (verts.empty())		return;
+	if (indexes.empty())	return;
+	GUARANTEE_OR_DIE((indexes.size() % 3) == 0, "GenerateNormalsPerSurface requires triangle-list verts");
+
+	for (VertexPCUTBN vert : verts)
+	{
+		vert.m_tangent = Vec3::ZERO;
+		vert.m_bitangent = Vec3::ZERO;
+	}
+
+	for (int index = 0; index < (int)indexes.size(); index += 3)
+	{
+		unsigned int i0	= indexes[index + 0];
+		unsigned int i1	= indexes[index + 1];
+		unsigned int i2 = indexes[index + 2];
+
+		VertexPCUTBN& v0 = verts[i0];
+		VertexPCUTBN& v1 = verts[i1];
+		VertexPCUTBN& v2 = verts[i2];
+
+		Vec3 edge01 = v1.m_position - v0.m_position;
+		Vec3 edge02 = v2.m_position - v0.m_position;
+
+		Vec2 uv01 = v1.m_uvTexCoords - v0.m_uvTexCoords;
+		Vec2 uv02 = v2.m_uvTexCoords - v0.m_uvTexCoords;
+
+		float determinant = uv01.x * uv02.y - uv02.x - uv01.y;
+
+		Vec3 tangent   = Vec3::ZERO;
+		Vec3 bitangent = Vec3::ZERO;
+
+		if (AbsValue(determinant) < EPSILON)
+		{
+			Vec3 normal = v0.m_normal;
+
+			if (normal.GetLengthSquared() <= 0.f)
+			{
+				normal = Vec3(0.f, 0.f, 1.f);
+			}
+			else
+			{
+				normal = normal.GetNormalized();
+			}
+
+			Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+			if (AbsValue(DotProduct3D(normal, referenceAxis) > 1.f - EPSILON))
+			{
+				referenceAxis = Vec3(0.f, 1.f, 0.f);
+			}
+			tangent = CrossProduct3D(referenceAxis, normal);
+			tangent = tangent.GetNormalized();
+
+			bitangent = CrossProduct3D(normal, tangent);
+			bitangent = bitangent.GetNormalized();
+		}
+		else
+		{
+			float inverseDeterminant = 1.f / determinant;
+
+			tangent = inverseDeterminant * ((uv02.y * edge01) - (uv01.y * edge02));
+			bitangent = inverseDeterminant * ((-uv02.x * edge01) + (uv01.x * edge02));
+
+			if (tangent.GetLengthSquared() > 0.f)
+			{
+				tangent = tangent.GetNormalized();
+			}
+
+			if (bitangent.GetLengthSquared() > 0.f)
+			{
+				bitangent = bitangent.GetNormalized();
+			}
+		}
+
+		v0.m_tangent += tangent;
+		v1.m_tangent += tangent;
+		v2.m_tangent += tangent;
+
+		v0.m_bitangent += bitangent;
+		v1.m_bitangent += bitangent;
+		v2.m_bitangent += bitangent;
+	}
+
+	for (VertexPCUTBN& vert : verts)
+	{
+		Vec3 normal = vert.m_normal;
+
+		if (normal.GetLengthSquared() <= 0.f)
+		{
+			normal = Vec3(0.f, 0.f, 1.f);
+		}
+		else
+		{
+			normal = normal.GetNormalized();
+		}
+
+		Vec3 tangent = vert.m_tangent;
+
+		if (tangent.GetLengthSquared() <= 0.f)
+		{
+			Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+			if (AbsValue(DotProduct3D(normal, referenceAxis)) > 0.999f)
+			{
+				referenceAxis = Vec3(0.f, 1.f, 0.f);
+			}
+
+			tangent = CrossProduct3D(referenceAxis, normal);
+		}
+
+		// Gram-Schmidt orthogonalize tangent against normal.
+		tangent = tangent - (DotProduct3D(tangent, normal) * normal);
+
+		if (tangent.GetLengthSquared() > 0.f)
+		{
+			tangent = tangent.GetNormalized();
+		}
+		else
+		{
+			tangent = Vec3(1.f, 0.f, 0.f);
+		}
+
+		Vec3 bitangent = CrossProduct3D(normal, tangent);
+
+		if (bitangent.GetLengthSquared() > 0.f)
+		{
+			bitangent = bitangent.GetNormalized();
+		}
+		else
+		{
+			bitangent = Vec3(0.f, 1.f, 0.f);
+		}
+
+		vert.m_normal = normal;
+		vert.m_tangent = tangent;
+		vert.m_bitangent = bitangent;
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void GenerateTangentsArbitrary(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes)
+{
+	UNUSED(indexes); // TODO: Refactor to not include indexes
+	for (VertexPCUTBN& vert : verts)
+	{
+		Vec3 normal = vert.m_normal;
+
+		if (normal.GetLengthSquared() <= 0.f)
+		{
+			normal = Vec3(0.f, 0.f, 1.f);
+		}
+		else
+		{
+			normal = normal.GetNormalized();
+		}
+
+		Vec3 referenceAxis = Vec3(0.f, 0.f, 1.f);
+
+		if (AbsValue(DotProduct3D(normal, referenceAxis)) > 0.999f)
+		{
+			referenceAxis = Vec3(0.f, 1.f, 0.f);
+		}
+
+		Vec3 tangent = CrossProduct3D(referenceAxis, normal);
+
+		if (tangent.GetLengthSquared() > 0.f)
+		{
+			tangent = tangent.GetNormalized();
+		}
+		else
+		{
+			tangent = Vec3(1.f, 0.f, 0.f);
+		}
+
+		Vec3 bitangent = CrossProduct3D(normal, tangent);
+
+		if (bitangent.GetLengthSquared() > 0.f)
+		{
+			bitangent = bitangent.GetNormalized();
+		}
+		else
+		{
+			bitangent = Vec3(0.f, 1.f, 0.f);
+		}
+
+		vert.m_normal = normal;
+		vert.m_tangent = tangent;
+		vert.m_bitangent = bitangent;
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+bool IsVertexPCUTBNEqual(VertexPCUTBN compareA, VertexPCUTBN compareB)
+{
+	return (AreVectorsAlmostEqual(compareA.m_position, compareB.m_position)
+		&& AreColorsEqual(compareA.m_color, compareB.m_color)
+		&& AreVectorsAlmostEqual(compareA.m_uvTexCoords, compareB.m_uvTexCoords)
+		&& AreVectorsAlmostEqual(compareA.m_tangent, compareB.m_tangent)
+		&& AreVectorsAlmostEqual(compareA.m_bitangent, compareB.m_bitangent)
+		&& AreVectorsAlmostEqual(compareA.m_normal, compareB.m_normal));
+}
