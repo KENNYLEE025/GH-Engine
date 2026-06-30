@@ -146,6 +146,7 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 			objName = rawValues[1];
 		}
 
+		// Vertex Position
 		else if (command == "v")
 		{
 			GUARANTEE_OR_DIE(rawValues.size() >= 4, Stringf("Invalid v: %s, %s, %s", rawValues[1].c_str(), rawValues[2].c_str(), rawValues[3].c_str()));
@@ -176,6 +177,8 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 			Vec3 normal = Vec3(x, y, z);
 			normals.push_back(normal);
 		}
+
+
 
 		// Smoothing Group Args
 		else if (command == "s")
