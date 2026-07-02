@@ -24,7 +24,7 @@ FloatRange::~FloatRange()
 //-----------------------------------------------------------------------------------------------
 bool FloatRange::IsOnRange(float number)
 {
-	return (m_min <= number || m_max >= number);
+	return (m_min <= number && m_max >= number);
 }
 
 //-----------------------------------------------------------------------------------------------

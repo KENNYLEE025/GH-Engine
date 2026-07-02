@@ -32,6 +32,30 @@ void TransformVertexArray3D(std::vector<Vertex>& verts, const Mat44& transform)
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
+void TransformVertexArrayXY3D(int numVerts, VertexPCUTBN* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY)
+{
+	Vec2 iBasis = Vec2::MakeFromPolarDegrees(rotationDegreesAboutZ, scaleXY);
+	Vec2 jBasis = iBasis.GetRotated90Degrees();
+	for (int vertIndex = 0; vertIndex < numVerts; vertIndex++)
+	{
+		TransformPositionXY3D(verts[vertIndex].m_position, iBasis, jBasis, translationXY);
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void TransformVertexArray3D(std::vector<VertexPCUTBN>& verts, const Mat44& transform)
+{
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex++)
+	{
+		verts[vertIndex].m_position = transform.TransformPosition3D(verts[vertIndex].m_position);
+	
+		verts[vertIndex].m_tangent = transform.TransformVectorQuantity3D(verts[vertIndex].m_tangent).GetNormalized();
+		verts[vertIndex].m_bitangent = transform.TransformVectorQuantity3D(verts[vertIndex].m_bitangent).GetNormalized();
+		verts[vertIndex].m_normal = transform.TransformVectorQuantity3D(verts[vertIndex].m_normal).GetNormalized();
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForDisc2D(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color)
 {
 	int numTris = 32;
@@ -1797,30 +1821,42 @@ void GenerateNormalsFromSmoothingGroups(std::vector<VertexPCUTBN>& verts, std::v
 void Indexify(std::vector<VertexPCUTBN>& verts, std::vector<unsigned int>& indexes)
 {
 	std::vector<VertexPCUTBN> uniqueVerts;
-	indexes.clear();
+	std::vector<unsigned int> newIndexes;
 
-	for (VertexPCUTBN const& vert : verts)
+	uniqueVerts.reserve(verts.size());
+	newIndexes.reserve(verts.size());
+
+	for (int vertIndex = 0; vertIndex < (int)verts.size(); vertIndex++)
 	{
-		bool isVertexDuplicate = false;
+		VertexPCUTBN const& currentVert = verts[vertIndex];
+
+		bool didFindExistingVert = false;
+		unsigned int existingVertIndex = 0;
 
 		for (int uniqueVertIndex = 0; uniqueVertIndex < (int)uniqueVerts.size(); uniqueVertIndex++)
 		{
-			if (IsVertexPCUTBNEqual(vert, uniqueVerts[uniqueVertIndex]))
+			if (IsVertexPCUTBNEqual(currentVert, uniqueVerts[uniqueVertIndex]))
 			{
-				indexes.push_back((unsigned int)uniqueVertIndex);
-				isVertexDuplicate = true;
+				didFindExistingVert = true;
+				existingVertIndex = (unsigned int)uniqueVertIndex;
 				break;
 			}
 		}
 
-		if (!isVertexDuplicate)
+		if (didFindExistingVert)
 		{
-			uniqueVerts.push_back(vert);
-			indexes.push_back((unsigned int)uniqueVerts.size() - 1);
+			newIndexes.push_back(existingVertIndex);
+		}
+		else
+		{
+			unsigned int newVertIndex = (unsigned int)uniqueVerts.size();
+			uniqueVerts.push_back(currentVert);
+			newIndexes.push_back(newVertIndex);
 		}
 	}
 
 	verts = uniqueVerts;
+	indexes = newIndexes;
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1089,6 +1089,10 @@ void Renderer::BindTextureByName(std::string textureName, int textureSlotNumber)
 	{
 		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultSGETexture->m_shaderResourceView);
 	}
+	else if (m_missingTextureName == textureName)
+	{
+		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultMissingTexture->m_shaderResourceView);
+	}
 	else
 	{
 		m_deviceContext->PSSetShaderResources(textureSlotNumber, 1, &m_defaultTexture->m_shaderResourceView);

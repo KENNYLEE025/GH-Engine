@@ -329,7 +329,6 @@ protected:
 	Texture* m_defaultMissingTexture = nullptr;
 	std::string m_missingTextureName = "MissingTexture";
 
-
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
 

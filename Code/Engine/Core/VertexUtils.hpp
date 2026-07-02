@@ -15,6 +15,8 @@ struct Plane3;
 // Transformation Utilties --------------------------------------------------------------------
 void TransformVertexArrayXY3D		(int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY);
 void TransformVertexArray3D			(std::vector<Vertex>& verts, const Mat44& transform);
+void TransformVertexArrayXY3D		(int numVerts, VertexPCUTBN* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY);
+void TransformVertexArray3D			(std::vector<VertexPCUTBN>& verts, const Mat44& transform);
 
 // 2D Bounds Helper Functions -------------------------------------------------------------------------
 AABB2 GetVertexBounds2D			(const std::vector<Vertex>& verts);
