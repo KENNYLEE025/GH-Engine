@@ -1,9 +1,11 @@
 #include "Engine/Core/OBJUtils.hpp"
 
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/FileUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 //-----------------------------------------------------------------------------------------------
 OBJVertexIndex OBJUtils::GetPolygonalFaceElementType(std::string elementType)
@@ -54,23 +56,18 @@ VertexPCUTBN OBJUtils::GetVertexFromOBJIndexes(OBJVertexIndex const& objIndexes,
 
 	GUARANTEE_OR_DIE(positionIndex >= 0 && positionIndex < (int)positions.size(), "OBJ face has invalid position index");
 
-	Vec3 position = positions[positionIndex];
+	Vec3 position = ApplyImportOptionsToPosition(positions[positionIndex]);
 	Vec2 uv = Vec2(0.f, 0.f);
 	Vec3 normal = Vec3::ZERO;
 
 	if (uvIndex >= 0 && uvIndex < (int)uvs.size())
 	{
-		uv = uvs[uvIndex];
+		uv = ApplyImportOptionsToUV(uvs[uvIndex]);
 	}
 
 	if (normalIndex >= 0 && normalIndex < (int)normals.size())
 	{
-		normal = normals[normalIndex];
-
-		if (normal.GetLengthSquared() > 0.f)
-		{
-			normal = normal.GetNormalized();
-		}
+		normal = ApplyImportOptionsToNormal(normals[normalIndex]);
 	}
 
 	Vec3 tangent = Vec3::ZERO;
@@ -94,6 +91,23 @@ bool OBJUtils::DoVertsHaveNormals(std::vector<VertexPCUTBN> const& verts)
 }
 
 //-----------------------------------------------------------------------------------------------
+Strings OBJUtils::SplitLineIntoTokens(std::string const& line)
+{
+	Strings rawTokens = SplitStringOnDelimiter(line, ' ');
+	Strings cleanTokens;
+
+	for (std::string const& token : rawTokens)
+	{
+		if (!token.empty())
+		{
+			cleanTokens.push_back(token);
+		}
+	}
+
+	return cleanTokens;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool OBJUtils::DoVertsHaveUVs(std::vector<VertexPCUTBN> const& verts)
 {
 	for (VertexPCUTBN const& vert : verts)
@@ -105,6 +119,11 @@ bool OBJUtils::DoVertsHaveUVs(std::vector<VertexPCUTBN> const& verts)
 	}
 
 	return false;
+}
+
+OBJUtils::OBJUtils(OBJImportOptions importOptions)
+{
+	m_importOptions = importOptions;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -133,7 +152,7 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 		Strings removeReturnCarriageReturnText = SplitStringOnDelimiter(currentLine, '\r');
 
 		// Split whitespace
-		Strings rawValues = SplitStringOnDelimiter(removeReturnCarriageReturnText[0], ' ');
+		Strings rawValues = SplitLineIntoTokens(removeReturnCarriageReturnText[0]);
 		if (rawValues.empty())		continue;
 
 		// First character command
@@ -178,8 +197,6 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 			normals.push_back(normal);
 		}
 
-
-
 		// Smoothing Group Args
 		else if (command == "s")
 		{
@@ -213,13 +230,28 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 
 			for (int faceValue = 1; faceValue < (int)faceIndexes.size() - 1; faceValue++)
 			{
+
+
 				VertexPCUTBN v0 = GetVertexFromOBJIndexes(faceIndexes[0], positions, uvs, normals);
 				VertexPCUTBN v1 = GetVertexFromOBJIndexes(faceIndexes[faceValue], positions, uvs, normals);
 				VertexPCUTBN v2 = GetVertexFromOBJIndexes(faceIndexes[faceValue + 1], positions, uvs, normals);
 
-				out_Verts.push_back(v0);
-				out_Verts.push_back(v1);
-				out_Verts.push_back(v2);
+
+				int triangleIndex = (int)out_Verts.size() / 3;
+				DebugValidateTriangleWinding(v0, v1, v2, triangleIndex);
+
+				if (m_importOptions.m_reverseWinding)
+				{
+					out_Verts.push_back(v0);
+					out_Verts.push_back(v2);
+					out_Verts.push_back(v1);
+				}
+				else
+				{
+					out_Verts.push_back(v0);
+					out_Verts.push_back(v1);
+					out_Verts.push_back(v2);
+				}
 
 				smoothingGroupPerTriangle.push_back(currentSmoothingGroup);
 			}
@@ -259,5 +291,114 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 		GenerateTangentsArbitrary(out_Verts, out_Indexes);
 	}
 
+	g_engine->m_console->AddLine(
+		Stringf(
+			"OBJ winding: matching=%i reversed=%i unclear=%i degenerate=%i",
+			m_numMatching,
+			m_numReversed,
+			m_numUnclear,
+			m_numDegenerate
+		),
+		Rgba8::CYAN
+	);
+
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void OBJUtils::DebugValidateTriangleWinding(VertexPCUTBN const& v0, VertexPCUTBN const& v1, VertexPCUTBN const& v2, int triangleIndex)
+{
+	Vec3 edge1 = v1.m_position - v0.m_position;
+	Vec3 edge2 = v2.m_position - v0.m_position;
+
+	Vec3 geometricNormal = CrossProduct3D(edge1, edge2);
+	if (geometricNormal.GetLengthSquared() <= 0.f)
+	{
+		g_engine->m_console->AddLine(Stringf("OBJ triangle %i is degenerate", triangleIndex), Rgba8::YELLOW);
+		return;
+	}
+
+	geometricNormal = geometricNormal.GetNormalized();
+
+	Vec3 objNormal = v0.m_normal + v1.m_normal + v2.m_normal;
+	if (objNormal.GetLengthSquared() <= 0.f)
+	{
+		return;
+	}
+
+	objNormal = objNormal.GetNormalized();
+
+	float dot = DotProduct3D(geometricNormal, objNormal);
+
+	if (dot > 0.25f)
+	{
+		m_numMatching++;
+	}
+	else if (dot < -0.25f)
+	{
+		m_numReversed++;
+	}
+	else
+	{
+		m_numUnclear++;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 OBJUtils::ApplyImportOptionsToPosition(Vec3 const& position) const
+{
+	Vec3 result = position;
+
+	if (m_importOptions.m_swapYZ)
+	{
+		float oldY = result.y;
+		result.y = result.z;
+		result.z = oldY;
+	}
+
+	if (m_importOptions.m_invertX)
+	{
+		result.x = -result.x;
+	}
+
+	result *= m_importOptions.m_scale;
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 OBJUtils::ApplyImportOptionsToNormal(Vec3 const& normal) const
+{
+	Vec3 result = normal;
+
+	if (m_importOptions.m_swapYZ)
+	{
+		float oldY = result.y;
+		result.y = result.z;
+		result.z = oldY;
+	}
+
+	if (m_importOptions.m_invertX)
+	{
+		result.x = -result.x;
+	}
+
+	if (result.GetLengthSquared() > 0.f)
+	{
+		result = result.GetNormalized();
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 OBJUtils::ApplyImportOptionsToUV(Vec2 const& uv) const
+{
+	Vec2 result = uv;
+
+	if (m_importOptions.m_flipV)
+	{
+		result.y = 1.f - result.y;
+	}
+
+	return result;
 }

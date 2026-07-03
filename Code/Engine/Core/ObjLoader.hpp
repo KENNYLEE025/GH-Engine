@@ -67,5 +67,5 @@ private:
 	static Vec3 ApplyImportOptionsToNormal(Vec3 const& normal, OBJImportOptions const& options);
 
 	static std::string TrimWhitespace(std::string const& text);
-	static Strings SplitLineIntoTokens(std::string const& line);
+	static Strings SplitLineIntoTokens_Old(std::string const& line);
 };

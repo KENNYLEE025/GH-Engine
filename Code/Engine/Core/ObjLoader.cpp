@@ -210,7 +210,7 @@ void OBJLoader::ParseOBJText(std::string const& objText, std::vector<Vec3>& outP
 			continue;
 		}
 
-		Strings tokens = SplitLineIntoTokens(line);
+		Strings tokens = SplitLineIntoTokens_Old(line);
 		if (tokens.empty())
 		{
 			continue;
@@ -416,7 +416,7 @@ std::string OBJLoader::TrimWhitespace(std::string const& text)
 }
 
 //-----------------------------------------------------------------------------------------------
-Strings OBJLoader::SplitLineIntoTokens(std::string const& line)
+Strings OBJLoader::SplitLineIntoTokens_Old(std::string const& line)
 {
 	Strings rawTokens = SplitStringOnDelimiter(line, ' ');
 	Strings cleanTokens;
