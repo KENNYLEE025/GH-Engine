@@ -280,7 +280,8 @@ bool OBJUtils::LoadOBJMeshFile(std::string filePath, std::vector<VertexPCUTBN>& 
 		GenerateNormalsFromSmoothingGroups(out_Verts, temporaryIndexes, smoothingGroupPerTriangle);
 	}
 
-	Indexify(out_Verts, out_Indexes);
+	//Indexify(out_Verts, out_Indexes);
+	out_Indexes = temporaryIndexes;
 
 	if (objHasUVs)
 	{

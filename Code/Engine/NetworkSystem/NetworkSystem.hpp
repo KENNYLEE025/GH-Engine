@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstdint>
+#include <deque>
+#include <string>
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+enum NetworkState
+{
+	NET_STATE_INACTIVE,
+	NET_STATE_IDLE,
+	NET_STATE_SERVER_LISTENING,
+	NET_STATE_CLIENT_CONNECTING,
+	NET_STATE_CLIENT_CONNECTED
+};
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+struct NetworkSystemConfig
+{
+	bool m_isEnabled = false;
+};
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+class NetworkSystem
+{
+public:
+	NetworkSystem(NetworkSystemConfig const& config);
+	~NetworkSystem();
+
+	void Startup();
+	void Shutdown();
+
+	void BeginFrame();
+	void EndFrame();
+
+	void StartServer();
+	void StartClient();
+
+	void StopServer();
+	void StopClient();
+
+private:
+	void BeginFrame_Server();
+	void EndFrame_Server();
+
+	void BeginFrame_Client();
+	void BeginFrame_Client_Connecting();
+	void BeginFrame_Client_Connected();
+
+	void EndFrame_Client();
+
+private:
+	NetworkSystemConfig m_config;
+
+	NetworkState m_serverState = NET_STATE_INACTIVE;
+	uintptr_t m_serverListenerSocket = 0;
+	uintptr_t m_serverClientSocket = 0;
+	
+	NetworkState m_clientState = NET_STATE_INACTIVE;
+	uintptr_t m_clientSocket = 0;
+
+	std::string m_receivingBuffer;
+	std::string m_sendingBuffer;
+};

@@ -5,6 +5,7 @@
 #include "Engine/Core/DevConsole.hpp"
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/NetworkSystem/NetworkSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Tools/ImGuiUtils.hpp"
 #include "Engine/Window/Window.hpp"
@@ -17,6 +18,7 @@ class InputSystem;
 class AudioSystem;
 class EventSystem;
 class DevConsole;
+class NetworkSystem;
 class ImGuiUtils;
 
 //-----------------------------------------------------------------------------------------------
@@ -25,13 +27,14 @@ extern Engine* g_engine;
 //-----------------------------------------------------------------------------------------------
 struct EngineConfig
 {
-	AudioConfig			m_audioConfig;
-	DevConsoleConfig	m_devConsoleConfig;
-	EventConfig			m_eventsConfig;
-	InputConfig			m_inputConfig;
-	RendererConfig		m_renderConfig;
-	WindowConfig		m_windowConfig;
-	ImGuiConfig			m_imguiConfig;
+	AudioConfig				m_audioConfig;
+	DevConsoleConfig		m_devConsoleConfig;
+	EventConfig				m_eventsConfig;
+	InputConfig				m_inputConfig;
+	RendererConfig			m_renderConfig;
+	WindowConfig			m_windowConfig;
+	ImGuiConfig				m_imguiConfig;
+	NetworkSystemConfig		m_networkSystemConfig;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -59,6 +62,7 @@ public:
 	EventSystem*	m_events		= nullptr;
 	DevConsole*		m_console		= nullptr;
 	ImGuiUtils*		m_imgui			= nullptr;
+	NetworkSystem*  m_networkSystem = nullptr;
 
 	Clock&			m_systemClock;
 

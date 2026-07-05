@@ -71,6 +71,9 @@
     <Filter Include="ThirdParty\ImGui">
       <UniqueIdentifier>{23ac7ec8-2059-44b3-86b1-3cea310c71b7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core\NetworkSystem">
+      <UniqueIdentifier>{b34baebd-35e3-4f12-aba1-70d36076c88f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer\Camera.cpp">
@@ -270,6 +273,9 @@
     </ClCompile>
     <ClCompile Include="Core\ObjUtils.cpp">
       <Filter>Core\ObjUtils</Filter>
+    </ClCompile>
+    <ClCompile Include="NetworkSystem\NetworkSystem.cpp">
+      <Filter>Core\NetworkSystem</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -503,6 +509,9 @@
     </ClInclude>
     <ClInclude Include="Core\OBJUtils.hpp">
       <Filter>Core\ObjUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="NetworkSystem\NetworkSystem.hpp">
+      <Filter>Core\NetworkSystem</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

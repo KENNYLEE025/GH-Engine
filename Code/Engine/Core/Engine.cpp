@@ -11,22 +11,24 @@ Engine::Engine(EngineConfig const& config)
 	g_engine = this;
 
 	// Create all engine subsystems
-	if (config.m_eventsConfig.m_isEnabled)		m_events		= new EventSystem(config.m_eventsConfig);
-	if (config.m_windowConfig.m_isEnabled)		m_window		= new Window(config.m_windowConfig);
-	if (config.m_renderConfig.m_isEnabled)		m_renderer		= new Renderer(config.m_renderConfig);
-	if (config.m_devConsoleConfig.m_isEnabled)	m_console		= new DevConsole(config.m_devConsoleConfig);
-	if (config.m_inputConfig.m_isEnabled)		m_input			= new InputSystem(config.m_inputConfig);
-	if (config.m_audioConfig.m_isEnabled)		m_audio			= new AudioSystem(config.m_audioConfig);
-	if (config.m_imguiConfig.m_isEnabled)		m_imgui			= new ImGuiUtils();
+	if (config.m_networkSystemConfig.m_isEnabled)	m_networkSystem	= new NetworkSystem(config.m_networkSystemConfig);
+	if (config.m_eventsConfig.m_isEnabled)			m_events		= new EventSystem(config.m_eventsConfig);
+	if (config.m_windowConfig.m_isEnabled)			m_window		= new Window(config.m_windowConfig);
+	if (config.m_renderConfig.m_isEnabled)			m_renderer		= new Renderer(config.m_renderConfig);
+	if (config.m_devConsoleConfig.m_isEnabled)		m_console		= new DevConsole(config.m_devConsoleConfig);
+	if (config.m_inputConfig.m_isEnabled)			m_input			= new InputSystem(config.m_inputConfig);
+	if (config.m_audioConfig.m_isEnabled)			m_audio			= new AudioSystem(config.m_audioConfig);
+	if (config.m_imguiConfig.m_isEnabled)			m_imgui			= new ImGuiUtils();
 
 	// Start up all engine subsystems
-	if (config.m_eventsConfig.m_isEnabled)		m_events->Startup();
-	if (config.m_windowConfig.m_isEnabled)		m_window->Startup();
-	if (config.m_renderConfig.m_isEnabled)		m_renderer->Startup();
-	if (config.m_devConsoleConfig.m_isEnabled)	m_console->Startup();
-	if (config.m_inputConfig.m_isEnabled)		m_input->Startup();
-	if (config.m_audioConfig.m_isEnabled)		m_audio->Startup();
-	if (config.m_imguiConfig.m_isEnabled)		m_imgui->Startup(m_window->GetHwnd(), m_renderer);
+	if (config.m_networkSystemConfig.m_isEnabled)	m_networkSystem->Startup();
+	if (config.m_eventsConfig.m_isEnabled)			m_events->Startup();
+	if (config.m_windowConfig.m_isEnabled)			m_window->Startup();
+	if (config.m_renderConfig.m_isEnabled)			m_renderer->Startup();
+	if (config.m_devConsoleConfig.m_isEnabled)		m_console->Startup();
+	if (config.m_inputConfig.m_isEnabled)			m_input->Startup();
+	if (config.m_audioConfig.m_isEnabled)			m_audio->Startup();
+	if (config.m_imguiConfig.m_isEnabled)			m_imgui->Startup(m_window->GetHwnd(), m_renderer);
 
 	DebugRenderConfig debugRendererConfig;
 	debugRendererConfig.m_renderer = m_renderer;
@@ -40,13 +42,14 @@ Engine::Engine(EngineConfig const& config)
 Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
-	if (m_audio)	m_audio->Shutdown();
-	if (m_input)	m_input->Shutdown();
-	if (m_console)	m_console->Shutdown();
-	if (m_imgui)	m_imgui->Shutdown();
-	if (m_renderer)	m_renderer->Shutdown();
-	if (m_window)	m_window->Shutdown();
-	if (m_events)	m_events->Shutdown();
+	if (m_audio)			m_audio->Shutdown();
+	if (m_input)			m_input->Shutdown();
+	if (m_console)			m_console->Shutdown();
+	if (m_imgui)			m_imgui->Shutdown();
+	if (m_renderer)			m_renderer->Shutdown();
+	if (m_window)			m_window->Shutdown();
+	if (m_events)			m_events->Shutdown();
+	if (m_networkSystem)	m_networkSystem->Shutdown();
 
 	// Destroy all engine subsystems in reverse order (and null it)
 	delete m_input;
@@ -69,6 +72,9 @@ Engine::~Engine()
 
 	delete m_events;
 	m_events = nullptr;
+
+	delete m_networkSystem;
+	m_networkSystem = nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -76,13 +82,14 @@ void Engine::BeginFrame()
 {	
 	Clock::TickSystemClock();
 
-	if (m_events)	m_events->BeginFrame();
-	if (m_window)	m_window->BeginFrame();
-	if (m_input)	m_input->BeginFrame();
-	if (m_audio)	m_audio->BeginFrame();
-	if (m_renderer) m_renderer->BeginFrame();
-	if (m_imgui)	m_imgui->BeginFrame();
-	if (m_console)	m_console->BeginFrame();
+	if (m_networkSystem)	m_networkSystem->BeginFrame();
+	if (m_events)			m_events->BeginFrame();
+	if (m_window)			m_window->BeginFrame();
+	if (m_input)			m_input->BeginFrame();
+	if (m_audio)			m_audio->BeginFrame();
+	if (m_renderer)			m_renderer->BeginFrame();
+	if (m_imgui)			m_imgui->BeginFrame();
+	if (m_console)			m_console->BeginFrame();
 
 	DebugRenderBeginFrame();
 }
@@ -92,13 +99,14 @@ void Engine::EndFrame()
 {
 	DebugRenderEndFrame();
 
-	if (m_imgui)	m_imgui->EndFrame();
-	if (m_console)	m_console->EndFrame();
-	if (m_audio)	m_audio->EndFrame();
-	if (m_input)	m_input->EndFrame();
-	if (m_renderer)	m_renderer->EndFrame();
-	if (m_window)	m_window->EndFrame();
-	if (m_events)	m_events->EndFrame();
+	if (m_imgui)			m_imgui->EndFrame();
+	if (m_console)			m_console->EndFrame();
+	if (m_audio)			m_audio->EndFrame();
+	if (m_input)			m_input->EndFrame();
+	if (m_renderer)			m_renderer->EndFrame();
+	if (m_window)			m_window->EndFrame();
+	if (m_events)			m_events->EndFrame();
+	if (m_networkSystem)	m_networkSystem->EndFrame();
 }
 
 //-----------------------------------------------------------------------------------------------
