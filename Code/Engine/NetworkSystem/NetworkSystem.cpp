@@ -34,6 +34,12 @@ void NetworkSystem::Startup()
 	
 	int errorCode = WSAStartup(MAKEWORD(2, 2), &data);
 	GUARANTEE_OR_DIE(errorCode == 0, Stringf("WSAStartup failed with error %d", errorCode));
+
+	// Hardcoded defaults:
+	std::string defaultRemoteAddress = "127.0.0.0";
+	unsigned short defaultPortNumber = 3101;
+	if (m_config.m_canStartClient)	StartClient(defaultRemoteAddress, defaultPortNumber);
+	if (m_config.m_canStartServer)	StartServer(defaultPortNumber);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -45,7 +51,7 @@ void NetworkSystem::Shutdown()
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
-void NetworkSystem::StartServer()
+void NetworkSystem::StartServer(unsigned short portNumber)
 {
 	// Create a server listen socket
 	SOCKET serverSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -67,19 +73,18 @@ void NetworkSystem::StartServer()
 	
 	// Bind the server listen socket to an incoming port:
 	u32 ipAddressU32 = INADDR_ANY;
-	u16 listeningPortU16 = static_cast<unsigned short>(atoi("3100"));
+	u16 listeningPortU16 = portNumber;
 	
 	sockaddr_in socketInAddress{};
 	socketInAddress.sin_family = AF_INET;
 	socketInAddress.sin_addr.S_un.S_addr = htonl(ipAddressU32);
 	socketInAddress.sin_port = htons(listeningPortU16);
 	
-	int result = bind(serverSocket, (sockaddr*)&socketInAddress, (int)sizeof(socketInAddress));
+	result = bind(serverSocket, (sockaddr*)&socketInAddress, (int)sizeof(socketInAddress));
 	if (result == SOCKET_ERROR)
 	{
 		g_engine->m_console->AddLine(Stringf("[Network] Server failed to bind. Error code %ld", WSAGetLastError()), DevConsole::COLOR_ERROR);
 		closesocket(serverSocket);
-		// TODO: m_connectionToServer is invalid
 		return;
 	}
 	
@@ -96,7 +101,7 @@ void NetworkSystem::StartServer()
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
-void NetworkSystem::StartClient()
+void NetworkSystem::StartClient(std::string remoteAddress, unsigned short portNumber)
 {
 	SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 	if (clientSocket == INVALID_SOCKET)
@@ -117,7 +122,8 @@ void NetworkSystem::StartClient()
 
 	// Begin connecting to a server
 	IN_ADDR inAddress;
-	result = inet_pton(AF_INET, "127.0.0.1", &inAddress);
+	// result = inet_pton(AF_INET, "127.0.0.1", &inAddress);
+	result = inet_pton(AF_INET, (PCSTR)remoteAddress.c_str(), &inAddress);
 	if (result != 1)
 	{
 		g_engine->m_console->AddLine(Stringf("[Network-Client] Could not connect to IP:  127.0.0.1. Failed with error code: %d", WSAGetLastError()), DevConsole::COLOR_ERROR);
@@ -126,7 +132,7 @@ void NetworkSystem::StartClient()
 	}
 
 	u32 serverIPAddressU32 = ntohl(inAddress.S_un.S_addr);
-	u16 serverPortU16 = static_cast<unsigned short>(atoi("3100"));
+	u16 serverPortU16 = portNumber;
 	sockaddr_in socketInAddress = {};
 	socketInAddress.sin_family = AF_INET;
 	socketInAddress.sin_addr.S_un.S_addr = htonl(serverIPAddressU32);
@@ -204,7 +210,12 @@ void NetworkSystem::BeginFrame_Server()
 {
 	if (m_serverState != NET_STATE_SERVER_LISTENING)	return;
 	if (m_serverClientSocket != 0)	return;
+	BeginFrame_Server_Listening();
+}
 
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::BeginFrame_Server_Listening()
+{
 	SOCKET serverListenerSocket = (SOCKET)m_serverListenerSocket;
 	SOCKET newClientSocket = accept(serverListenerSocket, NULL, NULL);
 	if (newClientSocket == INVALID_SOCKET)

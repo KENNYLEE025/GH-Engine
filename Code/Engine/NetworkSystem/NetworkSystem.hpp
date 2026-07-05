@@ -18,6 +18,8 @@ enum NetworkState
 struct NetworkSystemConfig
 {
 	bool m_isEnabled = false;
+	bool m_canStartServer = false;
+	bool m_canStartClient = false;
 };
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -30,17 +32,19 @@ public:
 	void Startup();
 	void Shutdown();
 
+
 	void BeginFrame();
 	void EndFrame();
 
-	void StartServer();
-	void StartClient();
+	void StartServer(unsigned short portNumber);
+	void StartClient(std::string remoteAddress, unsigned short portNumber);
 
 	void StopServer();
 	void StopClient();
 
 private:
 	void BeginFrame_Server();
+	void BeginFrame_Server_Listening();
 	void EndFrame_Server();
 
 	void BeginFrame_Client();
