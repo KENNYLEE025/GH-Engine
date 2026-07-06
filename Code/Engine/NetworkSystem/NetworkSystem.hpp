@@ -1,25 +1,23 @@
 #pragma once
 
-#include <cstdint>
-#include <deque>
 #include <string>
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 enum NetworkState
 {
-	NET_STATE_INACTIVE,
-	NET_STATE_IDLE,
-	NET_STATE_SERVER_LISTENING,
-	NET_STATE_CLIENT_CONNECTING,
-	NET_STATE_CLIENT_CONNECTED
+	NET_STATE_INACTIVE,				// No network engagement
+	NET_STATE_IDLE,					// Network is active but not connecting or listening
+	NET_STATE_SERVER_LISTENING,		// Server listening
+	NET_STATE_CLIENT_CONNECTING,	// Client connecting
+	NET_STATE_CLIENT_CONNECTED		// Client connected
 };
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 struct NetworkSystemConfig
 {
-	bool m_isEnabled = false;
-	bool m_canStartServer = false;
-	bool m_canStartClient = false;
+	bool m_isEnabled = false;		// 
+	bool m_canStartServer = false;	// 
+	bool m_canStartClient = false;	// 
 };
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -31,7 +29,6 @@ public:
 
 	void Startup();
 	void Shutdown();
-
 
 	void BeginFrame();
 	void EndFrame();
@@ -54,15 +51,15 @@ private:
 	void EndFrame_Client();
 
 private:
-	NetworkSystemConfig m_config;
+	NetworkSystemConfig		m_config;
 
-	NetworkState m_serverState = NET_STATE_INACTIVE;
-	uintptr_t m_serverListenerSocket = 0;
-	uintptr_t m_serverClientSocket = 0;
+	NetworkState			m_serverState = NET_STATE_INACTIVE;
+	uintptr_t				m_serverListenerSocket = 0;
+	uintptr_t				m_serverClientSocket = 0;
 	
-	NetworkState m_clientState = NET_STATE_INACTIVE;
-	uintptr_t m_clientSocket = 0;
+	NetworkState			m_clientState = NET_STATE_INACTIVE;
+	uintptr_t				m_clientSocket = 0;
 
-	std::string m_receivingBuffer;
-	std::string m_sendingBuffer;
+	std::string				m_receivingBuffer;
+	std::string				m_sendingBuffer;
 };

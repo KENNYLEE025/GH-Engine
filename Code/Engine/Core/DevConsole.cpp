@@ -38,6 +38,7 @@ void DevConsole::Startup()
 	if (g_engine && g_engine->m_events)
 	{
 		g_engine->m_events->SubscribeEventCallbackFunction("CharInput", DevConsole::Event_CharInput);
+		g_engine->m_events->SubscribeEventCallbackFunction("echo", DevConsole::Command_Echo);
 		g_engine->m_events->SubscribeEventCallbackFunction("help", DevConsole::Command_Help);
 		g_engine->m_events->SubscribeEventCallbackFunction("clear", DevConsole::Command_Clear);
 		g_engine->m_events->SubscribeEventCallbackFunction("quit", DevConsole::Command_Quit);
@@ -527,6 +528,19 @@ bool DevConsole::Command_Quit(EventArgs& args)
 {
 	UNUSED(args);
 	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::Command_Echo(EventArgs& args)
+{
+	std::string stringToEcho = "";
+	if (args.HasKey("text"))
+	{
+		stringToEcho = args.GetValue("text", "");
+	}
+	
+	g_engine->m_console->AddLine(stringToEcho, DevConsole::COLOR_INFO_MAJOR);
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

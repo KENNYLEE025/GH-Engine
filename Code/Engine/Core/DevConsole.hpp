@@ -130,7 +130,7 @@ public:
 	static bool		Command_Help(EventArgs& args);
 	static bool		Command_GameSpeed(EventArgs& args);
 	static bool		Command_Quit(EventArgs& args);
-	static bool		Command_GameCode(EventArgs& args);
+	static bool		Command_Echo(EventArgs& args);
 
 public:
 	static const Rgba8 COLOR_ERROR;
