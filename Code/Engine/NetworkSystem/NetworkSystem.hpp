@@ -21,7 +21,8 @@ struct NetworkSystemConfig
 	bool m_canStartServer = false;	// 
 	bool m_canStartClient = false;	// 
 
-
+	// std::string m_remoteAddress = "127.0.0.1";
+	// unsigned short m_portNumber = 3100;
 };
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -65,6 +66,6 @@ private:
 
 	uintptr_t					m_clientSocket = 0;
 
-	std::deque<char>		m_receivingBuffer;
-	std::deque<char>					m_sendingBuffer;
+	std::deque<char>			m_receivingBuffer;
+	std::deque<char>			m_sendingBuffer;
 };

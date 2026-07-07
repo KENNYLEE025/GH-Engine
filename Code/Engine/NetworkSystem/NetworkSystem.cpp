@@ -107,6 +107,7 @@ void NetworkSystem::StartServer(unsigned short portNumber)
 	if (result == SOCKET_ERROR)
 	{
 		g_engine->m_console->AddLine(Stringf("[Network] Server failed to bind. Error code %ld", WSAGetLastError()), DevConsole::COLOR_ERROR);
+		PrintErrorDescriptionFromCode(WSAGetLastError());
 		closesocket(serverSocket);
 		return;
 	}
@@ -115,6 +116,7 @@ void NetworkSystem::StartServer(unsigned short portNumber)
 	if (result == SOCKET_ERROR)
 	{
 		g_engine->m_console->AddLine(Stringf("[Network] Server failed to listen. Error code %d", WSAGetLastError()), DevConsole::COLOR_ERROR);
+		PrintErrorDescriptionFromCode(WSAGetLastError());
 		closesocket(serverSocket);
 		return;
 	}
@@ -273,7 +275,7 @@ void NetworkSystem::EndFrame()
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void NetworkSystem::BeginFrame_Server_Listening()
 {
-	// Step 1: If we do not have a client yet, try to accept one.
+	// If we do not have a client yet, try to accept one.
 	if (m_serverClientSocket == 0)
 	{
 		SOCKET serverListenerSocket = (SOCKET)m_serverListenerSocket;
@@ -309,7 +311,7 @@ void NetworkSystem::BeginFrame_Server_Listening()
 		}
 	}
 
-	// Step 2: If we have a connected client, update it.
+	// If we have a connected client, update it.
 	if (m_serverClientSocket != 0)
 	{
 		if (!CanReceiveFromSocket(m_serverClientSocket, "Network-Server"))
