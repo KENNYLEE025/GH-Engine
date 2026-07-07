@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <deque>
 #include <string>
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -18,6 +20,8 @@ struct NetworkSystemConfig
 	bool m_isEnabled = false;		// 
 	bool m_canStartServer = false;	// 
 	bool m_canStartClient = false;	// 
+
+
 };
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -39,27 +43,28 @@ public:
 	void StopServer();
 	void StopClient();
 
-private:
-	void BeginFrame_Server();
-	void BeginFrame_Server_Listening();
-	void EndFrame_Server();
+	NetworkState GetNetworkState() const;
 
-	void BeginFrame_Client();
+private:
+	void BeginFrame_Server_Listening();
+
 	void BeginFrame_Client_Connecting();
 	void BeginFrame_Client_Connected();
+	
+	bool CanReceiveFromSocket(uintptr_t socketHandle, char const* debugName);
+	bool CanFlushSendQueueToSocket(uintptr_t socketHandle, char const* debugName);
 
-	void EndFrame_Client();
+	void PrintErrorDescriptionFromCode(int errorCode);
 
 private:
-	NetworkSystemConfig		m_config;
+	NetworkSystemConfig			m_config;
 
-	NetworkState			m_serverState = NET_STATE_INACTIVE;
-	uintptr_t				m_serverListenerSocket = 0;
-	uintptr_t				m_serverClientSocket = 0;
-	
-	NetworkState			m_clientState = NET_STATE_INACTIVE;
-	uintptr_t				m_clientSocket = 0;
+	NetworkState				m_networkState = NET_STATE_INACTIVE;
+	uintptr_t					m_serverListenerSocket = 0;
+	uintptr_t					m_serverClientSocket = 0;
 
-	std::string				m_receivingBuffer;
-	std::string				m_sendingBuffer;
+	uintptr_t					m_clientSocket = 0;
+
+	std::deque<char>		m_receivingBuffer;
+	std::deque<char>					m_sendingBuffer;
 };
