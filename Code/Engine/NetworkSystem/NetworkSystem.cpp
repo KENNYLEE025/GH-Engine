@@ -420,15 +420,15 @@ bool NetworkSystem::CanReceiveFromSocket(uintptr_t socketHandle, char const* deb
 		}
 
 		DebuggerPrintf(Stringf("[%s] Received %d bytes.\n", debugName, result).c_str());
+
+		ProcessReceivedCommandBuffer(debugName);
+
 		return true;
 	}
 
 	if (result == 0)
 	{
-		g_engine->m_console->AddLine(
-			Stringf("[%s] Remote disconnected.", debugName),
-			DevConsole::COLOR_INFO_MAJOR
-		);
+		g_engine->m_console->AddLine(Stringf("[%s] Remote disconnected.", debugName), DevConsole::COLOR_INFO_MAJOR);
 
 		return false;
 	}
@@ -606,5 +606,153 @@ void NetworkSystem::PrintErrorDescriptionFromCode(int errorCode)
 		case WSA_QOS_RESERVED_PETYPE:	g_engine->m_console->AddLine("WSA_QOS_RESERVED_PETYPE: Reserved policy QoS element type.", DevConsole::COLOR_ERROR);			break;
 
 		default:						g_engine->m_console->AddLine("UNKNOWN WINSOCK ERROR: Unknown or unhandled error code.", DevConsole::COLOR_ERROR);				break;
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::QueueRemoteCommand(std::string const& commandText)
+{
+	for (char character : commandText)
+	{
+		m_sendingBuffer.push_back(character);
+	}
+	m_sendingBuffer.push_back('\n');
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::SendRemoteCommand(std::string const& commandText)
+{
+	bool hasConnection = false;
+	
+	if (m_networkState == NET_STATE_CLIENT_CONNECTED && m_clientSocket != 0)
+	{
+		hasConnection = true;
+	}
+
+	if (m_networkState == NET_STATE_SERVER_LISTENING && m_serverClientSocket != 0)
+	{
+		hasConnection = true;
+	}
+
+	if (!hasConnection)
+	{
+		g_engine->m_console->AddLine("RemoteCmd failed: No connected remote computer", DevConsole::COLOR_ERROR);
+		return;
+	}
+
+	QueueRemoteCommand(commandText);
+
+	g_engine->m_console->AddLine("[Network] Queue remote command: " + commandText, DevConsole::COLOR_INFO_MINOR);
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::SendRemoteCommand_Console(std::string const& consoleLine)
+{
+	Strings tokens = SplitStringOnDelimiter(consoleLine, ' ');
+	if (tokens.size() < 2)
+	{
+		g_engine->m_console->AddLine("Incorrect Usage: RemoteCmd cmd=<commandName> [key=value]", DevConsole::COLOR_ERROR);
+		g_engine->m_console->AddLine("Example: RemoteCmd cmd=Echo text=hello", DevConsole::COLOR_INFO_MAJOR);
+		return;
+	}
+
+	std::string commandName;
+	std::string remoteCommandText;
+
+	for (int tokenIndex = 1; tokenIndex < (int)tokens.size(); tokenIndex++)
+	{
+		std::string const& token = tokens[tokenIndex];
+
+		if (token.rfind("cmd=", 0) == 0)
+		{
+			commandName = token.substr(4);
+			continue;
+		}
+	}
+
+	if (commandName.empty())
+	{
+		g_engine->m_console->AddLine("RemoteCmd failed: missing cmd=<commandName>", DevConsole::COLOR_ERROR);
+		return;
+	}
+
+	remoteCommandText = commandName;
+
+	for (int tokenIndex = 1; tokenIndex < (int)tokens.size(); tokenIndex++)
+	{
+		std::string const& token = tokens[tokenIndex];
+
+		if (token.rfind("cmd=", 0) == 0)
+		{
+			continue;
+		}
+
+		if (token.rfind("remote=", 0) == 0)
+		{
+			continue;
+		}
+
+		remoteCommandText += " ";
+		remoteCommandText += token;
+	}
+
+	SendRemoteCommand(remoteCommandText);
+}
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::ExecuteReceivedRemoteCommand(std::string const& commandText, char const* debugName)
+{
+	std::string finalCommandText = commandText;
+	finalCommandText += " remote=true";
+
+	if (g_engine && g_engine->m_console)
+	{
+		g_engine->m_console->AddLine(Stringf("[%s] Executing remote command: %s", debugName, finalCommandText.c_str()), DevConsole::COLOR_INFO_MINOR);
+		g_engine->m_console->Execute(finalCommandText);
+	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::ProcessReceivedCommandBuffer(char const* debugName)
+{
+	while (!m_receivingBuffer.empty())
+	{
+		bool foundNewline = false;
+
+		for (char character : m_receivingBuffer)
+		{
+			if (character == '\n')
+			{
+				foundNewline = true;
+				break;
+			}
+		}
+
+		if (!foundNewline)
+		{
+			return;
+		}
+
+		std::string commandText;
+
+		while (!m_receivingBuffer.empty())
+		{
+			char character = m_receivingBuffer.front();
+			m_receivingBuffer.pop_front();
+
+			if (character == '\n')
+			{
+				break;
+			}
+
+			if (character != '\r')
+			{
+				commandText.push_back(character);
+			}
+		}
+
+		if (!commandText.empty())
+		{
+			ExecuteReceivedRemoteCommand(commandText, debugName);
+		}
 	}
 }

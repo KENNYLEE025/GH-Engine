@@ -46,6 +46,12 @@ public:
 
 	NetworkState GetNetworkState() const;
 
+	// Remote Command Functions
+	void SendRemoteCommand(std::string const& commandText);
+	void SendRemoteCommand_Console(std::string const& consoleLine);
+	void ExecuteReceivedRemoteCommand(std::string const& commandText, char const* debugName);
+	void ProcessReceivedCommandBuffer(char const* debugName);
+
 private:
 	void BeginFrame_Server_Listening();
 
@@ -57,6 +63,8 @@ private:
 
 	void PrintErrorDescriptionFromCode(int errorCode);
 
+	void QueueRemoteCommand(std::string const& commandText);
+	
 private:
 	NetworkSystemConfig			m_config;
 

@@ -1,6 +1,7 @@
 #include "Engine/Core/DevConsole.hpp"
 
 #include "Engine/Core/Engine.hpp"
+#include "Engine/NetworkSystem/NetworkSystem.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/Timer.hpp"
 #include "Engine/Core/EventSystem.hpp"
@@ -165,6 +166,19 @@ void DevConsole::Execute(std::string const& consoleCommandText)
 		}
 
 		std::string const eventName = tokens[0];
+
+		if (!_stricmp(eventName.c_str(), "RemoteCmd"))
+		{
+			if (g_engine && g_engine->m_networkSystem)
+			{
+				g_engine->m_networkSystem->SendRemoteCommand_Console(currentLine);
+			}
+			else
+			{
+				g_engine->m_console->AddLine("Remote Command Failed: Network System does not exist", DevConsole::COLOR_ERROR);
+			}
+			continue;
+		}
 
 		EventArgs args;
 		for (int argIndex = 1; argIndex < (int)tokens.size(); argIndex++)
@@ -538,8 +552,18 @@ bool DevConsole::Command_Echo(EventArgs& args)
 	{
 		stringToEcho = args.GetValue("text", "");
 	}
-	
-	g_engine->m_console->AddLine(stringToEcho, DevConsole::COLOR_INFO_MAJOR);
+
+	bool isRemote = args.GetValue("remote", false);
+
+	if (isRemote)
+	{
+		g_engine->m_console->AddLine(Stringf("[remote] %s", stringToEcho.c_str()), DevConsole::COLOR_INFO_MAJOR);
+	}
+	else
+	{
+		g_engine->m_console->AddLine(Stringf("[local] %s", stringToEcho.c_str()), DevConsole::COLOR_INFO_MAJOR);
+	}
+
 	return true;
 }
 
