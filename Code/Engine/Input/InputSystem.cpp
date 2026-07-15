@@ -51,6 +51,8 @@ unsigned char const KEYCODE_RCONTROL			= VK_RCONTROL;
 
 unsigned char const KEYCODE_SPACE				= VK_SPACE;
 
+unsigned char const	KEYCODE_TAB					= VK_TAB;
+
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
 	:m_config(config)

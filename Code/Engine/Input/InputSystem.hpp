@@ -52,6 +52,8 @@ extern unsigned char const	KEYCODE_LSHIFT;
 extern unsigned char const	KEYCODE_RSHIFT;
 extern unsigned char const	KEYCODE_SPACE;
 
+extern unsigned char const	KEYCODE_TAB;
+
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
 constexpr int				NUM_XBOX_CONTROLLERS = 4;
