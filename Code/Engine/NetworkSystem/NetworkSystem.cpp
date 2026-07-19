@@ -58,6 +58,10 @@ void NetworkSystem::Shutdown()
 
 	WSACleanup();
 	m_networkState = NET_STATE_INACTIVE;
+
+	m_receivingBuffer.clear();
+	m_sendingBuffer.clear();
+	m_shouldDisconnectAfterSend = false;
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
@@ -215,6 +219,10 @@ void NetworkSystem::StopServer()
 		m_serverListenerSocket = 0;
 	}
 
+	m_receivingBuffer.clear();
+	m_sendingBuffer.clear();
+	m_shouldDisconnectAfterSend = false;
+
 	if (m_networkState != NET_STATE_INACTIVE)
 	{
 		m_networkState = NET_STATE_IDLE;
@@ -229,6 +237,10 @@ void NetworkSystem::StopClient()
 		closesocket((SOCKET)m_clientSocket);
 		m_clientSocket = 0;
 	}
+
+	m_receivingBuffer.clear();
+	m_sendingBuffer.clear();
+	m_shouldDisconnectAfterSend = false;
 
 	if (m_networkState != NET_STATE_INACTIVE)
 	{
@@ -299,34 +311,53 @@ void NetworkSystem::BeginFrame_Server_Listening()
 			if (result == SOCKET_ERROR)
 			{
 				g_engine->m_console->AddLine(Stringf("[Network-Server] Failed to set client socket non-blocking. Error code: %d", WSAGetLastError()), DevConsole::COLOR_ERROR);
-
 				closesocket(newClientSocket);
 			}
 			else
 			{
 				m_serverClientSocket = (uintptr_t)newClientSocket;
-
 				g_engine->m_console->AddLine("[Network-Server] Client connected.", DevConsole::COLOR_INFO_MAJOR);
 			}
 		}
 	}
 
-	// If we have a connected client, update it.
-	if (m_serverClientSocket != 0)
-	{
-		if (!CanReceiveFromSocket(m_serverClientSocket, "Network-Server"))
-		{
-			closesocket((SOCKET)m_serverClientSocket);
-			m_serverClientSocket = 0;
-			return;
-		}
+	if (m_serverClientSocket == 0)	return;
 
-		if (!CanFlushSendQueueToSocket(m_serverClientSocket, "Network-Server"))
-		{
-			closesocket((SOCKET)m_serverClientSocket);
-			m_serverClientSocket = 0;
-			return;
-		}
+	// If we have a connected client, update it.
+	if (!CanReceiveFromSocket(m_serverClientSocket, "Network-Server"))
+	{
+		closesocket((SOCKET)m_serverClientSocket);
+		m_serverClientSocket = 0;
+		m_receivingBuffer.clear();
+		m_sendingBuffer.clear();
+		m_shouldDisconnectAfterSend = false;
+		return;
+	}
+
+	if (m_serverClientSocket == 0)	return;
+
+	if (!CanFlushSendQueueToSocket(m_serverClientSocket, "Network-Server"))
+	{
+		closesocket((SOCKET)m_serverClientSocket);
+		m_serverClientSocket = 0;
+		m_receivingBuffer.clear();
+		m_sendingBuffer.clear();
+		m_shouldDisconnectAfterSend = false;
+		return;
+	}
+
+	if (m_shouldDisconnectAfterSend && !HasPendingSendData())
+	{
+		m_shouldDisconnectAfterSend = false;
+
+		closesocket((SOCKET)m_serverClientSocket);
+		m_serverClientSocket = 0;
+
+		m_receivingBuffer.clear();
+		m_sendingBuffer.clear();
+
+		g_engine->m_console->AddLine("[Network-Server] Disconnect command sent; remote client connection closed.", DevConsole::COLOR_INFO_MINOR);
+		return;
 	}
 }
 
@@ -389,14 +420,26 @@ void NetworkSystem::BeginFrame_Client_Connecting()
 void NetworkSystem::BeginFrame_Client_Connected()
 {
 	SOCKET clientSocket = (SOCKET)m_clientSocket;
+
 	if (!CanReceiveFromSocket(clientSocket, "Network-Client"))
 	{
 		StopClient();
 		return;
 	}
 
+	if (m_networkState != NET_STATE_CLIENT_CONNECTED || m_clientSocket == 0)
+	{
+		return;
+	}
 	if (!CanFlushSendQueueToSocket(clientSocket, "Network-Client"))
 	{
+		StopClient();
+		return;
+	}
+
+	if (m_shouldDisconnectAfterSend && !HasPendingSendData())
+	{
+		m_shouldDisconnectAfterSend = false;
 		StopClient();
 		return;
 	}
@@ -623,7 +666,7 @@ void NetworkSystem::QueueRemoteCommand(std::string const& commandText)
 void NetworkSystem::SendRemoteCommand(std::string const& commandText)
 {
 	bool hasConnection = false;
-	
+
 	if (m_networkState == NET_STATE_CLIENT_CONNECTED && m_clientSocket != 0)
 	{
 		hasConnection = true;
@@ -641,63 +684,34 @@ void NetworkSystem::SendRemoteCommand(std::string const& commandText)
 	}
 
 	QueueRemoteCommand(commandText);
-
 	g_engine->m_console->AddLine("[Network] Queue remote command: " + commandText, DevConsole::COLOR_INFO_MINOR);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void NetworkSystem::SendRemoteCommand_Console(std::string const& consoleLine)
 {
-	Strings tokens = SplitStringOnDelimiter(consoleLine, ' ');
-	if (tokens.size() < 2)
+	std::string const commandArgument = "cmd=";
+	size_t commandArgumentPosition = consoleLine.find(commandArgument);
+
+	if (commandArgumentPosition == std::string::npos)
 	{
 		g_engine->m_console->AddLine("Incorrect Usage: RemoteCmd cmd=<commandName> [key=value]", DevConsole::COLOR_ERROR);
-		g_engine->m_console->AddLine("Example: RemoteCmd cmd=Echo text=hello", DevConsole::COLOR_INFO_MAJOR);
+		g_engine->m_console->AddLine("Example: RemoteCmd cmd=Echo text=\"hello world\"", DevConsole::COLOR_INFO_MAJOR);
 		return;
 	}
 
-	std::string commandName;
-	std::string remoteCommandText;
+	size_t commandStartPosition = commandArgumentPosition + commandArgument.length();
+	std::string remoteCommandText = consoleLine.substr(commandStartPosition);
 
-	for (int tokenIndex = 1; tokenIndex < (int)tokens.size(); tokenIndex++)
+	if (remoteCommandText.empty())
 	{
-		std::string const& token = tokens[tokenIndex];
-
-		if (token.rfind("cmd=", 0) == 0)
-		{
-			commandName = token.substr(4);
-			continue;
-		}
-	}
-
-	if (commandName.empty())
-	{
-		g_engine->m_console->AddLine("RemoteCmd failed: missing cmd=<commandName>", DevConsole::COLOR_ERROR);
+		g_engine->m_console->AddLine("RemoteCmd failed: command text is empty.", DevConsole::COLOR_ERROR);
 		return;
-	}
-
-	remoteCommandText = commandName;
-
-	for (int tokenIndex = 1; tokenIndex < (int)tokens.size(); tokenIndex++)
-	{
-		std::string const& token = tokens[tokenIndex];
-
-		if (token.rfind("cmd=", 0) == 0)
-		{
-			continue;
-		}
-
-		if (token.rfind("remote=", 0) == 0)
-		{
-			continue;
-		}
-
-		remoteCommandText += " ";
-		remoteCommandText += token;
 	}
 
 	SendRemoteCommand(remoteCommandText);
 }
+
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void NetworkSystem::ExecuteReceivedRemoteCommand(std::string const& commandText, char const* debugName)
 {
@@ -755,4 +769,34 @@ void NetworkSystem::ProcessReceivedCommandBuffer(char const* debugName)
 			ExecuteReceivedRemoteCommand(commandText, debugName);
 		}
 	}
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void NetworkSystem::RequestDisconnectAfterSend()
+{
+	bool hasConnectedSocket = false;
+
+	if (m_networkState == NET_STATE_CLIENT_CONNECTED && m_clientSocket != 0)
+	{
+		hasConnectedSocket = true;
+	}
+
+	if (m_networkState == NET_STATE_SERVER_LISTENING && m_serverClientSocket != 0)
+	{
+		hasConnectedSocket = true;
+	}
+
+	if (!hasConnectedSocket)
+	{
+		m_shouldDisconnectAfterSend = false;
+		return;
+	}
+
+	m_shouldDisconnectAfterSend = true;
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+bool NetworkSystem::HasPendingSendData() const
+{
+	return !m_sendingBuffer.empty();
 }

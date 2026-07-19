@@ -154,12 +154,14 @@ void DevConsole::Execute(std::string const& consoleCommandText)
 	for (int lineIndex = 0; lineIndex < (int)lines.size(); lineIndex++)
 	{
 		std::string const& currentLine = lines[lineIndex];
+
 		if (currentLine.empty())
 		{
 			continue;
 		}
 
-		Strings tokens = SplitStringOnDelimiter(currentLine, ' ');
+		Strings tokens = SplitStringsForMultipleValuesFromArgs(currentLine);
+
 		if (tokens.empty())
 		{
 			continue;
@@ -177,22 +179,26 @@ void DevConsole::Execute(std::string const& consoleCommandText)
 			{
 				g_engine->m_console->AddLine("Remote Command Failed: Network System does not exist", DevConsole::COLOR_ERROR);
 			}
+
 			continue;
 		}
 
 		EventArgs args;
+
 		for (int argIndex = 1; argIndex < (int)tokens.size(); argIndex++)
 		{
-			const auto& argumentText = tokens[argIndex];
-			auto equalSignIndex = argumentText.find('=');
+			std::string const& argumentText = tokens[argIndex];
+			size_t equalSignIndex = argumentText.find('=');
 
-			if (equalSignIndex != std::string::npos)
+			if (equalSignIndex == std::string::npos)
 			{
-				auto keyName = argumentText.substr(0, equalSignIndex);
-				auto valueText = argumentText.substr(equalSignIndex + 1);
-
-				args.SetValue(keyName, valueText);
+				continue;
 			}
+
+			std::string keyName = argumentText.substr(0, equalSignIndex);
+			std::string valueText = argumentText.substr(equalSignIndex + 1);
+
+			args.SetValue(keyName, valueText);
 		}
 
 		if (g_engine && g_engine->m_events)
@@ -412,9 +418,48 @@ AABB2 DevConsole::GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight
 
 	AABB2 result = AABB2(Vec2(bounds.m_mins.x, rowBottomY), Vec2(bounds.m_maxs.x, rowTopY));
 	return result;
-
 }
 
+//-----------------------------------------------------------------------------------------------
+Strings DevConsole::SplitStringsForMultipleValuesFromArgs(std::string commandText)
+{
+	Strings tokens;
+	std::string currentToken;
+	bool isInsideQuotes = false;
+
+	for (int characterIndex = 0; characterIndex < (int)commandText.size(); characterIndex++)
+	{
+		char currentCharacter = commandText[characterIndex];
+
+		if (currentCharacter == '"')
+		{
+			isInsideQuotes = !isInsideQuotes;
+			continue;
+		}
+
+		if (currentCharacter == ' ' && !isInsideQuotes)
+		{
+			if (!currentToken.empty())
+			{
+				tokens.push_back(currentToken);
+				currentToken.clear();
+			}
+
+			continue;
+		}
+
+		currentToken.push_back(currentCharacter);
+	}
+
+	if (!currentToken.empty())
+	{
+		tokens.push_back(currentToken);
+	}
+
+	return tokens;
+}
+
+//-----------------------------------------------------------------------------------------------
 AABB2 DevConsole::GetPaddedBounds(AABB2 bounds, float padX, float padY)
 {
 	bounds.m_mins.x += padX;

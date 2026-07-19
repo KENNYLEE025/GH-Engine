@@ -118,6 +118,8 @@ public:
 	void			ExecuteInput();
 
 	AABB2			GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const;
+	
+	Strings			SplitStringsForMultipleValuesFromArgs(std::string commandText);
 
 public:
 	static			AABB2 GetPaddedBounds(AABB2 bounds, float padX, float padY);

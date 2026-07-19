@@ -52,6 +52,9 @@ public:
 	void ExecuteReceivedRemoteCommand(std::string const& commandText, char const* debugName);
 	void ProcessReceivedCommandBuffer(char const* debugName);
 
+	void RequestDisconnectAfterSend();
+	bool HasPendingSendData() const;
+
 private:
 	void BeginFrame_Server_Listening();
 
@@ -76,4 +79,6 @@ private:
 
 	std::deque<char>			m_receivingBuffer;
 	std::deque<char>			m_sendingBuffer;
+
+	bool m_shouldDisconnectAfterSend = false;
 };
