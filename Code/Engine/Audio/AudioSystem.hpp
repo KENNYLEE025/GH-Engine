@@ -59,6 +59,8 @@ public:
 	virtual void				SetSoundPlaybackBalance(SoundPlaybackID soundPlaybackID, float balance);	// balance is in [-1,1], where 0 is L/R centered
 	virtual void				SetSoundPlaybackSpeed(SoundPlaybackID soundPlaybackID, float speed);		// speed is frequency multiplier (1.0 == normal)
 
+	virtual void				SetSoundPlaybackPosition(SoundPlaybackID soundPlaybackID, unsigned int positionMilliseconds);
+
 	virtual void				ValidateResult(FMOD_RESULT result);
 
 	void						SetNumListeners(int numListeners);

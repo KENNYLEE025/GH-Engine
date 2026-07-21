@@ -239,6 +239,26 @@ void AudioSystem::SetSoundPlaybackSpeed(SoundPlaybackID soundPlaybackID, float s
 
 
 //-----------------------------------------------------------------------------------------------
+void AudioSystem::SetSoundPlaybackPosition(SoundPlaybackID soundPlaybackID, unsigned int positionMilliseconds)
+{
+	if (soundPlaybackID == MISSING_SOUND_ID)
+	{
+		return;
+	}
+
+	FMOD::Channel* channel = reinterpret_cast<FMOD::Channel*>(soundPlaybackID);
+	if (!channel)
+	{
+		return;
+	}
+
+	FMOD_RESULT result = channel->setPosition(positionMilliseconds, FMOD_TIMEUNIT_MS);
+	ValidateResult(result);
+}
+
+
+
+//-----------------------------------------------------------------------------------------------
 void AudioSystem::ValidateResult(FMOD_RESULT result)
 {
 	if (result != FMOD_OK)
