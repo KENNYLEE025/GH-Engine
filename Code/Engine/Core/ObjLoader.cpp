@@ -10,7 +10,7 @@
 #include <map>
 
 //-----------------------------------------------------------------------------------------------
-bool OBJLoader::LoadOBJToVertexArray(std::vector<VertexPCUTBN>& outVerts, std::string const& filename, OBJImportOptions const& options)
+bool OBJLoader::LoadOBJToVertexArray(std::vector<VertexPCUTBN>& outVerts, std::string const& filename, OBJImportOptions_Legacy const& options)
 {
 	outVerts.clear();
 
@@ -84,7 +84,7 @@ bool OBJLoader::LoadOBJToVertexArray(std::vector<VertexPCUTBN>& outVerts, std::s
 }
 
 //-----------------------------------------------------------------------------------------------
-bool OBJLoader::LoadOBJToModel(OBJModel& outModel, std::string const& filename, OBJImportOptions const& options)
+bool OBJLoader::LoadOBJToModel(OBJModel_Old& outModel, std::string const& filename, OBJImportOptions_Legacy const& options)
 {
 	outModel.m_submeshes.clear();
 	outModel.m_materialLibName.clear();
@@ -121,7 +121,7 @@ bool OBJLoader::LoadOBJToModel(OBJModel& outModel, std::string const& filename, 
 		auto found = submeshIndexByMaterial.find(face.m_materialName);
 		if (found == submeshIndexByMaterial.end())
 		{
-			OBJSubmesh submesh;
+			OBJSubmesh_Old submesh;
 			submesh.m_materialName = face.m_materialName;
 			outModel.m_submeshes.push_back(submesh);
 			submeshIndex = (int)outModel.m_submeshes.size() - 1;
@@ -323,7 +323,7 @@ bool OBJLoader::ParseFaceToken(std::string const& token, OBJVertexIndex_Old& out
 }
 
 //-----------------------------------------------------------------------------------------------
-VertexPCUTBN OBJLoader::MakeVertexFromOBJIndex(OBJVertexIndex_Old const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions const& options)
+VertexPCUTBN OBJLoader::MakeVertexFromOBJIndex(OBJVertexIndex_Old const& index, std::vector<Vec3> const& positions, std::vector<Vec2> const& uvs, std::vector<Vec3> const& normals, OBJImportOptions_Legacy const& options)
 {
 	VertexPCUTBN vert = {};
 	vert.m_position = Vec3::ZERO;
@@ -357,7 +357,7 @@ VertexPCUTBN OBJLoader::MakeVertexFromOBJIndex(OBJVertexIndex_Old const& index, 
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 OBJLoader::ApplyImportOptionsToPosition(Vec3 const& position, OBJImportOptions const& options)
+Vec3 OBJLoader::ApplyImportOptionsToPosition(Vec3 const& position, OBJImportOptions_Legacy const& options)
 {
 	Vec3 result = position;
 
@@ -378,7 +378,7 @@ Vec3 OBJLoader::ApplyImportOptionsToPosition(Vec3 const& position, OBJImportOpti
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 OBJLoader::ApplyImportOptionsToNormal(Vec3 const& normal, OBJImportOptions const& options)
+Vec3 OBJLoader::ApplyImportOptionsToNormal(Vec3 const& normal, OBJImportOptions_Legacy const& options)
 {
 	Vec3 result = normal;
 
