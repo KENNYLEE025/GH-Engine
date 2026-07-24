@@ -107,6 +107,14 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		{
 			if (g_engine && g_engine->m_events)
 			{
+				unsigned char keyCode = static_cast<unsigned char>(wParam);
+
+				if (wParam == VK_SHIFT)
+				{
+					UINT scanCode = static_cast<UINT>((lParam >> 16) & 0xFF);
+					keyCode = static_cast<unsigned char>(MapVirtualKey(scanCode, MAPVK_VSC_TO_VK_EX));
+				}
+
 				EventArgs args;
 				args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
 				g_engine->m_events->FireEvent("KeyPressed", args);
@@ -119,6 +127,14 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 		{
 			if (g_engine && g_engine->m_events)
 			{
+				unsigned char keyCode = static_cast<unsigned char>(wParam);
+
+				if (wParam == VK_SHIFT)
+				{
+					UINT scanCode = static_cast<UINT>((lParam >> 16) & 0xFF);
+					keyCode = static_cast<unsigned char>(MapVirtualKey(scanCode, MAPVK_VSC_TO_VK_EX));
+				}
+
 				EventArgs args;
 				args.SetValue("KeyCode", std::to_string((unsigned char)wParam));
 				g_engine->m_events->FireEvent("KeyReleased", args);
