@@ -65,14 +65,17 @@
     <Filter Include="Tools">
       <UniqueIdentifier>{9d94cf8f-89ab-4453-8269-104f9b497cd0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ThirdParty\XML">
-      <UniqueIdentifier>{28b00e3f-5af9-4624-a012-12ad2ae4f229}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ThirdParty\ImGui">
       <UniqueIdentifier>{23ac7ec8-2059-44b3-86b1-3cea310c71b7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Core\NetworkSystem">
       <UniqueIdentifier>{b34baebd-35e3-4f12-aba1-70d36076c88f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\Dirent">
+      <UniqueIdentifier>{874cb223-2d90-4d75-addf-a3caf5dd1aed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\TinyXML2">
+      <UniqueIdentifier>{28b00e3f-5af9-4624-a012-12ad2ae4f229}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -248,7 +251,7 @@
       <Filter>Tools</Filter>
     </ClCompile>
     <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp">
-      <Filter>ThirdParty\XML</Filter>
+      <Filter>ThirdParty\TinyXML2</Filter>
     </ClCompile>
     <ClCompile Include="..\ThirdParty\ImGui\imgui.cpp">
       <Filter>ThirdParty\ImGui</Filter>
@@ -276,6 +279,9 @@
     </ClCompile>
     <ClCompile Include="NetworkSystem\NetworkSystem.cpp">
       <Filter>Core\NetworkSystem</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\ImGui\ImGuiFileDialog.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -481,7 +487,7 @@
       <Filter>Tools</Filter>
     </ClInclude>
     <ClInclude Include="..\ThirdParty\TinyXML2\tinyxml2.h">
-      <Filter>ThirdParty\XML</Filter>
+      <Filter>ThirdParty\TinyXML2</Filter>
     </ClInclude>
     <ClInclude Include="..\ThirdParty\ImGui\imconfig.h">
       <Filter>ThirdParty\ImGui</Filter>
@@ -512,6 +518,15 @@
     </ClInclude>
     <ClInclude Include="NetworkSystem\NetworkSystem.hpp">
       <Filter>Core\NetworkSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\dirent\dirent.h">
+      <Filter>ThirdParty\Dirent</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ImGui\ImGuiFileDialog.h">
+      <Filter>ThirdParty\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ImGui\ImGuiFileDialogConfig.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -324,6 +324,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\ThirdParty\ImGui\imgui.cpp" />
+    <ClCompile Include="..\ThirdParty\ImGui\ImGuiFileDialog.cpp" />
     <ClCompile Include="..\ThirdParty\ImGui\imgui_demo.cpp" />
     <ClCompile Include="..\ThirdParty\ImGui\imgui_draw.cpp" />
     <ClCompile Include="..\ThirdParty\ImGui\imgui_impl_dx11.cpp" />
@@ -392,6 +393,7 @@
     <ClCompile Include="Window\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\ThirdParty\dirent\dirent.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod.hpp" />
     <ClInclude Include="..\ThirdParty\fmod\fmod_codec.h" />
@@ -402,6 +404,8 @@
     <ClInclude Include="..\ThirdParty\fmod\fmod_output.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imgui.h" />
+    <ClInclude Include="..\ThirdParty\ImGui\ImGuiFileDialog.h" />
+    <ClInclude Include="..\ThirdParty\ImGui\ImGuiFileDialogConfig.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imgui_impl_dx11.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imgui_impl_win32.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imgui_internal.h" />
