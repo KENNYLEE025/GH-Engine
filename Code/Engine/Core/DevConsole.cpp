@@ -12,19 +12,14 @@
 //-----------------------------------------------------------------------------------------------
 DevConsole::DevConsole(DevConsoleConfig	const& config, DevConsoleMode mode)
 	: m_config(config)
+	, m_mode(mode)
 {
-	m_mode = mode;
 }
 
 //-----------------------------------------------------------------------------------------------
 DevConsole::~DevConsole()
 {
 	Shutdown();
-	if (m_insertionPointBlinkTimer)
-	{
-		delete m_insertionPointBlinkTimer;
-		m_insertionPointBlinkTimer = nullptr;
-	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -49,15 +44,17 @@ void DevConsole::Startup()
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Shutdown()
 {
+	if (m_insertionPointBlinkTimer)
+	{
+		delete m_insertionPointBlinkTimer;
+		m_insertionPointBlinkTimer = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::BeginFrame()
 {
-	if (!g_engine || !g_engine->m_input)
-	{
-		return;
-	}
+	if (!g_engine || !g_engine->m_input)	return;
 
 	if (m_insertionPointBlinkTimer && m_insertionPointBlinkTimer->DecrementPeriodIfElapsed())
 	{
@@ -66,28 +63,25 @@ void DevConsole::BeginFrame()
 
 	DevConsole* console = g_engine->m_console;
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_TILDE))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_TILDE))
 	{
 		console->ToggleOpen();
 		if (m_mode == HIDDEN)
 		{
 			m_isOpen = false;
 		}
-			
-		return;
-	}
-	if (!console->IsOpen())
-	{
 		return;
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RETURN))
+	if (!console->IsOpen())	return;
+
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_RETURN))
 	{
 		ExecuteInput();
 		ResetInsertionPointBlink();
 		return;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC))
 	{
 		OnEscape();
 		ResetInsertionPointBlink();
@@ -95,46 +89,46 @@ void DevConsole::BeginFrame()
 		return;
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))		
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_LEFTARROW))		
 	{ 
 		OnLeftArrow();	
 		ResetInsertionPointBlink();
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))		
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_RIGHTARROW))		
 	{ 
 		OnRightArrow();	
 		ResetInsertionPointBlink();
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_HOME))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_HOME))
 	{
 		OnHome();
 		ResetInsertionPointBlink();
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_END))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_END))
 	{
 		OnEnd();
 		ResetInsertionPointBlink();
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_BACK))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_BACK))
 	{
 		OnBackspace();
 		ResetInsertionPointBlink();
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DELETE))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_DELETE))
 	{
 		OnDelete();
 		ResetInsertionPointBlink();
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_UPARROW))
 	{
 		OnHistoryUp();
 		ResetInsertionPointBlink();
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_DOWNARROW))
 	{
 		OnHistoryDown();
 		ResetInsertionPointBlink();
