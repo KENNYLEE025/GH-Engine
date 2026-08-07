@@ -1206,7 +1206,7 @@ BitmapFont* Renderer::CreateOrGetBitmapFont(char const* fontFilePathWithoutExten
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride, char const* debugName)
+VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int stride, [[maybe_unused]] char const* debugName)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
@@ -1231,7 +1231,7 @@ VertexBuffer* Renderer::CreateVertexBuffer(const unsigned int size, unsigned int
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size, char const* debugName)
+IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size, [[maybe_unused]] char const* debugName)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
