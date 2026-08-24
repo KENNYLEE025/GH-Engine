@@ -1168,8 +1168,8 @@ bool IGFD::Utils::NaturalCompare(const std::string& vA, const std::string& vB, b
     const auto& as = vA.size();
     const auto& bs = vB.size();
     while (ia < as && ib < bs) {
-		const char& ca = (const char&)vInsensitiveCase ? std::tolower(vA[ia]) : vA[ia];
-		const char& cb = (const char&)vInsensitiveCase ? std::tolower(vB[ib]) : vB[ib];
+		const char& ca = vInsensitiveCase ? static_cast<const char>(std::tolower(vA[ia])) : vA[ia];
+        const char& cb = vInsensitiveCase ? static_cast<const char>(std::tolower(vB[ib])) : vB[ib];
         // we cannot start a number extraction from suffixs
         const auto rA = M_ExtractNumFromStringAtPos(vA, ia, nA);
         const auto rB = M_ExtractNumFromStringAtPos(vB, ib, nB);
