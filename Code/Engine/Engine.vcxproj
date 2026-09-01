@@ -331,6 +331,8 @@
     <ClCompile Include="..\ThirdParty\ImGui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\ThirdParty\ImGui\imgui_tables.cpp" />
     <ClCompile Include="..\ThirdParty\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="..\ThirdParty\Noise\RawNoise.cpp" />
+    <ClCompile Include="..\ThirdParty\Noise\SmoothNoise.cpp" />
     <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp" />
     <ClCompile Include="Audio\AudioSystem.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
@@ -412,6 +414,8 @@
     <ClInclude Include="..\ThirdParty\ImGui\imstb_rectpack.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imstb_textedit.h" />
     <ClInclude Include="..\ThirdParty\ImGui\imstb_truetype.h" />
+    <ClInclude Include="..\ThirdParty\Noise\RawNoise.hpp" />
+    <ClInclude Include="..\ThirdParty\Noise\SmoothNoise.hpp" />
     <ClInclude Include="..\ThirdParty\TinyXML2\tinyxml2.h" />
     <ClInclude Include="Audio\AudioSystem.hpp" />
     <ClInclude Include="Core\Clock.hpp" />

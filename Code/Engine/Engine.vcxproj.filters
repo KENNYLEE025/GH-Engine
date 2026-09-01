@@ -77,6 +77,9 @@
     <Filter Include="ThirdParty\TinyXML2">
       <UniqueIdentifier>{28b00e3f-5af9-4624-a012-12ad2ae4f229}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\Noise">
+      <UniqueIdentifier>{6cf7b79a-ef65-46dd-a557-488d5edadb5b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer\Camera.cpp">
@@ -282,6 +285,12 @@
     </ClCompile>
     <ClCompile Include="..\ThirdParty\ImGui\ImGuiFileDialog.cpp">
       <Filter>ThirdParty\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\Noise\RawNoise.cpp">
+      <Filter>ThirdParty\Noise</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\Noise\SmoothNoise.cpp">
+      <Filter>ThirdParty\Noise</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -527,6 +536,12 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\ImGui\ImGuiFileDialogConfig.h">
       <Filter>ThirdParty\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\Noise\RawNoise.hpp">
+      <Filter>ThirdParty\Noise</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\Noise\SmoothNoise.hpp">
+      <Filter>ThirdParty\Noise</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
