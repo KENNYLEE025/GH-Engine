@@ -29,6 +29,7 @@ public:
 	Rgba8 ConvertColor_Vec4ToRGBA(Vec4 color) const;
 
 	bool operator==(Rgba8 const& compare);
+	bool operator==(Rgba8 const& compare) const;
 
 public:
 	static const Rgba8 DARK_RED;
