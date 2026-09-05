@@ -34,6 +34,7 @@ public:
 
 	bool operator==(IntVec2 const& compare) const;
 	bool operator!=(IntVec2 const& compare) const;
+	bool operator<(IntVec2 const& compare) const;
 
 public:
 	static const IntVec2 ZERO;

@@ -135,4 +135,11 @@ bool IntVec2::operator!=(IntVec2 const& compare) const
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IntVec2::operator<(IntVec2 const& compare) const
+{
+	if (x != compare.x)	return x < compare.x;
+	return y < compare.y;
+}
+
+//-----------------------------------------------------------------------------------------------
 const IntVec2 IntVec2::ZERO = IntVec2(0, 0);
