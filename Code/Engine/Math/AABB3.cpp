@@ -25,7 +25,6 @@ AABB3::AABB3(Vec3 const& mins, Vec3 const& maxs)
 Vec3 AABB3::GetCenter() const
 {
 	return Vec3((m_mins.x + m_maxs.x) * 0.5f, (m_mins.y + m_maxs.y) * 0.5f, (m_mins.z + m_maxs.z) * 0.5f);
-
 }
 
 //-----------------------------------------------------------------------------------------------
