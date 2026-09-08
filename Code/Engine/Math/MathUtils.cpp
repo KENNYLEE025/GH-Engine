@@ -816,7 +816,7 @@ bool DoAABBAndPlaneOverlap3D(AABB3 const& box, Plane3 const& plane)
 	return foundPointInFront && foundPointBehind;
 }
 
-//------------------------------DoOBBAndPlaneOverlap3D-----------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------
 bool DoOBBAndPlaneOverlap3D(OBB3 orientedBox, Plane3 const& plane)
 {
 	Vec3 normal = plane.m_normal.GetNormalized();

@@ -84,7 +84,7 @@ const void* Image::GetRawData() const
 	{
 		return nullptr;
 	}
-	return m_texelsArray.data();
+ 	return m_texelsArray.data();
 }
 
 //-----------------------------------------------------------------------------------------------

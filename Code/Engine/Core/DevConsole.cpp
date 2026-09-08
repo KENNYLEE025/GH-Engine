@@ -626,13 +626,18 @@ void DevConsole::Render_OpenFull(AABB2 const& bounds, BitmapFont& font, float fo
 
 	OpenFullLayout layout = ComputeOpenFullLayout(bounds);
 
+	// Translucent screen
 	Rgba8 boundsColor = Rgba8(0, 0, 0, 128);
 	AddVertsForAABB2D(backgroundVerts, bounds, boundsColor);
 
+	// Dev Console Text History
 	BuildHistoryTextVerts(textVerts, bounds, font, fontAspect, layout);
 	InputRenderInfo inputInfo = BuildInputTextVerts(textVerts, bounds, font, fontAspect, layout);
+	
+	// Cursor
 	BuildCursorVerts(cursorVerts, font, fontAspect, inputInfo);
 
+	// Execute draw call
 	DrawOpenFull(backgroundVerts, textVerts, cursorVerts, font);
 }
 
@@ -666,6 +671,7 @@ void DevConsole::BuildHistoryTextVerts(std::vector<Vertex>& textVerts, AABB2 con
 
 	const int firstLineIndex = totalHistoryLines - historyLinesToDraw;
 
+	// Start drawing line text
 	for (int lineIndexCount = 0; lineIndexCount < historyLinesToDraw; lineIndexCount++)
 	{
 		const int currentIndex = firstLineIndex + lineIndexCount;
