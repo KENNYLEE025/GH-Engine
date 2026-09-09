@@ -73,3 +73,31 @@ int FileUtils::FileReadToString(std::string& outString, const std::string& fileN
 
 	return numBytesRead;
 }
+
+//-----------------------------------------------------------------------------------------------
+bool FileUtils::FileExists(const std::string& fileName)
+{
+	struct stat buffer;
+	return (stat(fileName.c_str(), &buffer) == 0);
+}
+
+//-----------------------------------------------------------------------------------------------
+int FileUtils::FileWriteFromBuffer(std::vector<uint8_t>& inBuffer, const std::string& fileName)
+{
+	FILE* file = nullptr;
+	errno_t error = fopen_s(&file, fileName.c_str(), "wb");
+	if (error != 0 || file == nullptr)
+	{
+		return 0;
+	}
+
+	// fwrite() functionality
+	// args[0] = buffer
+	// args[1] = element size
+	// args[2] = element count
+	// args[3] = FILE* variable
+	
+	fwrite(&inBuffer, sizeof(uint8_t), 8, file);
+	fclose(file);
+	
+}
