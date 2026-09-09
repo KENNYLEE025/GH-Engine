@@ -18,9 +18,12 @@ void ImGuiUtils::Startup(void* windowHandle, Renderer* renderer)
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 
+	// Config 
 	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+
 	io.IniFilename = nullptr;
 
 	ImGui::StyleColorsDark();
@@ -40,8 +43,8 @@ void ImGuiUtils::Shutdown()
 
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyPlatformWindows();
 	ImGui::DestroyContext();
-
 	m_renderer = nullptr;
 	m_hasStarted = false;
 }
