@@ -86,10 +86,7 @@ int FileUtils::FileWriteFromBuffer(std::vector<uint8_t>& inBuffer, const std::st
 {
 	FILE* file = nullptr;
 	errno_t error = fopen_s(&file, fileName.c_str(), "wb");
-	if (error != 0 || file == nullptr)
-	{
-		return 0;
-	}
+	if (error != 0 || file == nullptr)	return 0;
 
 	// fwrite() functionality
 	// args[0] = buffer
@@ -97,7 +94,9 @@ int FileUtils::FileWriteFromBuffer(std::vector<uint8_t>& inBuffer, const std::st
 	// args[2] = element count
 	// args[3] = FILE* variable
 	
-	fwrite(&inBuffer, sizeof(uint8_t), 8, file);
+	size_t bytesWritten = fwrite(&inBuffer, sizeof(uint8_t), 8, file);
 	fclose(file);
-	
+
+	if (bytesWritten != inBuffer.size())	return 0;
+	return static_cast<int>(bytesWritten);
 }
