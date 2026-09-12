@@ -94,7 +94,7 @@ int FileUtils::FileWriteFromBuffer(std::vector<uint8_t>& inBuffer, const std::st
 	// args[2] = element count
 	// args[3] = FILE* variable
 	
-	size_t bytesWritten = fwrite(&inBuffer, sizeof(uint8_t), 8, file);
+	size_t bytesWritten = fwrite(inBuffer.data(), sizeof(uint8_t), inBuffer.size(), file);
 	fclose(file);
 
 	if (bytesWritten != inBuffer.size())	return 0;
