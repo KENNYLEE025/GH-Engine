@@ -109,6 +109,17 @@ Rgba8 Rgba8::ConvertColor_Vec4ToRGBA(Vec4 colorVector) const
 }
 
 //-----------------------------------------------------------------------------------------------
+Rgba8 Rgba8::GetMultiplicativeBlend(Rgba8 colorA, Rgba8 colorB)
+{
+	unsigned char color_r = (colorA.r * colorB.r) / 255;
+	unsigned char color_g = (colorA.g * colorB.g) / 255;
+	unsigned char color_b = (colorA.b * colorB.b) / 255;
+	unsigned char color_a = (colorA.a * colorB.a) / 255;
+
+	return Rgba8(color_r, color_g, color_b, color_a);
+}
+
+//-----------------------------------------------------------------------------------------------
 const Rgba8 Rgba8::DARK_RED	= Rgba8(127, 0, 0, 255);
 const Rgba8 Rgba8::RED		= Rgba8(255, 0, 0, 255);
 const Rgba8 Rgba8::ORANGE	= Rgba8(255, 127, 0, 255);
