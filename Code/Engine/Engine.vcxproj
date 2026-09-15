@@ -342,6 +342,7 @@
     <ClCompile Include="Core\ErrorWarningAssert.cpp" />
     <ClCompile Include="Core\EventSystem.cpp" />
     <ClCompile Include="Core\FileUtils.cpp" />
+    <ClCompile Include="Core\JobSystem.cpp" />
     <ClCompile Include="Core\ObjLoader.cpp" />
     <ClCompile Include="Core\ObjUtils.cpp" />
     <ClCompile Include="Core\TileHeatMap.cpp" />
@@ -425,6 +426,7 @@
     <ClInclude Include="Core\ErrorWarningAssert.hpp" />
     <ClInclude Include="Core\EventSystem.hpp" />
     <ClInclude Include="Core\FileUtils.hpp" />
+    <ClInclude Include="Core\JobSystem.hpp" />
     <ClInclude Include="Core\ObjLoader.hpp" />
     <ClInclude Include="Core\OBJUtils.hpp" />
     <ClInclude Include="Core\TileHeatMap.hpp" />

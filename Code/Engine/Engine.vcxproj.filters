@@ -80,6 +80,9 @@
     <Filter Include="ThirdParty\Noise">
       <UniqueIdentifier>{6cf7b79a-ef65-46dd-a557-488d5edadb5b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core\JobSystem">
+      <UniqueIdentifier>{54690ae0-4b73-452e-8dac-829adcb70a76}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer\Camera.cpp">
@@ -291,6 +294,9 @@
     </ClCompile>
     <ClCompile Include="..\ThirdParty\Noise\SmoothNoise.cpp">
       <Filter>ThirdParty\Noise</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\JobSystem.cpp">
+      <Filter>Core\JobSystem</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -542,6 +548,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\Noise\SmoothNoise.hpp">
       <Filter>ThirdParty\Noise</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\JobSystem.hpp">
+      <Filter>Core\JobSystem</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
