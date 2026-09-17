@@ -80,8 +80,8 @@
     <Filter Include="ThirdParty\Noise">
       <UniqueIdentifier>{6cf7b79a-ef65-46dd-a557-488d5edadb5b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Core\JobSystem">
-      <UniqueIdentifier>{54690ae0-4b73-452e-8dac-829adcb70a76}</UniqueIdentifier>
+    <Filter Include="JobSystem">
+      <UniqueIdentifier>{030d59ed-1edb-4b58-866e-c96278d58b44}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -295,8 +295,14 @@
     <ClCompile Include="..\ThirdParty\Noise\SmoothNoise.cpp">
       <Filter>ThirdParty\Noise</Filter>
     </ClCompile>
-    <ClCompile Include="Core\JobSystem.cpp">
-      <Filter>Core\JobSystem</Filter>
+    <ClCompile Include="JobSystem\Job.cpp">
+      <Filter>JobSystem</Filter>
+    </ClCompile>
+    <ClCompile Include="JobSystem\JobSystem.cpp">
+      <Filter>JobSystem</Filter>
+    </ClCompile>
+    <ClCompile Include="JobSystem\JobWorkerThread.cpp">
+      <Filter>JobSystem</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -549,8 +555,14 @@
     <ClInclude Include="..\ThirdParty\Noise\SmoothNoise.hpp">
       <Filter>ThirdParty\Noise</Filter>
     </ClInclude>
-    <ClInclude Include="Core\JobSystem.hpp">
-      <Filter>Core\JobSystem</Filter>
+    <ClInclude Include="JobSystem\Job.hpp">
+      <Filter>JobSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="JobSystem\JobSystem.hpp">
+      <Filter>JobSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="JobSystem\JobWorkerThread.hpp">
+      <Filter>JobSystem</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
