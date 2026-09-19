@@ -259,6 +259,7 @@ public:
 
 	void			SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRenderTransform, Mat44 renderToClipTransform, Vec3 cameraPositionToWorld, float cameraConstantPadding);
 
+	void			ClearDepth();
 
 	// Model Constants function
 	void			SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8& modelColor = Rgba8::WHITE);

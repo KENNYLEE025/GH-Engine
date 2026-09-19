@@ -1769,6 +1769,21 @@ void Renderer::SetCameraConstants(Mat44 worldToCameraTransform, Mat44 cameraToRe
 }
 
 //------------------------------------------------------------------------------------------------
+void Renderer::ClearDepth()
+{
+	if (m_renderType == RenderingType::OPENGL)
+	{
+		glClear(GL_DEPTH_BUFFER_BIT);
+		return;
+	}
+
+	if (m_renderType == RenderingType::DIRECTX11)
+	{
+		m_deviceContext->ClearDepthStencilView(m_depthStencilDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 void Renderer::SetModelConstants(const Mat44& modelToWorldTransform, const Rgba8& modelColor)
 {
 	if (m_renderType == RenderingType::OPENGL)
