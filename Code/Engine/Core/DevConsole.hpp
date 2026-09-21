@@ -36,6 +36,9 @@ struct DevConsoleConfig
 	int m_linesOnScreen = NUM_LINES_ON_SCREEN;
 	int m_maxCommandHistory = MAX_COMMAND_HISTORY;
 	bool m_startOpen = false;
+
+	bool m_canShowTimestamp = false;
+	bool m_showFrameNumber = true;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -68,6 +71,9 @@ struct DevConsoleLine
 {
 	std::string m_text;
 	Rgba8 m_textColor;
+
+	std::string m_timestamp;
+	int m_frameNumber = 0;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -115,11 +121,20 @@ public:
 	void			OnHistoryUp();
 	void			OnHistoryDown();
 	void			ResetInsertionPointBlink();
+
+	void			SubmitCommand(std::string const& commandText);
 	void			ExecuteInput();
 
-	AABB2			GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const;
-	
 	Strings			SplitStringsForMultipleValuesFromArgs(std::string commandText);
+	
+	AABB2			GetRowBoundsFromTopIndex(AABB2 const& bounds, float lineHeight, int rowIndexFromTop) const;
+
+	std::string		GetCurrentTimestamp() const;
+	std::string		GetFormattedLine(DevConsoleLine const& line) const;
+
+
+	std::vector<DevConsoleLine> const&	GetLines() const;
+	int									GetFrameNumber() const;
 
 public:
 	static			AABB2 GetPaddedBounds(AABB2 bounds, float padX, float padY);

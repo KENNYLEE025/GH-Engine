@@ -9,6 +9,10 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Mat44.hpp"
 
+#include <chrono>
+#include <iomanip>
+#include <sstream>
+
 //-----------------------------------------------------------------------------------------------
 DevConsole::DevConsole(DevConsoleConfig	const& config, DevConsoleMode mode)
 	: m_config(config)
@@ -54,6 +58,8 @@ void DevConsole::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void DevConsole::BeginFrame()
 {
+	m_frameNumber++;
+
 	if (!g_engine || !g_engine->m_input)	return;
 
 	if (m_insertionPointBlinkTimer && m_insertionPointBlinkTimer->DecrementPeriodIfElapsed())
@@ -208,6 +214,9 @@ void DevConsole::AddLine(std::string const& text, Rgba8 const& color)
 	DevConsoleLine line;
 	line.m_text = text;
 	line.m_textColor = color;
+
+	line.m_timestamp = GetCurrentTimestamp();
+	line.m_frameNumber = m_frameNumber;
 	
 	m_lines.push_back(line);
 }
@@ -331,6 +340,7 @@ void DevConsole::OnBackspace()
 		m_insertionPointPosition--;
 	}
 }
+
 //-----------------------------------------------------------------------------------------------
 void DevConsole::OnHistoryUp()
 {
@@ -375,6 +385,28 @@ void DevConsole::ResetInsertionPointBlink()
 	{
 		m_insertionPointBlinkTimer->Start();
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::SubmitCommand(std::string const& commandText)
+{
+	if (commandText.empty())
+	{
+		return;
+	}
+
+	AddLine("> " + commandText, COLOR_INFO_MINOR);
+
+	Execute(commandText);
+
+	m_commandHistory.push_back(commandText);
+
+	if ((int)m_commandHistory.size() > m_config.m_maxCommandHistory)
+	{
+		m_commandHistory.erase(m_commandHistory.begin());
+	}
+
+	m_historyIndex = (int)m_commandHistory.size();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -682,7 +714,9 @@ void DevConsole::BuildHistoryTextVerts(std::vector<Vertex>& textVerts, AABB2 con
 
 		AABB2 rowBounds = GetRowBoundsFromTopIndex(bounds, layout.m_lineHeight, rowIndexFromTop);
 		rowBounds = GetPaddedBounds(rowBounds, layout.m_innerBoundsX, layout.m_innerBoundsY);
-		font.AddVertsForTextInBox2D(textVerts, line.m_text, rowBounds, layout.m_lineHeight, line.m_textColor, fontAspect, layout.m_alignment, SHRINK_TO_FIT);
+		
+		std::string formattedText = GetFormattedLine(line);
+		font.AddVertsForTextInBox2D(textVerts, formattedText, rowBounds, layout.m_lineHeight, line.m_textColor, fontAspect, layout.m_alignment, SHRINK_TO_FIT);
 	}
 }
 
@@ -785,6 +819,52 @@ void DevConsole::DrawOpenFull(std::vector<Vertex> const& backgroundVerts, std::v
 
 	g_engine->m_renderer->SetBlendMode(prevBlend);
 	g_engine->m_renderer->m_desiredDepthMode = prevDepth;
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string DevConsole::GetCurrentTimestamp() const
+{
+	std::chrono::system_clock::time_point currentTime = std::chrono::system_clock::now();
+	std::time_t currentTimeT = std::chrono::system_clock::to_time_t(currentTime);
+
+	std::tm localTime = {};
+	localtime_s(&localTime, &currentTimeT);
+
+	std::ostringstream formattedTime;
+	formattedTime << std::put_time(&localTime, "%Y-%m-%d %H:%M:%S");
+
+	return formattedTime.str();
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string DevConsole::GetFormattedLine(DevConsoleLine const& line) const
+{
+	std::string formattedText;
+
+	if (m_config.m_canShowTimestamp)
+	{
+		formattedText += "[" + line.m_timestamp + "] ";
+	}
+
+	if (m_config.m_showFrameNumber)
+	{
+		formattedText += Stringf("[Frame %i] ", line.m_frameNumber);
+	}
+
+	formattedText += line.m_text;
+	return formattedText;
+}
+
+//-----------------------------------------------------------------------------------------------
+std::vector<DevConsoleLine> const& DevConsole::GetLines() const
+{
+	return m_lines;
+}
+
+//-----------------------------------------------------------------------------------------------
+int DevConsole::GetFrameNumber() const
+{
+	return m_frameNumber;
 }
 
 //-----------------------------------------------------------------------------------------------

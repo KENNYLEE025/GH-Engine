@@ -11,6 +11,8 @@ JobWorkerThread::~JobWorkerThread()
 {
 	if (m_thread)
 	{
+		m_thread->join();
+
 		delete m_thread;
 		m_thread = nullptr;
 	}

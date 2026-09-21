@@ -30,4 +30,6 @@ public:
 	int m_totalWorkerThreads = 0;
 
 	std::vector<JobWorkerThread*> m_workerThreads;
+
+
 };
