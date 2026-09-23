@@ -1,3 +1,4 @@
+#include "VertexUtils.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 
 #include "Engine/Core/EngineCommon.hpp"
@@ -296,6 +297,17 @@ AABB2 GetVertexBounds2D(const std::vector<Vertex>& verts)
 	return AABB2(Vec2(minX, minY), Vec2(maxX, maxY));
 }
 
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec2& bottomLeft, const Vec2& bottomRight, const Vec2& topRight, const Vec2& topLeft, const Rgba8& color, const AABB2& UVs)
+{
+	// verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y));
+	// verts.push_back(Vertex(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y));
+	// verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y));
+	// 
+	// verts.push_back(Vertex(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y));
+	// verts.push_back(Vertex(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y));
+	// verts.push_back(Vertex(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y));
+}
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
 void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs)
@@ -739,13 +751,13 @@ void AddVertsForQuad3D(std::vector<VertexPCUTBN>& verts, const Vec3& bottomLeft,
 	Vec3 biTangent = Vec3::ZERO;
 	Vec3 normal = Vec3::ZERO;
 
-	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
-	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
-
-	verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+	// verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	// verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+	// verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+	// 
+	// verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	// verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	// verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------

@@ -18,6 +18,7 @@ Engine::Engine(EngineConfig const& config)
 	if (config.m_devConsoleConfig.m_isEnabled)		m_console		= new DevConsole(config.m_devConsoleConfig);
 	if (config.m_inputConfig.m_isEnabled)			m_input			= new InputSystem(config.m_inputConfig);
 	if (config.m_audioConfig.m_isEnabled)			m_audio			= new AudioSystem(config.m_audioConfig);
+	if (config.m_jobSystemConfig.m_isEnabled)		m_jobSystem = new JobSystem(config.m_jobSystemConfig);
 	if (config.m_imguiConfig.m_isEnabled)			m_imgui			= new ImGuiUtils();
 
 	// Start up all engine subsystems
@@ -28,6 +29,7 @@ Engine::Engine(EngineConfig const& config)
 	if (config.m_devConsoleConfig.m_isEnabled)		m_console->Startup();
 	if (config.m_inputConfig.m_isEnabled)			m_input->Startup();
 	if (config.m_audioConfig.m_isEnabled)			m_audio->Startup();
+	if (config.m_jobSystemConfig.m_isEnabled)		m_jobSystem->Startup();
 	if (config.m_imguiConfig.m_isEnabled)			m_imgui->Startup(m_window->GetHwnd(), m_renderer);
 
 	DebugRenderConfig debugRendererConfig;
@@ -42,6 +44,7 @@ Engine::Engine(EngineConfig const& config)
 Engine::~Engine()
 {
 	// Shutdown all engine subsystems in reverse order
+	if (m_jobSystem)		m_jobSystem->Shutdown();
 	if (m_audio)			m_audio->Shutdown();
 	if (m_input)			m_input->Shutdown();
 	if (m_console)			m_console->Shutdown();
@@ -52,6 +55,9 @@ Engine::~Engine()
 	if (m_networkSystem)	m_networkSystem->Shutdown();
 
 	// Destroy all engine subsystems in reverse order (and null it)
+	delete m_jobSystem;
+	m_jobSystem = nullptr;
+	
 	delete m_input;
 	m_input = nullptr;
 
@@ -88,8 +94,9 @@ void Engine::BeginFrame()
 	if (m_input)			m_input->BeginFrame();
 	if (m_audio)			m_audio->BeginFrame();
 	if (m_renderer)			m_renderer->BeginFrame();
-	if (m_imgui)			m_imgui->BeginFrame();
 	if (m_console)			m_console->BeginFrame();
+	if (m_jobSystem)		m_jobSystem->BeginFrame();
+	if (m_imgui)			m_imgui->BeginFrame();
 
 	DebugRenderBeginFrame();
 }
@@ -100,6 +107,7 @@ void Engine::EndFrame()
 	DebugRenderEndFrame();
 
 	if (m_imgui)			m_imgui->EndFrame();
+	if (m_jobSystem)		m_jobSystem->EndFrame();
 	if (m_console)			m_console->EndFrame();
 	if (m_audio)			m_audio->EndFrame();
 	if (m_input)			m_input->EndFrame();

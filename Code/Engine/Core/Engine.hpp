@@ -5,6 +5,7 @@
 #include "Engine/Core/DevConsole.hpp"
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/JobSystem/JobSystem.hpp"
 #include "Engine/NetworkSystem/NetworkSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Tools/ImGuiUtils.hpp"
@@ -19,6 +20,7 @@ class AudioSystem;
 class EventSystem;
 class DevConsole;
 class NetworkSystem;
+class JobSystem;
 class ImGuiUtils;
 
 //-----------------------------------------------------------------------------------------------
@@ -35,6 +37,7 @@ struct EngineConfig
 	WindowConfig			m_windowConfig;
 	ImGuiConfig				m_imguiConfig;
 	NetworkSystemConfig		m_networkSystemConfig;
+	JobSystemConfig			m_jobSystemConfig;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -63,6 +66,7 @@ public:
 	DevConsole*		m_console		= nullptr;
 	ImGuiUtils*		m_imgui			= nullptr;
 	NetworkSystem*  m_networkSystem = nullptr;
+	JobSystem*		m_jobSystem		= nullptr;
 
 	Clock&			m_systemClock;
 
