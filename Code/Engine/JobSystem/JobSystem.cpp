@@ -66,7 +66,7 @@ void JobSystem::Startup()
 	unsigned int hardwareThreads = (int)std::thread::hardware_concurrency();
 	int numCores = (int)hardwareThreads;
 	
-	int coreDifferential = 4;
+	int coreDifferential = 1;
 	m_totalWorkerThreads = numCores - coreDifferential;
 
 	if (m_totalWorkerThreads < 1)

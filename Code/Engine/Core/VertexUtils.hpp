@@ -21,7 +21,7 @@ void TransformVertexArray3D			(std::vector<VertexPCUTBN>& verts, const Mat44& tr
 // 2D Bounds Helper Functions -------------------------------------------------------------------------
 AABB2 GetVertexBounds2D			(const std::vector<Vertex>& verts);
 
-void AddVertsForQuad3D(std::vector<Vertex>& verts, const Vec2& bottomLeft, const Vec2& bottomRight, const Vec2& topRight, const Vec2& topLeft, const Rgba8& color, const AABB2& UVs);
+void AddVertsForQuad2D(std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color, const AABB2& UVs);
 
 // 2D Verts Utilities -------------------------------------------------------------------------
 void AddVertsForDisc2D				(std::vector<Vertex>& verts, Vec2 discCenter, float discRadius, Rgba8 color);

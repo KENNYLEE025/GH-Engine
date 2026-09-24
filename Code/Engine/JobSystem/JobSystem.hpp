@@ -35,8 +35,6 @@ public:
 	void Update(float deltaSeconds);
 	void Render() const;
 
-	void MainThread();
-
 	void QueueJob(Job* job);
 	Job* RetrieveCompletedJob();
 
