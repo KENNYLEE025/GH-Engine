@@ -751,13 +751,13 @@ void AddVertsForQuad3D(std::vector<VertexPCUTBN>& verts, const Vec3& bottomLeft,
 	Vec3 biTangent = Vec3::ZERO;
 	Vec3 normal = Vec3::ZERO;
 
-	// verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	// verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
-	// verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
-	// 
-	// verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	// verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
-	// verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomLeft, color, Vec2(UVs.m_mins.x, UVs.m_mins.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
+	
+	verts.push_back(VertexPCUTBN(topRight, color, Vec2(UVs.m_maxs.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(topLeft, color, Vec2(UVs.m_mins.x, UVs.m_maxs.y), tangent, biTangent, normal));
+	verts.push_back(VertexPCUTBN(bottomRight, color, Vec2(UVs.m_maxs.x, UVs.m_mins.y), tangent, biTangent, normal));
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------
