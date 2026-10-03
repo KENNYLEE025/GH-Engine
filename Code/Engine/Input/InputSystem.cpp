@@ -29,6 +29,9 @@ unsigned char const KEYCODE_DOWNARROW			= VK_DOWN;
 unsigned char const KEYCODE_LEFTARROW			= VK_LEFT;
 unsigned char const KEYCODE_RIGHTARROW			= VK_RIGHT;
 
+unsigned char const KEYCODE_PAGE_UP				= VK_NEXT;
+unsigned char const KEYCODE_PAGE_DOWN			= VK_PRIOR;
+
 unsigned char const KEYCODE_LEFT_MOUSE_BUTTON	= VK_LBUTTON;
 unsigned char const KEYCODE_RIGHT_MOUSE_BUTTON	= VK_RBUTTON;
 unsigned char const KEYCODE_MIDDLE_MOUSE_BUTTON = VK_MBUTTON;

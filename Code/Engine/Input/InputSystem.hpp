@@ -32,6 +32,9 @@ extern unsigned char const	KEYCODE_DOWNARROW;
 extern unsigned char const	KEYCODE_LEFTARROW;
 extern unsigned char const	KEYCODE_RIGHTARROW;
 
+extern unsigned char const	KEYCODE_PAGE_UP;
+extern unsigned char const	KEYCODE_PAGE_DOWN;
+
 extern unsigned char const	KEYCODE_LEFT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_RIGHT_MOUSE_BUTTON;
 extern unsigned char const	KEYCODE_MIDDLE_MOUSE_BUTTON;

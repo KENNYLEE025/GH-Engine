@@ -1,6 +1,10 @@
 #include "Engine/Core/FileUtils.hpp"
 
+#include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/StringUtils.hpp"
+
 #include <cstdio>
+#include <filesystem>
 
 //-----------------------------------------------------------------------------------------------
 int FileUtils::FileReadToBuffer(std::vector<uint8_t>& outBuffer, const std::string& fileName)
@@ -77,8 +81,25 @@ int FileUtils::FileReadToString(std::string& outString, const std::string& fileN
 //-----------------------------------------------------------------------------------------------
 bool FileUtils::FileExists(const std::string& fileName)
 {
-	struct stat buffer;
-	return (stat(fileName.c_str(), &buffer) == 0);
+	return std::filesystem::exists(fileName);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool FolderExists(std::string const& folderName)
+{
+	return std::filesystem::is_directory(folderName);
+}
+
+//-----------------------------------------------------------------------------------------------
+bool CreateFolder(std::string const& folderName)
+{
+	if (!std::filesystem::create_directory(folderName))
+	{
+		ERROR_RECOVERABLE(Stringf("Could not create folder \"%s\"", folderName.c_str()));
+		return false;
+;	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
