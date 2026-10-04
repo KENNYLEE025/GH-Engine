@@ -57,9 +57,11 @@ extern unsigned char const	KEYCODE_SPACE;
 
 extern unsigned char const	KEYCODE_TAB;
 
+
 //-----------------------------------------------------------------------------------------------
 constexpr int				NUM_KEYCODES = 256;
 constexpr int				NUM_XBOX_CONTROLLERS = 4;
+constexpr int				MOUSE_WHEEL_DELTA = 120;
 
 //-----------------------------------------------------------------------------------------------
 struct InputConfig
@@ -115,6 +117,9 @@ public:
 	Vec2 GetCursorClientPosition() const;
 	Vec2 GetCursorNormalizedPosition() const;
 
+	void HandleMouseWheel(int wheelDelta);
+	int GetMouseWheelDelta() const;
+
 public:
 	static bool Event_KeyPressed(EventArgs& args);
 	static bool Event_KeyReleased(EventArgs& args);
@@ -127,4 +132,6 @@ public:
 protected:
 	KeyButtonState	m_keyStates[NUM_KEYCODES];
 	XBoxController	m_controllers[NUM_XBOX_CONTROLLERS] = {XBoxController(0), XBoxController(1), XBoxController(2), XBoxController(3)};
+
+	int m_mouseWheelDelta = 0;
 };

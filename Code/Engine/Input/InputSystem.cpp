@@ -146,7 +146,7 @@ void InputSystem::BeginFrame()
 	if (m_cursorState.m_cursorMode == CursorMode::FPS)
 	{
 		IntVec2 dimensions = g_engine->m_window->GetClientDimensions();
-		IntVec2 center(dimensions.x / 2, dimensions.y / 2);
+		IntVec2 center = IntVec2(dimensions.x / 2, dimensions.y / 2);
 
 		m_cursorState.m_cursorClientDelta = m_cursorState.m_cursorClientCurrentPosition - center;
 
@@ -166,6 +166,8 @@ void InputSystem::EndFrame()
 	{
 		m_keyStates[i].m_wasPressedLastFrame = m_keyStates[i].m_isPressed;
 	}
+
+	m_mouseWheelDelta = 0;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -215,7 +217,6 @@ Vec2 InputSystem::GetCursorClientDelta() const
 	float cursorClientDeltaX = (float)m_cursorState.m_cursorClientDelta.x;
 	float cursorClientDeltaY = (float)m_cursorState.m_cursorClientDelta.y;
 	return Vec2(cursorClientDeltaX, cursorClientDeltaY);
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -235,6 +236,18 @@ Vec2 InputSystem::GetCursorNormalizedPosition() const
 	float normalizedX = RangeMapClamped(cursorClientPosition.x, 0.f, clampedWindowX, 0.f, 1.f);
 	float normalizedY = RangeMapClamped(cursorClientPosition.y, 0.f, clampedWindowY, 0.f, 1.f);
 	return Vec2(normalizedX, normalizedY);
+}
+
+//-----------------------------------------------------------------------------------------------
+void InputSystem::HandleMouseWheel(int wheelDelta)
+{
+	m_mouseWheelDelta += wheelDelta / MOUSE_WHEEL_DELTA;
+}
+
+//-----------------------------------------------------------------------------------------------
+int InputSystem::GetMouseWheelDelta() const
+{
+	return m_mouseWheelDelta;
 }
 
 //-----------------------------------------------------------------------------------------------

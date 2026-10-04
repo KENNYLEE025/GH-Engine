@@ -196,6 +196,17 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure(HWND windowHandle, UINT wmMessa
 			}
 			return 0;	// "Consumes" this message (tells Windows "okay, we handled it")
 		}
+
+		case WM_MOUSEWHEEL:
+		{
+			if (g_engine->m_input)
+			{
+				int wheelDelta = GET_WHEEL_DELTA_WPARAM(wParam);
+				g_engine->m_input->HandleMouseWheel(wheelDelta);
+			}
+
+			return 0;
+		}
 	}
 
 	// Send back to Windows any unhandled/unconsumed messages we want other apps to see (e.g. play/pause in music apps, etc.)
