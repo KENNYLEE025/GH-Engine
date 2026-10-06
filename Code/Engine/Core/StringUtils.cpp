@@ -64,3 +64,16 @@ Strings SplitStringOnDelimiter(std::string const& originalString, char delimiter
 	modifiedString.push_back(originalString.substr(previousSubstringIndex, originalString.size()));
 	return modifiedString;
 }
+
+//-----------------------------------------------------------------------------------------------
+std::string ToLower(std::string const& text)
+{
+	std::string result = text;
+
+	for (int characterIndex = 0; characterIndex < (int)result.size(); characterIndex++)
+	{
+		result[characterIndex] = (char)tolower((unsigned char)result[characterIndex]);
+	}
+
+	return result;
+}
