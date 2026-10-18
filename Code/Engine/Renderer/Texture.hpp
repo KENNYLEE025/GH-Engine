@@ -19,8 +19,10 @@ private:
 	~Texture();
 
 public:
-	IntVec2				GetDimensions() const;
-	std::string const&	GetImageFilePath() const;
+	IntVec2						GetDimensions() const;
+	std::string const&			GetImageFilePath() const;
+
+	ID3D11ShaderResourceView*	GetShaderResourceView() const;
 
 protected:
 	std::string					m_name;			// Can't be char const* -- store a copy, in case it was temporary

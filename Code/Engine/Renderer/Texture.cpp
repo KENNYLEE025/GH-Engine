@@ -39,3 +39,9 @@ std::string const& Texture::GetImageFilePath() const
 {
 	return m_name;
 }
+
+//-----------------------------------------------------------------------------------------------
+ID3D11ShaderResourceView* Texture::GetShaderResourceView() const
+{
+	return m_shaderResourceView;
+}
