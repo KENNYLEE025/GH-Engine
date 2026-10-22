@@ -83,6 +83,9 @@
     <Filter Include="JobSystem">
       <UniqueIdentifier>{030d59ed-1edb-4b58-866e-c96278d58b44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\IconFontCpp">
+      <UniqueIdentifier>{2423211e-f867-4c5a-a21a-0d5a84269133}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer\Camera.cpp">
@@ -563,6 +566,57 @@
     </ClInclude>
     <ClInclude Include="JobSystem\JobWorkerThread.hpp">
       <Filter>JobSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsCodicons.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontaudio.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome4.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome5.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome5Brands.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome5Pro.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome5ProBrands.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome6.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome6Brands.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome7.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsFontAwesome7Brands.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsForkAwesome.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsKenney.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsLucide.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsMaterialDesign.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsMaterialDesignIcons.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\IconFontCpp\IconsMaterialSymbols.h">
+      <Filter>ThirdParty\IconFontCpp</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
