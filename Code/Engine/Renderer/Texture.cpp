@@ -34,6 +34,11 @@ IntVec2 Texture::GetDimensions() const
 	return m_dimensions;
 }
 
+unsigned int Texture::GetMipLevels() const
+{
+	return m_mipLevels;
+}
+
 //-----------------------------------------------------------------------------------------------
 std::string const& Texture::GetImageFilePath() const
 {

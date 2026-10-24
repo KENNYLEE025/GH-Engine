@@ -20,6 +20,7 @@ private:
 
 public:
 	IntVec2						GetDimensions() const;
+	unsigned int				GetMipLevels() const;
 	std::string const&			GetImageFilePath() const;
 
 	ID3D11ShaderResourceView*	GetShaderResourceView() const;
@@ -27,6 +28,7 @@ public:
 protected:
 	std::string					m_name;			// Can't be char const* -- store a copy, in case it was temporary
 	IntVec2						m_dimensions;
+	unsigned int				m_mipLevels = 1;
 
 	ID3D11Texture2D*			m_texture = nullptr;
 	ID3D11ShaderResourceView*	m_shaderResourceView = nullptr;

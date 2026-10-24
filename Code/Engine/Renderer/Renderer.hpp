@@ -221,7 +221,7 @@ public:
 	void			BindShader(Shader* shader);
 
 	// Texture and BitMapFont file import functions
-	Texture*		CreateOrGetTextureFromFile(char const* fileDataPath);
+	Texture*		CreateOrGetTextureFromFile(char const* fileDataPath, unsigned int mipLevels = 1);
 	BitmapFont*		CreateOrGetBitmapFont(char const* imageFilePathWithoutExtension);
 
 	// Vertex Buffer functions (DirectX 11)
@@ -342,9 +342,9 @@ protected:
 
 private:
 	Texture*	CreateTextureFromData(char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData);
-	Texture*	CreateTextureFromFile(char const* fileDataPath);
-	Texture*	GetTextureFromFileName(char const* fileDataPath);
-	Texture*	CreateTextureFromImage(const Image& image);
+	Texture*	CreateTextureFromFile(char const* fileDataPath, unsigned int mipLevels = 1);
+	Texture*	GetTextureFromFileName(char const* fileDataPath, unsigned int mipLevels = 1);
+	Texture*	CreateTextureFromImage(const Image& image, unsigned int mipLevels = 1);
 	
 	BitmapFont* CreateBitmapFont(char const* fontFilePathWithoutExtension);
 

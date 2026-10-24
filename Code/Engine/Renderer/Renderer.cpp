@@ -68,7 +68,7 @@ void Renderer::Startup()
 	}
 	else if (m_renderType == RenderingType::DIRECTX11)
 	{
-		for (int i = 0; i < (int)RasterizerMode::COUNT; i++) 
+		for (int i = 0; i < (int)RasterizerMode::COUNT; i++)
 		{
 			m_rasterizerStates[i] = nullptr;
 		}
@@ -105,7 +105,7 @@ void Renderer::Shutdown()
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 void Renderer::Startup_DirectX11()
 {
-	CreateDeviceAndSwapChain();	
+	CreateDeviceAndSwapChain();
 	CreateDepthStencilResources();
 	CreateDefaultBuffers();
 	CreateRasterizerStates();
@@ -605,11 +605,11 @@ void Renderer::CreateDefaultAssets()
 {
 	// Default White Image
 	Image defaultImage = Image(IntVec2(2, 2), Rgba8::WHITE);
-	
+
 	Image missingNormalTexture = Image(IntVec2(2, 2), Rgba8(127, 127, 255, 255));
 
 	Image missingSGEImage = Image(IntVec2(2, 2), Rgba8(127, 127, 0, 255));
-	
+
 	Image missingTexture = Image(IntVec2(2, 2), Rgba8::BLACK);
 	missingTexture.SetTexelColor(IntVec2(0, 0), Rgba8::MAGENTA);
 	missingTexture.SetTexelColor(IntVec2(1, 1), Rgba8::MAGENTA);
@@ -633,7 +633,7 @@ void Renderer::CreateDefaultAssets()
 		m_defaultTexture = CreateTextureFromData("Default", defaultImage.GetDimensions(), 4, (uint8_t*)defaultImage.GetRawData());
 	}
 
-		
+
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -722,7 +722,7 @@ void Renderer::CreateRenderingContext()
 
 	IntVec2 client = g_engine->m_window->GetClientDimensions();
 	glViewport(0, 0, client.x, client.y);
-	
+
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -773,11 +773,11 @@ void Renderer::ClearScreen(Rgba8 const& clearColor)
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		glClearColor(clearColor.r / 255.f, clearColor.g / 255.f, clearColor.b / 255.f, clearColor.a / 255.f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT) ;
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
-		
+
 		m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilDSV);
 		float colorAsFloats[4];
 		clearColor.GetAsFloats(colorAsFloats);
@@ -878,7 +878,7 @@ void Renderer::BeginCamera(Camera const& camera)
 		CameraConstants cameraConstantStruct = {};
 		cameraConstantStruct.WorldToCameraTransform = camera.GetWorldToCameraTransform();
 		cameraConstantStruct.CameraToRenderTransform = camera.GetCameraToRenderTransform();
-		cameraConstantStruct.RenderToClipTransform	= camera.GetRenderToClipTransform();
+		cameraConstantStruct.RenderToClipTransform = camera.GetRenderToClipTransform();
 		cameraConstantStruct.CameraPositionToWorld = camera.GetPosition();
 		cameraConstantStruct.CameraConstantPadding = 0.f;
 
@@ -897,7 +897,7 @@ void Renderer::BeginCamera(Camera const& camera)
 		viewport.MaxDepth = 1.0f;
 		m_deviceContext->RSSetViewports(1, &viewport);
 	}
-	
+
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -931,8 +931,8 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 		m_deviceContext->IASetInputLayout(m_currentShader->m_inputLayout);
 		m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		m_deviceContext->VSSetShader(m_currentShader->m_vertexShader, nullptr, 0);
- 		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
-	
+		m_deviceContext->PSSetShader(m_currentShader->m_pixelShader, nullptr, 0);
+
 		if ((int)m_desiredSamplerMode > 0 && (int)m_desiredSamplerMode <= (int)SamplerMode::COUNT)
 		{
 			m_samplerState = m_samplerStates[(int)m_desiredSamplerMode];
@@ -996,7 +996,7 @@ Texture* Renderer::CreateTextureFromData(char const* name, IntVec2 dimensions, i
 		m_loadedTextures.push_back(newTexture);
 		return newTexture;
 	}
-	
+
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		Texture* newTexture = new Texture();
@@ -1100,11 +1100,11 @@ void Renderer::BindTextureByName(std::string textureName, int textureSlotNumber)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
+Texture* Renderer::GetTextureFromFileName(char const* fileDataPath, unsigned int mipLevels)
 {
 	for (Texture* texture : m_loadedTextures)
 	{
-		if (texture && texture->GetImageFilePath() == fileDataPath)
+		if (texture && texture->GetImageFilePath() == fileDataPath && texture->GetMipLevels() == mipLevels)
 		{
 			return texture;
 		}
@@ -1113,37 +1113,75 @@ Texture* Renderer::GetTextureFromFileName(char const* fileDataPath)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Texture* Renderer::CreateTextureFromImage(const Image& image)
+Texture* Renderer::CreateTextureFromImage(const Image& image, unsigned int mipLevels)
 {
-	Texture* newTexture = new Texture(image.GetDimensions(), image.GetImageFilePath());
-	m_loadedTextures.push_back(newTexture);
+	IntVec2 dimensions = image.GetDimensions();
+	GUARANTEE_OR_DIE(dimensions.x > 0 && dimensions.y > 0, "Cannot create texture with invalid dimensions");
+	unsigned int maxMipLevels = 1;
+	int largestDimension = dimensions.x > dimensions.y ? dimensions.x : dimensions.y;
+	while (largestDimension > 1)
+	{
+		largestDimension >>= 1;
+		++maxMipLevels;
+	}
+	GUARANTEE_OR_DIE(mipLevels >= 1 && mipLevels <= maxMipLevels, "Requested mip level count exceeds texture dimensions or is zero");
+
+	bool generateMips = mipLevels > 1;
+	if (generateMips)
+	{
+		UINT formatSupport = 0;
+		HRESULT supportResult = m_device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM, &formatSupport);
+		GUARANTEE_OR_DIE(SUCCEEDED(supportResult) && (formatSupport & D3D11_FORMAT_SUPPORT_MIP_AUTOGEN) != 0, "Texture format does not support automatic mip generation");
+	}
+
+	Texture* newTexture = new Texture(dimensions, image.GetImageFilePath());
+	newTexture->m_mipLevels = mipLevels;
 
 	D3D11_TEXTURE2D_DESC textureDesc = {};
-	textureDesc.Width = image.GetDimensions().x;
-	textureDesc.Height = image.GetDimensions().y;
-	textureDesc.MipLevels = 1;
+	textureDesc.Width = dimensions.x;
+	textureDesc.Height = dimensions.y;
+	textureDesc.MipLevels = mipLevels;
 	textureDesc.ArraySize = 1;
 	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	textureDesc.SampleDesc.Count = 1;
-	textureDesc.Usage = D3D11_USAGE_IMMUTABLE;
+	textureDesc.Usage = generateMips ? D3D11_USAGE_DEFAULT : D3D11_USAGE_IMMUTABLE;
 	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+	if (generateMips)
+	{
+		textureDesc.BindFlags |= D3D11_BIND_RENDER_TARGET;
+		textureDesc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
+	}
 
-	D3D11_SUBRESOURCE_DATA textureData;
+	D3D11_SUBRESOURCE_DATA textureData = {};
 	textureData.pSysMem = image.GetRawData();
-	textureData.SysMemPitch = 4 * image.GetDimensions().x;
-
-	HRESULT hr = m_device->CreateTexture2D(&textureDesc, &textureData, &newTexture->m_texture);
+	textureData.SysMemPitch = 4 * dimensions.x;
+	HRESULT hr = m_device->CreateTexture2D(&textureDesc, generateMips ? nullptr : &textureData, &newTexture->m_texture);
 	if (!SUCCEEDED(hr))
 	{
-		ERROR_AND_DIE(Stringf("CreateTextureFromImage failed for image file \"%s\".", image.GetImageFilePath()));
+		delete newTexture;
+		ERROR_AND_DIE(Stringf("CreateTextureFromImage failed for image file %s.", std::string(image.GetImageFilePath()).c_str()));
+	}
+	if (generateMips)
+	{
+		m_deviceContext->UpdateSubresource(newTexture->m_texture, 0, nullptr, image.GetRawData(), textureData.SysMemPitch, 0);
 	}
 
-	hr = m_device->CreateShaderResourceView(newTexture->m_texture, NULL, &newTexture->m_shaderResourceView);
+	D3D11_SHADER_RESOURCE_VIEW_DESC resourceViewDesc = {};
+	resourceViewDesc.Format = textureDesc.Format;
+	resourceViewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	resourceViewDesc.Texture2D.MostDetailedMip = 0;
+	resourceViewDesc.Texture2D.MipLevels = mipLevels;
+	hr = m_device->CreateShaderResourceView(newTexture->m_texture, &resourceViewDesc, &newTexture->m_shaderResourceView);
 	if (!SUCCEEDED(hr))
 	{
-		ERROR_AND_DIE(Stringf("CreateShaderResourceView failed for image file \"%s\".", image.GetImageFilePath()));
+		delete newTexture;
+		ERROR_AND_DIE(Stringf("CreateShaderResourceView failed for image file %s.", std::string(image.GetImageFilePath()).c_str()));
 	}
-
+	if (generateMips)
+	{
+		m_deviceContext->GenerateMips(newTexture->m_shaderResourceView);
+	}
+	m_loadedTextures.push_back(newTexture);
 	return newTexture;
 }
 
@@ -1177,16 +1215,18 @@ void Renderer::BindShader(Shader* shader)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath)
+Texture* Renderer::CreateOrGetTextureFromFile(char const* imageFilePath, unsigned int mipLevels)
 {
-	Texture* existingTexture = GetTextureFromFileName(imageFilePath);
+	GUARANTEE_OR_DIE(mipLevels >= 1, "Mip level count must include at least the base level");
+	GUARANTEE_OR_DIE(m_renderType != RenderingType::OPENGL || mipLevels == 1, "Automatic mip generation is currently supported only by DX11");
+	Texture* existingTexture = GetTextureFromFileName(imageFilePath, mipLevels);
 	if (existingTexture != nullptr)
 	{
 		return existingTexture;
 	}
 
 	// Never seen this texture before!  Let's load it.
-	Texture* newTexture = CreateTextureFromFile(imageFilePath);
+	Texture* newTexture = CreateTextureFromFile(imageFilePath, mipLevels);
 	return newTexture;
 }
 
@@ -1239,7 +1279,7 @@ IndexBuffer* Renderer::CreateIndexBuffer(unsigned int size, [[maybe_unused]] cha
 		ibo->Create();
 		return ibo;
 	}
-	
+
 	// DX11
 	IndexBuffer* ibo = new IndexBuffer(m_device, size);
 
@@ -1428,7 +1468,7 @@ void Renderer::DrawIndexedVertexBuffer(VertexBuffer* vbo, IndexBuffer* ibo, unsi
 
 		ERROR_AND_DIE("OpenGL DrawIndexedVertexBuffer unsupported vertex stride");
 	}
-	
+
 	SetStatesIfChanged();
 	BindVertexBuffer(vbo);
 	BindIndexBuffer(ibo);
@@ -1568,7 +1608,7 @@ void Renderer::SetStatesIfChanged()
 		return;
 	}
 
-	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f};
+	float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f };
 	UINT sampleMask = 0xffffffff;
 
 	// --- Desired blend
@@ -1608,7 +1648,7 @@ void Renderer::SetStatesIfChanged()
 	{
 		desiredSamplerState = m_samplerStates[(int)m_desiredSamplerMode];
 	}
-		
+
 	GUARANTEE_OR_DIE(desiredSamplerState != nullptr, "Requested sampler mode has no created sampler state");
 	m_samplerState = desiredSamplerState;
 
@@ -1650,24 +1690,24 @@ void Renderer::SetSamplerMode(SamplerMode samplerMode, int samplerSlot)
 
 	switch (samplerMode)
 	{
-	case SamplerMode::POINT_CLAMP:
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-		m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
-		break;
+		case SamplerMode::POINT_CLAMP:
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+			m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
+			break;
 
-	case SamplerMode::BILINEAR_WRAP:
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-		m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
-		break;
+		case SamplerMode::BILINEAR_WRAP:
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+			m_deviceContext->PSSetSamplers(samplerSlot, 1, &m_samplerState);
+			break;
 
-	default:
-		ERROR_AND_DIE("Unknown SamplerMode");
+		default:
+			ERROR_AND_DIE("Unknown SamplerMode");
 	}
 }
 
@@ -1683,36 +1723,36 @@ void Renderer::SetRasterizerMode(RasterizerMode rasterizerMode)
 
 	switch (rasterizerMode)
 	{
-	case RasterizerMode::SOLID_CULL_NONE:
-		glDisable(GL_CULL_FACE);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
+		case RasterizerMode::SOLID_CULL_NONE:
+			glDisable(GL_CULL_FACE);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			break;
 
-	case RasterizerMode::SOLID_CULL_BACK:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_BACK);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
+		case RasterizerMode::SOLID_CULL_BACK:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			break;
 
-	case RasterizerMode::SOLID_CULL_FRONT:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_FRONT);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
+		case RasterizerMode::SOLID_CULL_FRONT:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_FRONT);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			break;
 
-	case RasterizerMode::WIREFRAME_CULL_NONE:
-		glDisable(GL_CULL_FACE);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		break;
+		case RasterizerMode::WIREFRAME_CULL_NONE:
+			glDisable(GL_CULL_FACE);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			break;
 
-	case RasterizerMode::WIREFRAME_CULL_BACK:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_BACK);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		break;
+		case RasterizerMode::WIREFRAME_CULL_BACK:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			break;
 
-	default:
-		ERROR_AND_DIE("Unknown RasterizerMode");
+		default:
+			ERROR_AND_DIE("Unknown RasterizerMode");
 	}
 }
 
@@ -1725,31 +1765,31 @@ void Renderer::SetDepthMode(DepthMode depthMode)
 
 	switch (depthMode)
 	{
-	case DepthMode::DISABLED:
-		glDisable(GL_DEPTH_TEST);
-		glDepthMask(GL_FALSE);
-		break;
+		case DepthMode::DISABLED:
+			glDisable(GL_DEPTH_TEST);
+			glDepthMask(GL_FALSE);
+			break;
 
-	case DepthMode::READ_ONLY_ALWAYS:
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_ALWAYS);
-		glDepthMask(GL_FALSE);
-		break;
+		case DepthMode::READ_ONLY_ALWAYS:
+			glEnable(GL_DEPTH_TEST);
+			glDepthFunc(GL_ALWAYS);
+			glDepthMask(GL_FALSE);
+			break;
 
-	case DepthMode::READ_ONLY_LESS_EQUAL:
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_LEQUAL);
-		glDepthMask(GL_FALSE);
-		break;
+		case DepthMode::READ_ONLY_LESS_EQUAL:
+			glEnable(GL_DEPTH_TEST);
+			glDepthFunc(GL_LEQUAL);
+			glDepthMask(GL_FALSE);
+			break;
 
-	case DepthMode::READ_WRITE_LESS_EQUAL:
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_LEQUAL);
-		glDepthMask(GL_TRUE);
-		break;
-	
-	default:
-		ERROR_AND_DIE("Unknown DepthMode");
+		case DepthMode::READ_WRITE_LESS_EQUAL:
+			glEnable(GL_DEPTH_TEST);
+			glDepthFunc(GL_LEQUAL);
+			glDepthMask(GL_TRUE);
+			break;
+
+		default:
+			ERROR_AND_DIE("Unknown DepthMode");
 	}
 }
 
@@ -1856,7 +1896,7 @@ BitmapFont* Renderer::CreateBitmapFont(char const* fontFilePathWithoutExtension)
 }
 
 //------------------------------------------------------------------------------------------------
-Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
+Texture* Renderer::CreateTextureFromFile(char const* imageFilePath, unsigned int mipLevels)
 {
 	if (m_renderType == RenderingType::OPENGL)
 	{
@@ -1880,10 +1920,10 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 	if (m_renderType == RenderingType::DIRECTX11)
 	{
 		Image image(imageFilePath);
-		Texture* newTexture = CreateTextureFromImage(image);
+		Texture* newTexture = CreateTextureFromImage(image, mipLevels);
 		return newTexture;
 	}
-	
+
 	ERROR_AND_DIE("Cannot create texture from file: Rendering Type is invalid");
 }
 
@@ -1891,27 +1931,27 @@ Texture* Renderer::CreateTextureFromFile(char const* imageFilePath)
 void Renderer::SetBlendMode(BlendMode blendMode)
 {
 	m_desiredBlendMode = blendMode;
-	
+
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		switch (blendMode)
 		{
-		case BlendMode::OPAQUE:
-			glDisable(GL_BLEND);
-			break;
+			case BlendMode::OPAQUE:
+				glDisable(GL_BLEND);
+				break;
 
-		case BlendMode::ALPHA:
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			break;
+			case BlendMode::ALPHA:
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+				break;
 
-		case BlendMode::ADDITIVE:
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-			break;
+			case BlendMode::ADDITIVE:
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+				break;
 
-		default:
-			ERROR_AND_DIE("Unknown BlendMode");
+			default:
+				ERROR_AND_DIE("Unknown BlendMode");
 		}
 	}
 }
@@ -1923,7 +1963,7 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource,
 	ShaderConfig config;
 	config.m_name = shaderName;
 	Shader* shader = new Shader(config);
-	
+
 	if (m_renderType == RenderingType::OPENGL)
 	{
 		m_loadedShaders.push_back(shader);
@@ -2018,7 +2058,7 @@ Shader* Renderer::CreateShader(char const* shaderName, char const* shaderSource,
 		m_loadedShaders.push_back(shader);
 		return shader;
 	}
-	
+
 	// If not OPENGL or DX11, default to just pushing the shader
 	m_loadedShaders.push_back(shader);
 	return shader;
