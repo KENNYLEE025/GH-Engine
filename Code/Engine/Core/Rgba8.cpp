@@ -66,6 +66,12 @@ bool Rgba8::operator==(Rgba8 const& compare) const
 }
 
 //-----------------------------------------------------------------------------------------------
+bool Rgba8::operator!=(Rgba8 const& compare) const
+{
+	return compare.r != r || compare.g != g || compare.b != b || compare.a != a;
+}
+
+//-----------------------------------------------------------------------------------------------
 Rgba8 Rgba8::InvertColor() const
 {
 	unsigned char const invertedR = 255 - r;

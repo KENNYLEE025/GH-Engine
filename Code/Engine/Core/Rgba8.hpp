@@ -31,6 +31,7 @@ public:
 
 	bool operator==(Rgba8 const& compare);
 	bool operator==(Rgba8 const& compare) const;
+	bool operator!=(Rgba8 const& compare) const;
 
 public:
 	static const Rgba8 DARK_RED;
