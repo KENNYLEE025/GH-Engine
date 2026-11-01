@@ -64,6 +64,7 @@ bool Timer::HasPeriodElapsed() const
 	}
 	return true;
 }
+ 
 
 //-----------------------------------------------------------------------------------------------
 bool Timer::DecrementPeriodIfElapsed()
