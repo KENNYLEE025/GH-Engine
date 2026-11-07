@@ -50,12 +50,19 @@ unsigned char const	KEYCODE_END					= VK_END;
 
 unsigned char const KEYCODE_LSHIFT				= VK_SHIFT;
 unsigned char const KEYCODE_RSHIFT				= VK_SHIFT;
+unsigned char const KEYCODE_CONTROL				= VK_CONTROL;
 unsigned char const KEYCODE_LCONTROL			= VK_LCONTROL;
 unsigned char const KEYCODE_RCONTROL			= VK_RCONTROL;
 
 unsigned char const KEYCODE_SPACE				= VK_SPACE;
-
 unsigned char const	KEYCODE_TAB					= VK_TAB;
+
+unsigned char const KEYCODE_ALT					= VK_MENU;
+unsigned char const KEYCODE_LALT				= VK_LMENU;
+unsigned char const KEYCODE_RALT				= VK_RMENU;
+
+unsigned char const KEYCODE_LWIN				= VK_LWIN;
+unsigned char const KEYCODE_RWIN				= VK_RWIN;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem(InputConfig const& config)
