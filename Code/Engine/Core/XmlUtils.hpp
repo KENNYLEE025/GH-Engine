@@ -9,6 +9,7 @@ struct Vec2;
 struct Vec3;
 struct EulerAngles;
 struct IntVec2;
+struct IntVec3;
 
 class FloatRange;
 
@@ -26,6 +27,7 @@ float		ParseXmlAttribute(XmlElement const& element, char const* attributeName, f
 Rgba8		ParseXmlAttribute(XmlElement const& element, char const* attributeName, Rgba8 const& defaultValue);
 Vec2		ParseXmlAttribute(XmlElement const& element, char const* attributeName, Vec2 const& defaultValue);
 IntVec2		ParseXmlAttribute(XmlElement const& element, char const* attributeName, IntVec2 const& defaultValue);
+IntVec3		ParseXmlAttribute(XmlElement const& element, char const* attributeName, IntVec3 const& defaultValue);
 Vec3		ParseXmlAttribute(XmlElement const& element, char const* attributeName, Vec3 const& defaultValue);
 EulerAngles ParseXmlAttribute(XmlElement const& element, char const* attributeName, EulerAngles const& defaultValue);
 FloatRange  ParseXmlAttribute(XmlElement const& element, char const* attributeName, FloatRange const& defaultValue);

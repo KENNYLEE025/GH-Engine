@@ -1,9 +1,11 @@
+#include "XmlUtils.hpp"
 #include "Engine/Core/XmlUtils.hpp"
 
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/IntVec3.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 
@@ -100,6 +102,22 @@ IntVec2 ParseXmlAttribute(XmlElement const& element, char const* attributeName, 
 	}
 
 	IntVec2 result = defaultValue;
+
+	// SetFromText will either return attributeValue if true or defaultValue if false
+	result.SetFromText(attributeValue);
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3 ParseXmlAttribute(XmlElement const& element, char const* attributeName, IntVec3 const& defaultValue)
+{
+	char const* attributeValue = element.Attribute(attributeName);
+	if (attributeValue == nullptr)
+	{
+		return defaultValue;
+	}
+
+	IntVec3 result = defaultValue;
 
 	// SetFromText will either return attributeValue if true or defaultValue if false
 	result.SetFromText(attributeValue);

@@ -5,6 +5,7 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <string>
 
 //-----------------------------------------------------------------------------------------------
 int FileUtils::FileReadToBuffer(std::vector<uint8_t>& outBuffer, const std::string& fileName)
@@ -85,13 +86,13 @@ bool FileUtils::FileExists(const std::string& fileName)
 }
 
 //-----------------------------------------------------------------------------------------------
-bool FolderExists(std::string const& folderName)
+bool FileUtils::FolderExists(std::string const& folderName)
 {
 	return std::filesystem::is_directory(folderName);
 }
 
 //-----------------------------------------------------------------------------------------------
-bool CreateFolder(std::string const& folderName)
+bool FileUtils::CreateFolder(std::string const& folderName)
 {
 	if (!std::filesystem::create_directory(folderName))
 	{
