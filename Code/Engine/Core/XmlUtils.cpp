@@ -205,3 +205,13 @@ Strings ParseXmlAttribute(XmlElement const& element, char const* attributeName, 
 	Strings result = SplitStringOnDelimiter(attributeValue, delimiter);
 	return result;
 }
+
+unsigned short ParseXmlAttribute(XmlElement const& element, char const* attributeName, unsigned short const& defaultValue)
+{
+	char const* attributeValue = element.Attribute(attributeName);
+	if (attributeValue == nullptr)
+	{
+		return defaultValue;
+	}
+	return (unsigned short int)atoi(attributeValue);
+}
