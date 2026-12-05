@@ -874,3 +874,8 @@ const Rgba8 DevConsole::COLOR_INFO_MINOR = Rgba8::LIME;
 const Rgba8 DevConsole::COLOR_WARNING = Rgba8::YELLOW;
 const Rgba8 DevConsole::INPUT_INSERTION_POINT = Rgba8::WHITE;
 const Rgba8 DevConsole::INPUT_TEXT = Rgba8::WHITE;
+//-------------------------------------------------------------------------
+std::vector<std::string> const& DevConsole::GetCommandHistory() const
+{
+	return m_commandHistory;
+}

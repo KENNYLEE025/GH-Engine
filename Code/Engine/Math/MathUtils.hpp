@@ -161,7 +161,7 @@ unsigned char DenormalizeByte(float value);
 // Absolute Values function
 float AbsValue(float a);
 int AbsValue(int a);
-
+double AbsValue(double a);
 
 //-----------------------------------------------------------------------------------------------
 // Comparison Functions

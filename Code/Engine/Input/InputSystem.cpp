@@ -122,7 +122,7 @@ void InputSystem::BeginFrame()
 		IntVec2 dimensions = g_engine->m_window->GetClientDimensions();
 		IntVec2 center(dimensions.x / 2, dimensions.y / 2);
 
-		Cursor_SetCursorClientPosition(hwnd, center);
+		if (m_cursorState.m_cursorMode == CursorMode::FPS) Cursor_SetCursorClientPosition(hwnd, center);
 		m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
 		m_cursorState.m_cursorClientPreviousPosition = m_cursorState.m_cursorClientCurrentPosition;
 		m_cursorState.m_cursorClientDelta = IntVec2(0, 0);
@@ -215,7 +215,17 @@ XBoxController const& InputSystem::GetController(int controllerID)
 
 void InputSystem::SetCursorMode(CursorMode cursorMode)
 {
+	if (m_cursorState.m_cursorMode == cursorMode) return;
 	m_cursorState.m_cursorMode = cursorMode;
+	m_cursorState.m_cursorClientDelta = IntVec2(0, 0);
+	if (cursorMode != CursorMode::FPS) return;
+	HWND hwnd = (HWND)g_engine->m_window->GetHwnd();
+	if (::GetActiveWindow() != hwnd) return;
+	IntVec2 dimensions = g_engine->m_window->GetClientDimensions();
+	IntVec2 center(dimensions.x / 2, dimensions.y / 2);
+	Cursor_SetCursorClientPosition(hwnd, center);
+	m_cursorState.m_cursorClientCurrentPosition = Cursor_GetCursorClientPosition(hwnd);
+	m_cursorState.m_cursorClientPreviousPosition = m_cursorState.m_cursorClientCurrentPosition;
 }
 
 //-----------------------------------------------------------------------------------------------

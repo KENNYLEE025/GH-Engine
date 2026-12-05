@@ -134,6 +134,7 @@ public:
 
 
 	std::vector<DevConsoleLine> const&	GetLines() const;
+	std::vector<std::string> const& GetCommandHistory() const;
 	int									GetFrameNumber() const;
 
 public:
