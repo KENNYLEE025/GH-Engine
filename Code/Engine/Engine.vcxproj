@@ -502,6 +502,9 @@
     <ClInclude Include="Tools\ImGuiUtils.hpp" />
     <ClInclude Include="Window\Window.hpp" />
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="readme.txt" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
